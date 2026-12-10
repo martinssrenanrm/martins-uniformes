@@ -4,6 +4,21 @@ Cada bloco é uma mudança pequena. A Helena pode ler em voz alta ou mandar no g
 
 ---
 
+## Orçamento vira pedido (escritório e gestão) e relatório de vendas (só a gestão)
+
+**O que mudou:**
+- Na Fábrica, aba Escritório, embaixo de Lista de compras, apareceu **Orçamentos em aberto**: os orçamentos do Conta Azul dos últimos 90 dias. O cliente fechou? Toque em **Criar pedido**: abre a mesma conferência da venda, já preenchida com a empresa, as peças e os tamanhos.
+- Quando o orçamento vira venda no Conta Azul, a venda aparece em "Vendas do Conta Azul sem pedido" com um aviso do pedido já feito. É só tocar em **Já tem pedido no app** para ligar os dois.
+- Em menu › Financeiro, apareceu o cartão **Vendas e orçamentos** (também em Gestor › Resultados › Faturamento): quanto cada vendedor vendeu, as peças que mais saíram, quem mais comprou, os clientes novos e em quantos orçamentos o cliente comprou depois. Mês ou Ano.
+
+**O que NÃO mudou:**
+- Converter o orçamento em venda continua sendo no Conta Azul.
+- "Vendas do Conta Azul sem pedido" e o bloco Faturamento continuam no mesmo lugar e do mesmo jeito (só ganharam um aviso e um botão no fim). A equipe da fábrica não vê nada diferente.
+
+**Risco de estranhamento:** baixo (um botão novo no fim do Escritório e um cartão novo no Financeiro).
+
+---
+
 ## Financeiro: resultado do mês (DRE), também por centro de custo (só a gestão)
 
 **O que mudou:**

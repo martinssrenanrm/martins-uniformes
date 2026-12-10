@@ -138,6 +138,12 @@ Os arquivos antigos são levados sozinhos por um computador da gestão (não rod
 - **Funções (028):** `fin_dre(de, ate, cc)`, só gestão. `cc` vazio = todos; `''` = sem centro de custo. Categoria → linha da DRE pela lista do Conta Azul, senão pela categoria-pai, senão pelo tipo (`entrada_dre`). Enquanto o rateio não chegou, conta de várias categorias é dividida em partes iguais (`aprox`). Perdidas e canceladas não entram (`perdidas` mostra quanto). Categoria sem linha da DRE vai para "Sem lugar na DRE" e fica fora do total.
 - **A 028 só cria essa função** (sem tabela, sem apagar nada).
 
+## Relatório de vendas e orçamentos em aberto (migração 029)
+- **O que é:** menu › Financeiro › Vendas e orçamentos (só gestão): total, valor médio, por mês, por vendedor, peças mais vendidas, quem mais comprou, clientes novos e orçamentos do período. Escritório › Orçamentos em aberto (gestão e escritório): orçamentos dos últimos 90 dias, que viram pedido pela mesma conferência da venda.
+- **Funções:** `vendas_relatorio(de, ate)` (gestão, no máximo 400 dias) e `orcamentos_abertos(desde)` (`ca_pode_buscar`, no máximo 300). Leem `ca_vendas`. No Conta Azul o orçamento (`SALE_PROPOSAL`) e a venda são registros separados, sem ligação; a numeração é uma só e nunca repete. "Comprou depois" = o mesmo cliente com venda aprovada/faturada em até 60 dias (aproximado).
+- **Peças e vendedor:** a função `conta-azul` agora busca o detalhe também dos orçamentos em aberto dos últimos 90 dias (a cada 3 min, no máximo 40 por vez) e, de madrugada, das vendas de até 400 dias (`CA_RELATORIO_DIAS`), parando antes do tempo da função (40 s na rápida, 100 s à noite). Recusa fixa do Conta Azul fica marcada (`detalhe.sem_detalhe`) para não repetir.
+- **A 029 só cria essas duas funções** (sem tabela, sem apagar nada).
+
 ## Cópia no Google Drive (função copia-drive, migração 023)
 - **O que faz:** todo dia às 23:07 (Brasília) pega a última cópia diária do app (`backup/` + `backupp/`), confere (todas as partes, tamanho, abre e tem pedidos e produtos), comprime em gzip e sobe para a pasta "Cópias de segurança do app" no Google Drive de quem ligou. Se a cópia do dia já foi, não sobe de novo (economiza tráfego). Uma vez por semana sobe também `eventos`, `ca_vendas` e `ca_registros` (se existir) em JSON Lines comprimido, página por página.
 - **Nada é apagado:** nem no banco, nem no Drive. ~1 MB por dia + ~3 MB por semana ≈ 0,5 GB por ano no Drive. Diminuir as cópias de dentro do banco (hoje 14 dias) é outra decisão, só com autorização.

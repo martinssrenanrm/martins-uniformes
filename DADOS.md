@@ -19,6 +19,7 @@
 3c. **Pagamentos das parcelas (migração 025):** a função `conta-azul-cofre` traz do Conta Azul a data e a conta de cada pagamento para `ca_registros` (tipo `parcelas`), só acrescentando; nada é apagado.
 3e. **Entrou e saiu (migração 026):** só lê os pagamentos das parcelas e as transferências (`ca_registros`); não grava nada.
 3f. **DRE (migrações 027 e 028):** a 027 traz o rateio por categoria e centro de custo junto com a parcela (`ca_registros`, só acrescentando); a 028 só lê. Nada é apagado.
+3g. **Relatório de vendas e orçamentos (migração 029):** só lê `ca_vendas`. O pedido feito de um orçamento guarda o número dele em "Nº do pedido no Conta Azul" e `deOrc`; ligar a um pedido que já existe só acrescenta o número (evento `venda.ligada`).
 3d. **Financeiro do dia (migração 024):** só lê a cópia do Conta Azul (`ca_registros`); não grava nada. A baixa continua no Conta Azul até a troca.
 4. **Trava de reinicialização:** a tela "Vamos começar" nunca aparece se já existir qualquer pedido, lote, pessoa, produto ou empresa na nuvem.
 5. **Mockups e arquivos:** o envio é conferido. Se falhar, o app tenta de novo e conserta sozinho.
