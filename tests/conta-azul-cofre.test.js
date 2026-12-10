@@ -180,7 +180,12 @@ const ENV={CA_API:'https://ca.test',SUPABASE_URL:'https://sb.test',SUPABASE_SERV
       create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('t.uid',true),'')::uuid $$;
       create function auth.jwt() returns jsonb language sql stable as $$ select jsonb_build_object('email',current_setting('t.email',true)) $$;`);
     await db.exec(M('001_base.sql').replace(/do \$\$ begin\s+alter publication[\s\S]*?end \$\$;/,''));await db.exec(M('003_permissoes.sql'));await db.exec(M('009_conta_azul.sql'));await db.exec(M('014_conta_azul_na_hora.sql'));
+    await db.exec(`create table public.ca_config (id int primary key default 1 check (id = 1), funcao_url text); alter table public.ca_config enable row level security; insert into public.ca_config values (1,'https://antes')`); // como a 015 deixa
+    const antes=(await db.query(`select (select md5(string_agg(t::text,'|' order by path)) from docs t) d,(select md5(string_agg(t::text,'|' order by id)) from ca_vendas t) v,(select md5(string_agg(prosrc,'|' order by proname)) from pg_proc where proname in ('ca_pode_buscar','ca_trava_pega','ca_trava_solta','ca_cron_confere','ca_estado')) f`)).rows[0];
     await db.exec(M('020_conta_azul_cofre.sql'));
+    const depois=(await db.query(`select (select md5(string_agg(t::text,'|' order by path)) from docs t) d,(select md5(string_agg(t::text,'|' order by id)) from ca_vendas t) v,(select md5(string_agg(prosrc,'|' order by proname)) from pg_proc where proname in ('ca_pode_buscar','ca_trava_pega','ca_trava_solta','ca_cron_confere','ca_estado')) f`)).rows[0];
+    ok(antes.d===depois.d&&antes.v===depois.v&&antes.f===depois.f,'a 020 não muda documentos, vendas nem as funções que já existiam',{antes,depois});
+    const cfg=(await db.query(`select * from ca_config`)).rows;ok(cfg.length===1&&cfg[0].funcao_url==='https://antes'&&cfg[0].cofre_url===null,'ca_config: mantém o que tinha e ganha só a coluna vazia',cfg);
     await db.query(`insert into docs(path,data) values ('usuarios/g','{"email":"g@x","perfil":"gestao"}'),('usuarios/e','{"email":"e@x","perfil":"escritorio"}'),('usuarios/o','{"email":"o@x","perfil":"operacao"}')`);
     await db.query(`insert into ca_registros(tipo,id,dados,data) values ('contas_a_receber','r1','{"total":10}','2024-03-01'),('contas_a_receber','r2','{}','2024-05-01'),('contas_a_receber','r3','{}','2025-01-01'),('pessoas','p1','{}',null)`);
     const c=(await db.query(`select public.ca_registros_contagem() r`)).rows[0].r;
