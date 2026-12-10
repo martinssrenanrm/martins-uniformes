@@ -4,6 +4,24 @@ Cada bloco é uma mudança pequena. A Helena pode ler em voz alta ou mandar no g
 
 ---
 
+## Cópia de segurança também no Google Drive (só a gestão liga)
+
+**O que mudou:**
+- Em Cadastros › Ajustes › Cópias de segurança apareceu **Cópia no Google Drive**.
+- Depois de tocar em **Ligar cópia no Google Drive** e permitir no Google, toda noite a cópia do dia vai **sozinha** para a pasta "Cópias de segurança do app" no Drive.
+- O app só enxerga os arquivos que ele mesmo põe nessa pasta. Nada é apagado de lá.
+- **Restaurar de um arquivo** agora aceita também o arquivo que vem do Drive (`.json.gz`), sem precisar descompactar.
+
+**O que NÃO mudou:**
+- A cópia diária de dentro do app continua igual (14 dias), e a lixeira também.
+- Nenhum botão mudou de lugar. A equipe da fábrica não vê nada diferente.
+
+**Risco de estranhamento:** baixo (só um bloco novo no fim de um cartão da gestão).
+
+**Frase para o grupo:** (não precisa: só a gestão usa.)
+
+---
+
 ## Venda faturada vira pedido sozinha (precisa ligar)
 
 **O que mudou:**

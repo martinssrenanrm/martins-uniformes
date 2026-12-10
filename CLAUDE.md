@@ -103,6 +103,8 @@ NODE_PATH=$(npm root -g) node tests/auditoria-correcoes.test.js   # correções 
 NODE_PATH=$(npm root -g) node tests/edicao-simultanea.test.js   # duas pessoas no mesmo pedido: nada some (mescla3; migração 019)
 NODE_PATH=$(npm root -g) node tests/venda-faturada-auto.test.js   # venda faturada vira pedido sozinha, esperando conferência (Ajustes › Partes do app)
 node tests/conta-azul-funcao.test.js   # função conta-azul do Supabase: token, trava, busca
+node tests/copia-drive.test.js   # função copia-drive: ligar no Google, cópia do dia conferida e comprimida, dados extras semanais, nada apagado
+NODE_PATH=$(npm root -g) node tests/copia-drive-tela.test.js   # Ajustes › Cópias de segurança › Google Drive (só gestão), volta do Google, restaurar .json.gz
 ```
 
 Conferência histórico × peças em produção (só lê): `tools/conferir-toques.sql`. Tem que dar zero linhas nos toques novos.
