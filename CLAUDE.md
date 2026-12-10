@@ -104,6 +104,8 @@ NODE_PATH=$(npm root -g) node tests/edicao-simultanea.test.js   # duas pessoas n
 NODE_PATH=$(npm root -g) node tests/venda-faturada-auto.test.js   # venda faturada vira pedido sozinha, esperando conferência (Ajustes › Partes do app)
 node tests/conta-azul-funcao.test.js   # função conta-azul do Supabase: token, trava, busca
 node tests/conta-azul-cofre.test.js   # função conta-azul-cofre: medir, carga completa em pedaços, noite, conferência; PGLITE=<pasta> testa também a migração 020
+node tests/copia-drive.test.js   # função copia-drive: ligar no Google, cópia do dia conferida e comprimida, dados extras semanais, nada apagado
+NODE_PATH=$(npm root -g) node tests/copia-drive-tela.test.js   # Ajustes › Cópias de segurança › Google Drive (só gestão), volta do Google, restaurar .json.gz
 ```
 
 Conferência histórico × peças em produção (só lê): `tools/conferir-toques.sql`. Tem que dar zero linhas nos toques novos.

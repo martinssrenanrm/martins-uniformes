@@ -14,7 +14,8 @@
 ## Proteções
 1. **Lixeira:** nada é apagado de vez. Antes de apagar um documento, o app grava uma cópia em `lixeira/` (60 dias). Dá para restaurar em Cadastros › Ajustes › Cópias de segurança.
 2. **Cópia diária:** `backup/<AAAA-MM-DD>` + `backupp/` com o estado completo. Ficam 14 dias. Também há cópia antes de apagar exemplos e antes de restaurar.
-3. **Cópia em arquivo:** botão "Baixar cópia em arquivo" (JSON) e "Restaurar de um arquivo".
+3. **Cópia em arquivo:** botão "Baixar cópia em arquivo" (JSON) e "Restaurar de um arquivo" (aceita também o `.json.gz` do Google Drive).
+3b. **Cópia no Google Drive (Supabase, função `copia-drive`, migração 023):** quando a gestão liga, toda noite a última cópia diária vai comprimida para uma pasta no Drive dela (`copia-app-<AAAA-MM-DD>.json.gz`); uma vez por semana vão também os eventos e os dados do Conta Azul (`dados-extras-<dia>.jsonl.gz`). Nada é apagado, nem no banco nem no Drive. A permissão do Google fica em `integracoes` › `google-drive` (só o servidor lê).
 4. **Trava de reinicialização:** a tela "Vamos começar" nunca aparece se já existir qualquer pedido, lote, pessoa, produto ou empresa na nuvem.
 5. **Mockups e arquivos:** o envio é conferido. Se falhar, o app tenta de novo e conserta sozinho.
 
