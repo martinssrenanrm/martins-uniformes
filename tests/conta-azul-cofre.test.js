@@ -143,6 +143,7 @@ const ENV={CA_API:'https://ca.test',SUPABASE_URL:'https://sb.test',SUPABASE_SERV
   const nf=G.st.reg.get('notas_fiscais|NF3');ok(nf&&nf.data&&nf.data.startsWith('2026-1'),'notas pelo número de acesso, com a data de emissão',nf);
   ok(G.st.reg.get('pessoas|p5').alterado_em==='2025-01-01T10:00:00-03:00','hora de alteração guardada no fuso de São Paulo',G.st.reg.get('pessoas|p5'));
   ok(G.st.integ.info.cofre.carga_completa&&!G.st.integ.info.cofre.carga&&G.st.integ.info.cofre.ultima_carga.gravados===G.st.reg.size,'marca a carga completa e quantos gravou',G.st.integ.info.cofre.ultima_carga);
+  ok(G.st.integ.info.cofre.ultima_carga.recebidos.pessoas.linhas===1500&&G.st.integ.info.cofre.ultima_carga.recebidos.pessoas.sem_id===0,'conta quantas linhas chegaram de cada tipo (e quantas sem id)',G.st.integ.info.cofre.ultima_carga.recebidos.pessoas);
   ok(G.st.integ.info.medicao===undefined&&G.st.integ.segredo===('rt-'+G.st.n),'o token guardado continua valendo');
   const n1=G.st.chamadas.length;const r2=await carga();ok(r2.nada&&G.st.chamadas.length===n1,'depois de completa, não busca de novo');
   const r3=await carga({refazer:true});ok(!r3.nada&&r3.feitas>0,'"refazer" começa outra carga do zero');

@@ -147,7 +147,9 @@ async function rodaFatias({ fatias, c, caResp, sb, rpc, env, agora, t0, limiteMs
       if (c.erros < 3) { await salva(); return { gravados, acabou: false, erro: msg }; }
       pulos.push(msg); Object.assign(c, { i: c.i + 1, pagina: 1, t: 0, erros: 0 }); await salva(); continue;
     }
-    const itens = totalDe(r.j).itens.filter((x) => x && (x[T.id || 'id'] ?? x.uuid) != null);
+    const brutos = totalDe(r.j).itens;
+    const itens = brutos.filter((x) => x && (x[T.id || 'id'] ?? x.uuid) != null);
+    if (c.recebidos) { const k = c.recebidos[tipo] || (c.recebidos[tipo] = { linhas: 0, sem_id: 0 }); k.linhas += brutos.length; k.sem_id += brutos.length - itens.length; }
     if (itens.length) {
       const quando = new Date(agora()).toISOString();
       await sb('/rest/v1/ca_registros', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify([...new Map(itens.map((x) => { const l = linhaDe(tipo, x, quando); return [l.id, l]; })).values()]) }); // sem id repetido no mesmo envio (o banco recusaria)
@@ -166,14 +168,14 @@ export async function carregar({ env, f = fetch, agora = () => Date.now(), esper
     const cofre = { ...(info.cofre || {}) };
     if (refazer) { delete cofre.carga; delete cofre.carga_completa; }
     if (cofre.carga_completa && !cofre.carga) return { completa: cofre.carga_completa, nada: true };
-    const c = cofre.carga || { inicio: new Date(agora()).toISOString(), ano: anoInicial, i: 0, pagina: 1, t: 0, gravados: 0, pulos: [] };
+    const c = cofre.carga || { inicio: new Date(agora()).toISOString(), ano: anoInicial, i: 0, pagina: 1, t: 0, gravados: 0, pulos: [], recebidos: {} };
     const fatias = planoCarga(Date.parse(c.inicio), c.ano);
     const salva = () => guardaInfo({ cofre: { ...cofre, carga: c } });
     const r = await rodaFatias({ fatias, c, caResp, sb, rpc, env, agora, t0, limiteMs, salva, pulos: c.pulos });
     c.gravados += r.gravados;
     if (r.acabou) {
       delete cofre.carga;
-      Object.assign(cofre, { carga_completa: new Date(agora()).toISOString(), ultima_carga: { inicio: c.inicio, ano: c.ano, fatias: fatias.length, gravados: c.gravados, pulos: c.pulos } });
+      Object.assign(cofre, { carga_completa: new Date(agora()).toISOString(), ultima_carga: { inicio: c.inicio, ano: c.ano, fatias: fatias.length, gravados: c.gravados, pulos: c.pulos, recebidos: c.recebidos } });
       await guardaInfo({ cofre });
     } else await salva();
     return { fatias: fatias.length, feitas: c.i, gravados_agora: r.gravados, gravados: c.gravados, completa: r.acabou, pulos: c.pulos, ...(r.erro ? { erro: r.erro } : {}) };
