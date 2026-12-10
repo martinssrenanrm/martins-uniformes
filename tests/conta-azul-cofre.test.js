@@ -46,7 +46,7 @@ const ENV={CA_API:'https://ca.test',SUPABASE_URL:'https://sb.test',SUPABASE_SERV
   ok(!x.e&&T.pessoas&&T.pessoas.total===3445&&T.pessoas.exato,'pessoas: totalItems',x.e||T.pessoas);
   ok(T.vendas&&T.vendas.total===6177,'vendas: total_itens',T.vendas);
   ok(T.categorias&&T.categorias.total===7,'financeiro: itens_totais',T.categorias);
-  ok(T.servicos&&T.servicos.total===2&&T.servicos.exato,'serviços: lista simples (página de 1000, menos que isso é o total)',T.servicos);
+  ok(!T.servicos&&!T.notas_servico&&!F.st.chamadas.some(c=>/servico/.test(c)),'serviços e notas de serviço ficam de fora (só vende produto)',F.st.chamadas.filter(c=>/servico/.test(c)));
   ok(T.vendedores&&T.vendedores.total===3,'vendedores: lista simples',T.vendedores);
   ok(T.pessoas.bytes_item>0,'mede o tamanho de cada registro pela amostra',T.pessoas);
 
@@ -55,7 +55,6 @@ const ENV={CA_API:'https://ca.test',SUPABASE_URL:'https://sb.test',SUPABASE_SERV
   ok(Object.keys(T.contas_a_receber.por_ano).join()==='2021,2022,2023,2024,2025,2026,2027','de 2021 até o ano que vem',T.contas_a_receber.por_ano);
   ok(F.st.chamadas.filter(c=>c.startsWith('/v1/financeiro/contas-a-pagar')).every(c=>/data_vencimento_de=(\d{4})-01-01&data_vencimento_ate=\1-12-31/.test(c)),'cada chamada cabe em 365 dias (1º/jan a 31/dez)');
   ok(T.notas_fiscais&&T.notas_fiscais.total===55,'notas fiscais: total dentro de "paginacao"',T.notas_fiscais);
-  ok(T.notas_servico&&T.notas_servico.amostra&&F.st.nfse&&F.st.nfse.join()==='2026-11-26,2026-12-10','NFS-e: só os últimos 15 dias, como amostra',F.st.nfse);
   x=await roda(falsos(),{anoInicial:2024});ok(!x.e&&Object.keys(x.r.tipos.contas_a_pagar.por_ano)[0]==='2024','dá para começar de outro ano');
 
   console.log('3) Não grava nada além do token e do resumo');

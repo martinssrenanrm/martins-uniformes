@@ -4,11 +4,10 @@
 import { comAcesso } from './acesso.js';
 export { Falha } from './acesso.js';
 
-// Tipos sem período obrigatório: uma chamada cada.
+// Tipos sem período obrigatório: uma chamada cada. Serviços e notas de serviço ficam de fora (a confecção só vende produto).
 export const SIMPLES = [
   ['pessoas', '/v1/pessoas?pagina=1&tamanho_pagina=10'],
   ['produtos', '/v1/produtos?pagina=1&tamanho_pagina=10'],
-  ['servicos', '/v1/servicos?pagina=1&tamanho_pagina=1000'],
   ['orcamentos', '/v1/orcamentos?pagina=1&tamanho_pagina=10'],
   ['vendas', '/v1/venda/busca?pagina=1&tamanho_pagina=10'],
   ['vendedores', '/v1/venda/vendedores'],
@@ -50,7 +49,7 @@ export async function medir({ env, f = fetch, agora = () => Date.now(), espera, 
     };
     for (const [tipo, caminho] of SIMPLES) {
       const t = await pede(tipo, caminho); if (!t) continue;
-      tipos[tipo] = { total: t.n, exato: t.exato || (tipo === 'servicos' && t.n < 1000), bytes_item: bytesPorItem(t.itens) };
+      tipos[tipo] = { total: t.n, exato: t.exato, bytes_item: bytesPorItem(t.itens) };
     }
     const anoFim = Number(brasil(agora()).slice(0, 4)) + 1;
     for (const [tipo, url] of POR_ANO) {
@@ -61,12 +60,7 @@ export async function medir({ env, f = fetch, agora = () => Date.now(), espera, 
       }
       if (Object.keys(porAno).length) tipos[tipo] = { total, exato, bytes_item: bytesPorItem(amostra.slice(0, 10)), por_ano: porAno };
     }
-    // NFS-e: a API só aceita 15 dias por chamada; mede só os últimos 15 dias como amostra.
-    const hoje = brasil(agora()), ha15 = brasil(agora() - 14 * 86400e3);
-    const ns = await pede('notas_servico', `/v1/notas-fiscais-servico?pagina=1&tamanho_pagina=10&data_competencia_de=${ha15}&data_competencia_ate=${hoje}`);
-    if (ns) tipos.notas_servico = { total: ns.n, exato: ns.exato, bytes_item: bytesPorItem(ns.itens), amostra: `${ha15} a ${hoje}` };
-
-    const bytes = Object.values(tipos).reduce((s, t) => s + (t.amostra ? 0 : t.total * t.bytes_item), 0);
+    const bytes = Object.values(tipos).reduce((s, t) => s + t.total * t.bytes_item, 0);
     const medicao = { em: new Date(agora()).toISOString(), desde: anoInicial, chamadas, incompleto, mb_estimado: Math.round(bytes / 1048576 * 10) / 10, tipos, erros };
     await guardaInfo({ medicao });
     return medicao;
