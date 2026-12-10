@@ -103,6 +103,7 @@ NODE_PATH=$(npm root -g) node tests/auditoria-correcoes.test.js   # correções 
 NODE_PATH=$(npm root -g) node tests/edicao-simultanea.test.js   # duas pessoas no mesmo pedido: nada some (mescla3; migração 019)
 NODE_PATH=$(npm root -g) node tests/venda-faturada-auto.test.js   # venda faturada vira pedido sozinha, esperando conferência (Ajustes › Partes do app)
 node tests/conta-azul-funcao.test.js   # função conta-azul do Supabase: token, trava, busca
+node tests/conta-azul-cofre.test.js   # função conta-azul-cofre: medir o Conta Azul (quantos registros, quanto ocupa) sem gravar nada
 ```
 
 Conferência histórico × peças em produção (só lê): `tools/conferir-toques.sql`. Tem que dar zero linhas nos toques novos.
