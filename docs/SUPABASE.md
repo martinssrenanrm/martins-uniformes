@@ -126,6 +126,12 @@ Os arquivos antigos são levados sozinhos por um computador da gestão (não rod
 - **Funções:** `fin_resumo(hoje)` e `fin_lista(qual, faixa, hoje)`, só gestão (`eh_gestao`), calculadas no banco: o app recebe o resumo e no máximo 300 linhas por lista. Em aberto = situação diferente de recebida/paga, perdida ou cancelada e `nao_pago` > 0.
 - **A 024 só cria essas duas funções** (sem tabela, sem apagar nada). Sem `ca_registros`, não faz nada.
 
+## Entrou e saiu: caixa realizado (migração 026)
+- **O que é:** menu › Financeiro › cartão "Entrou e saiu" (só gestão). O que entrou, o que saiu e o resultado de um mês, por conta (com transferências) e por dia; tocando, a lista dos pagamentos ou o extrato de uma conta.
+- **De onde vem:** cada baixa das parcelas (`ca_registros` tipo `parcelas`, migração 025), na data do pagamento e pelo valor líquido (sem a tarifa do boleto); transferências (`transferencias`) saem de uma conta e entram na outra, sem mudar o total.
+- **Funções:** `fin_caixa(de, ate)` e `fin_caixa_lista(de, ate, conta, sentido)`, só gestão; `fin_caixa_mov(de, ate)` (os movimentos crus) só o banco usa. No máximo 400 dias por consulta e 300 linhas por lista. `faltam` = contas pagas cujo pagamento ainda não veio (enquanto a 025 não termina).
+- **A 026 só cria essas três funções** (sem tabela, sem apagar nada).
+
 ## Cópia no Google Drive (função copia-drive, migração 023)
 - **O que faz:** todo dia às 23:07 (Brasília) pega a última cópia diária do app (`backup/` + `backupp/`), confere (todas as partes, tamanho, abre e tem pedidos e produtos), comprime em gzip e sobe para a pasta "Cópias de segurança do app" no Google Drive de quem ligou. Se a cópia do dia já foi, não sobe de novo (economiza tráfego). Uma vez por semana sobe também `eventos`, `ca_vendas` e `ca_registros` (se existir) em JSON Lines comprimido, página por página.
 - **Nada é apagado:** nem no banco, nem no Drive. ~1 MB por dia + ~3 MB por semana ≈ 0,5 GB por ano no Drive. Diminuir as cópias de dentro do banco (hoje 14 dias) é outra decisão, só com autorização.

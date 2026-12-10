@@ -4,6 +4,23 @@ Cada bloco é uma mudança pequena. A Helena pode ler em voz alta ou mandar no g
 
 ---
 
+## Financeiro: quanto entrou e saiu no mês (só a gestão)
+
+**O que mudou:**
+- Em menu › Financeiro, embaixo de A receber e A pagar, apareceu o cartão **Entrou e saiu**.
+- Mostra quanto **entrou**, quanto **saiu** e o **resultado do mês**, pela data em que o dinheiro caiu no banco (já sem a tarifa do boleto). As setas ‹ e › trocam o mês.
+- **Por conta:** quanto entrou e saiu em cada banco, com as transferências entre as contas. Tocando numa conta, aparece o extrato do mês.
+- Tocando em Entrou ou Saiu, aparece cada pagamento: quem, o quê, o dia e o banco.
+- Nos primeiros dias, o app ainda está trazendo os pagamentos antigos do Conta Azul. Enquanto isso, aparece um aviso dizendo quantos faltam.
+
+**O que NÃO mudou:**
+- A baixa (marcar como pago) continua no Conta Azul. O app só mostra.
+- Os cartões A receber e A pagar continuam no mesmo lugar. A equipe da fábrica não vê nada diferente.
+
+**Risco de estranhamento:** baixo (um cartão novo no fim de uma tela que só a gestão usa).
+
+---
+
 ## Financeiro do dia (só a gestão)
 
 **O que mudou:**
