@@ -144,7 +144,7 @@ async function rodaFatias({ fatias, c, caResp, sb, agora, t0, limiteMs, salva, p
     const itens = totalDe(r.j).itens.filter((x) => x && (x[T.id || 'id'] ?? x.uuid) != null);
     if (itens.length) {
       const quando = new Date(agora()).toISOString();
-      await sb('/rest/v1/ca_registros', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(itens.map((x) => linhaDe(tipo, x, quando))) });
+      await sb('/rest/v1/ca_registros', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify([...new Map(itens.map((x) => { const l = linhaDe(tipo, x, quando); return [l.id, l]; })).values()]) }); // sem id repetido no mesmo envio (o banco recusaria)
       gravados += itens.length;
     }
     const fim = !tam || totalDe(r.j).itens.length < tam;
