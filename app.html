@@ -423,6 +423,7 @@ h2{font-size:24px;margin:0 0 10px;text-wrap:balance}
 .fat-sem>span{color:var(--ink2)}.fat-tipo-bt{width:100%;min-height:52px;margin:10px 0 0}
 .tc-falta{font-size:18px;margin:0 0 10px}.tc-item{display:grid;gap:4px;padding:14px}.tc-item>b{font-size:19px}.tc-item>span{font-size:17px;color:var(--ink2)}
 .tc-bts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px}.tc-b{min-height:56px;justify-content:center;font-size:19px}.tc-b[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.fin-l{display:grid;grid-template-columns:minmax(0,1fr) auto 20px;gap:10px;align-items:center;width:100%;min-height:56px;padding:10px 2px;background:none;border:0;border-top:1px solid var(--grey-soft);font:inherit;font-size:17px;color:var(--ink);text-align:left;cursor:pointer}.fin-l:disabled{cursor:default;color:var(--ink2)}.fin-l span small{display:block;font-size:16px;color:var(--ink2)}.fin-l>b{text-align:right;font-variant-numeric:tabular-nums}.fin-l.ruim>b,.fin-l.ruim span b{color:var(--red)}.fin-l i{display:block}.fin-bt{margin-top:10px}.fin-it small{display:block}
 .fat-r b,.fat-c b{text-align:right;font-variant-numeric:tabular-nums}.fat-c span small{display:block;font-size:16px;color:var(--ink2)}
 .gtrack{height:12px;background:var(--grey-soft);border-radius:3px;overflow:hidden}.gtrack i{display:block;height:100%;border-radius:0 4px 4px 0}
 .gt{width:100%;border-collapse:collapse;font-size:16px}.gt th{text-align:left;font-size:14px;color:var(--muted);padding:6px 8px;border-bottom:2px solid var(--line)}.gt td{padding:8px;border-bottom:1px solid var(--grey-soft);vertical-align:top}.gt small{color:var(--muted)}
@@ -2125,9 +2126,9 @@ function vAvisos(){const u=usuarioAtual(),rec=(state.avisarNovos||[]).includes(u
   return `<h1 class="tela-h">Avisos</h1>${!rec?`<div class="vazio-box">${ic('i-sino')}<b>Você não recebe avisos de pedido novo</b><span>A gestão escolhe quem recebe em Menu › Cadastros › Ajustes.</span></div>`:
     av_.length?`<div class="avisos">${av_.map(p=>item(p,true)).join('')}</div><div class="acoes" style="margin-top:14px"><button class="big neutro" data-a="avVisto">${ic('i-check')}Marcar todos como vistos</button></div>`:`<div class="vazio-box">${ic('i-sino')}<b>Nenhum pedido novo</b><span>Quando alguém cadastrar um pedido, ele aparece aqui.</span></div>`}
   ${vistos.length?`<h2 class="sec-t">Vistos nos últimos 7 dias</h2><div class="avisos">${vistos.map(p=>item(p,false)).join('')}</div>`:''}`}
-function sMenu(){const u=usuarioAtual(),g=ehGestao(),row=(a,i,t,sub,x='')=>`<button class="menu-r" data-a="${a}" ${x}>${ic(i)}<span><b>${t}</b>${sub?`<span>${sub}</span>`:''}</span>${ic('i-seta')}</button>`;
+function sMenu(){finCarrega();const u=usuarioAtual(),g=ehGestao(),row=(a,i,t,sub,x='')=>`<button class="menu-r" data-a="${a}" ${x}>${ic(i)}<span><b>${t}</b>${sub?`<span>${sub}</span>`:''}</span>${ic('i-seta')}</button>`;
   return `${voltar('Fechar')}<div class="menu-u">${u&&u.pessoa&&pessoa(u.pessoa)?av(u.pessoa):`<span class="m-ic">${ic('i-pessoas')}</span>`}<span><b>${esc(quemNome()||u?.nome||'')}</b><span>${esc(u?.email||'')}</span></span></div>
-  <div class="menu-l">${g?row('tela','i-grafico','Painel do gestor','Equipe, atrasos e produtividade','data-t="gestor"')+row('tela','i-engr','Cadastros','Máquinas, equipe, terceirizados, produtos, estoque e ajustes','data-t="cadastros"')+row('irEmp','i-predio','Empresas','Clientes e pedidos de cada empresa'):''}
+  <div class="menu-l">${g?row('tela','i-grafico','Painel do gestor','Equipe, atrasos e produtividade','data-t="gestor"')+row('tela','i-engr','Cadastros','Máquinas, equipe, terceirizados, produtos, estoque e ajustes','data-t="cadastros"')+row('irEmp','i-predio','Empresas','Clientes e pedidos de cada empresa')+(finPode()?row('tela','i-lista','Financeiro','A receber e a pagar, do Conta Azul','data-t="fin"'):''):''}
   ${row('ajuda','i-duvida','Como usar o app','')}${row('sair','i-seta','Sair','Trocar de pessoa neste aparelho')}</div>`}
 function cardAvisos(){if(!ehGestao())return '';const us=state.usuarios||[],on=state.avisarNovos||[];
   return `<div class="card"><h2>Aviso de pedido novo</h2><p class="dica" style="margin:-4px 0 8px">Quem recebe aviso (no sino "Avisos") quando alguém cadastra um pedido.</p><div class="linha-dep">${us.map(x=>`<button class="pchip" data-a="avQuem" data-v="${x.id}" aria-pressed="${on.includes(x.id)}">${x.pessoa&&pessoa(x.pessoa)?av(x.pessoa,'s'):''}${esc(x.nome)}</button>`).join('')}</div></div>`}
@@ -3802,6 +3803,7 @@ const FAQ=[
 {c:'gestor',q:'Quanto tempo cada pessoa levou em cada processo?',k:'tempo pessoa processo relatório performance desempenho quanto tempo levou demorou por peça',r:['Gestor › Equipe, escolha o período (Hoje, 7 dias, 30 dias).','No quadro "Tempo de cada pessoa em cada processo", toque na pessoa.','Cada processo mostra o tempo total, as peças, o tempo por peça e se foi mais rápido ou mais devagar que o previsto.'],ir:'gest:equipe',g:1},
 {c:'gestor',q:'Quanto a fábrica faturou no mês? Está acima ou abaixo da média?',k:'faturamento faturou faturado vendas vendeu venda valor dinheiro mês média conta azul quanto vendemos cliente clientes que mais compraram',r:['Toque em Gestor, aba Resultados, e desça até o bloco Faturamento.','Escolha Este mês ou Mês passado. Aparece o total, quantas vendas e se ficou acima ou abaixo da média dos 12 meses anteriores.','Embaixo: os últimos 13 meses e quem mais comprou no mês.','Os números vêm do Conta Azul (vendas aprovadas e faturadas) e são atualizados toda madrugada. Só a gestão vê.']},
 {c:'gestor',q:'Quanto vendemos para cada tipo de cliente?',k:'tipo de cliente tipos escola empresa segmento categoria faturamento por tipo dividido quanto vendemos para',r:['Toque em Gestor, aba Resultados, e desça até Faturamento.','Em Por tipo de cliente aparece quanto cada tipo comprou no mês, em reais e em vendas.','Sem tipo são os clientes que ainda não foram marcados. A soma de todas as linhas é o total do mês.','Os tipos são cadastrados em Cadastros › Ajustes › Tipos de cliente. Sem nenhum tipo, essa divisão não aparece.'],g:1},
+{c:'gestor',q:'Quanto temos a receber e a pagar? Quem está atrasado?',k:'financeiro receber pagar contas vencido vencida atrasado atrasados inadimplente devendo boleto parcela dinheiro caixa conta azul quem deve fornecedor',r:['Menu › Financeiro (só a gestão).','A receber e A pagar: vencido (em vermelho), vence hoje, até o fim do mês e depois. Toque numa linha para ver as contas.','Atrasados por cliente: quem deve, quanto e desde quando.','É só para ver: a baixa continua no Conta Azul. Os números vêm do Conta Azul e são atualizados toda madrugada.'],g:1},
 {c:'gestor',q:'Como marco o tipo de um cliente?',k:'marcar tipo cliente sem tipo escola empresa mudar tipo trocar tipo errado classificar',r:['Gestor › Resultados › Faturamento.','Toque em Marcar o tipo de… clientes (ou em Mudar o tipo de um cliente).','Em cada cliente, toque no tipo dele. Marque uma vez: vale para as vendas antigas e as próximas.','Errou? Toque em Desfazer logo depois, ou toque no tipo certo.'],g:1},
 {c:'cad',q:'Como mudo a lista de tipos de cliente?',k:'tipos de cliente lista adicionar tirar mudar nome tipo novo escola empresa',r:['Cadastros › Ajustes › Tipos de cliente.','Escreva em Novo tipo e toque em Adicionar. Para mudar o nome, escreva por cima: os clientes marcados vão junto.','Tirar um tipo deixa os clientes dele sem tipo (o app pergunta antes).'],ir:'cad:ajustes#Tipos de cliente',g:1},
 {c:'gestor',q:'Quais pedidos vão atrasar?',k:'atrasos atrasar prazo pedidos atrasados entrega',r:['Gestor › Atrasos: os pedidos do mais apertado para o menos.'],ir:'gest:atrasos',g:1},
@@ -5387,6 +5389,32 @@ function gTempos(){const E=calibTempos(),H=(state.temposHist||[]).slice(-5).reve
     ${H.length?`<div class="rotulo">Últimas mudanças</div>${H.map(h=>`<p class="dica" style="margin:2px 0">${dataCurta(h.ts)} · ${esc(h.nome)}: ${minPc(h.de)} → ${minPc(h.para)}${h.por?' · '+esc(h.por):''}</p>`).join('')}`:''}</div>`}
 function gConsertos(desde){const C=(state.consertos||[]).filter(c=>c.ts>=desde);if(!C.length)return '';const pm={};C.forEach(c=>pm[c.motivo]=(pm[c.motivo]||0)+c.n);const L=Object.entries(pm).sort((a,b)=>b[1]-a[1]);
   return `<div class="card"><h2>Consertos no período</h2>${L.map(([m,n])=>`<div class="grow"><span>${esc(m)}</span>${barra(n,L[0][1],'var(--red)')}<b>${n}</b></div>`).join('')}<p class="dica" style="margin:8px 0 0">${sum(L.map(x=>x[1]))} peças voltaram. O mesmo motivo repetido indica treino ou ajuste de máquina.</p></div>`}
+/* Financeiro do dia (migração 024): a receber e a pagar em aberto, da cópia do Conta Azul (ca_registros), calculado no banco.
+   Só gestão e só leitura: a baixa continua no Conta Azul até a troca. Sem a função no banco (ou no modo sem Supabase), o menu não mostra. */
+const finPode=()=>ehGestao()&&!!(NV.db&&NV.db.ev&&NV.db.ev.finResumo)&&!(ui.fin&&ui.fin.sem);
+function finCarrega(forca){if(!finPode())return;const F=ui.fin;if(F&&(F.busy||(!forca&&F.ts&&now()-F.ts<10*MIN)))return;ui.fin={...(F||{}),busy:true,ts:now()};
+  Promise.resolve().then(()=>NV.db.ev.finResumo(hojeISO())).then(d=>{ui.fin={ts:now(),d:d||null}}).catch(e=>{const sem=!!(e&&e.code==='sem-fin');ui.fin={ts:now(),d:sem?null:(F&&F.d)||null,sem,err:!sem}}).finally(()=>render())}
+const finData=s=>s?String(s).slice(8,10)+'/'+String(s).slice(5,7)+'/'+String(s).slice(0,4):'—';
+const finQtd=n=>n+' '+(n===1?'conta':'contas');
+function finLinha(qual,faixa,rot,x,cls){const n=(x&&x.n)||0,v=(x&&+x.v)||0;
+  return `<button class="fin-l${cls&&n?' '+cls:''}" data-a="finAbre" data-q="${qual}" data-f="${faixa}"${n?'':' disabled'}><span><b>${rot}</b><small>${finQtd(n)}</small></span><b>${n?brl(v):'—'}</b>${n?ic('i-seta'):'<i></i>'}</button>`}
+function vFin(){if(!ehGestao())return '';finCarrega();const F=ui.fin,d=F&&F.d,topo='<h1 class="tela-h">Financeiro</h1>';
+  if(F&&F.sem)return topo+`<div class="vazio-box">${ic('i-lista')}<b>O financeiro ainda não está ligado</b><span>Ele usa a cópia do Conta Azul no banco do app.</span></div>`;
+  if(!d)return topo+`<p class="dica">${F&&F.err?'Não consegui buscar agora. Confira a internet e tente de novo.':'Buscando…'}</p>`;
+  const at=d.atualizado?new Date(d.atualizado).getTime():null;
+  const bloco=(qual,tit,x,quem)=>`<div class="card"><h2>${tit}</h2>${finLinha(qual,'vencido','Vencido',x.vencido,'ruim')}${finLinha(qual,'hoje','Vence hoje',x.hoje)}${finLinha(qual,'mes','Até o fim do mês',x.mes)}${finLinha(qual,'depois','Depois deste mês',x.depois)}
+    ${x.pessoas_atrasadas?`<button class="mbtn neutro2 fin-bt" data-a="finAbre" data-q="${qual}" data-f="por_pessoa">${ic('i-pessoas')}Atrasados por ${quem} (${x.pessoas_atrasadas})</button>`:''}</div>`;
+  return topo+`<p class="sub-l">Do Conta Azul${at?`, atualizado ${fD(at)} às ${tsHm(at)}`:''}. Só para ver: <b>a baixa continua no Conta Azul</b>.</p>`
+    +bloco('receber','A receber',d.receber||{},'cliente')+bloco('pagar','A pagar',d.pagar||{},'fornecedor')
+    +'<p class="dica">Uma conta que já foi paga ou recebida e ainda aparece aqui está sem baixa no Conta Azul. Depois da baixa lá, ela sai daqui no dia seguinte.</p>'}
+function sFin(){const s=ui.sheet,tit={vencido:'vencido',hoje:'vence hoje',mes:'até o fim do mês',depois:'depois deste mês',por_pessoa:s.q==='receber'?'clientes atrasados':'fornecedores atrasados'}[s.f]||'';
+  const cab=voltar('Voltar')+`<h1>${s.q==='receber'?'A receber':'A pagar'}: ${tit}</h1>`;
+  if(!s.L)return cab+`<p class="dica">${s.err?'Não consegui buscar agora. Confira a internet e tente de novo.':'Buscando…'}</p>`;
+  if(!s.L.length)return cab+'<p class="dica">Nenhuma conta aqui.</p>';
+  const h=Date.parse(hojeISO()),dias=v=>Math.round((h-Date.parse(v))/DIA),tot=s.L.reduce((a,x)=>a+(+(x.aberto!=null?x.aberto:x.v)||0),0);
+  const itens=s.f==='por_pessoa'?s.L.map(x=>`<div class="fat-c fin-it"><span>${esc(x.pessoa||'Sem nome')}<small>${finQtd(x.n)} · atrasado desde ${finData(x.desde)}</small></span><b>${brl(x.v)}</b></div>`)
+    :s.L.map(x=>{const dd=dias(x.venc);return `<div class="fat-c fin-it"><span>${esc(x.pessoa||'Sem nome')}<small>${esc(x.descr||'')}${x.cat?' · '+esc(x.cat):''}</small><small>Vence ${finData(x.venc)}${dd>0?` · <b class="ruim">${dd} ${dd===1?'dia':'dias'} de atraso</b>`:''}</small></span><b>${brl(x.aberto)}</b></div>`});
+  return cab+`<p class="sub-l">${s.L.length>=300?'As 300 primeiras. ':''}Total: <b>${brl(tot)}</b>. Para dar baixa, use o Conta Azul.</p>`+itens.join('')}
 function vGestor(){const aba=(ui.gt==='ciclo'&&!modOn('ciclo')?'agora':ui.gt)||'agora',desde=gDesde(),per=ui.gp||7;
   const abas=[['agora','Agora','i-alerta'],['res','Resultados','i-grafico'],...(modOn('ciclo')?[['ciclo','Ciclo','i-grafico']]:[]),['equipe','Equipe','i-pessoas'],['atrasos','Atrasos','i-relogio'],['org','Organização','i-engr']];
   return `<div class="topo"><h1>Painel do gestor</h1>${sino()}</div>
@@ -5437,12 +5465,12 @@ function renderTela(){RC={};aplicaCor();driveVolta();if(LINK_PED&&NV.pronto&&sta
   if(!logado){document.getElementById('app').innerHTML=vLogin();document.getElementById('sheet').innerHTML='';document.body.style.overflow='';return}
   document.body.classList.toggle('chao',ehChao());document.body.classList.toggle('com-hoje',hojeOn());if(!ui.tela)ui.tela=hojeOn()?'hoje':'fabrica';if(ui.tela==='hoje'&&!hojeOn())ui.tela='fabrica';
   {const mb=document.querySelector('.mais-nb');if(mb)mb.setAttribute('aria-current',TELAS_GESTAO.includes(ui.tela)?'page':'false')}
-  document.getElementById('app').innerHTML=ehChao()&&!ui.inicio?vMinhaVez():ui.inicio?vInicio():ui.tela==='avisos'?vAvisos():ui.tela==='hoje'?vHoje():ui.tela==='gestor'?vGestor():ui.tela==='pedidos'?vPedidos():ui.tela==='cadastros'?vCadastros():vFabrica();
+  document.getElementById('app').innerHTML=ehChao()&&!ui.inicio?vMinhaVez():ui.inicio?vInicio():ui.tela==='avisos'?vAvisos():ui.tela==='hoje'?vHoje():ui.tela==='gestor'?vGestor():ui.tela==='fin'?vFin():ui.tela==='pedidos'?vPedidos():ui.tela==='cadastros'?vCadastros():vFabrica();
   {const pp=document.getElementById('pop');if(pp)pp.innerHTML=ui.sheet?'':ui.sino?popAvisos():ui.eu?popEu():''}
   const sh=document.getElementById('sheet');const s=ui.sheet;
   if(!s){sh.innerHTML='';document.body.style.overflow='';return}
   const old=sh.querySelector('.sheet'),keep=old&&old.dataset.id===sheetId(s)?{top:old.scrollTop,x:[...old.querySelectorAll('.fx-wrap')].map(e=>[e.dataset.k,e.scrollLeft])}:null;
-  const html=({trello:sTrello,tipo:sTipoEd,troca:sTroca,maq:sMaq,pedido:()=>sPedido(s.id),prob:sProblema,novo:sNovo,ajuda:sAjuda,produto:()=>sProduto(s.p),etapa:sEtapa,nprod:sNovoProd,pes:sPesEd,forn:sFornEd,quem:sQuem,he:sHE,setor:sSetor,escEt:sEscEt,pausa:sPausa,div:sDiv,menu:sMenu,imp:sImp,cav:sCav,compras:sCompras,entregas:sEntregas,terc:sTerc,etEd:sEtEd,hora:sHora,impCli:sImpCli,mock:sMock,cli:sCli,doc:sDoc,ins:sIns,arqPick:sArqPick,seg:sSegLista,tipoCli:sTipoCli}[s.t]||(()=>''))();
+  const html=({trello:sTrello,tipo:sTipoEd,troca:sTroca,maq:sMaq,pedido:()=>sPedido(s.id),prob:sProblema,novo:sNovo,ajuda:sAjuda,produto:()=>sProduto(s.p),etapa:sEtapa,nprod:sNovoProd,pes:sPesEd,forn:sFornEd,quem:sQuem,he:sHE,setor:sSetor,escEt:sEscEt,pausa:sPausa,div:sDiv,menu:sMenu,imp:sImp,cav:sCav,compras:sCompras,entregas:sEntregas,terc:sTerc,etEd:sEtEd,hora:sHora,impCli:sImpCli,mock:sMock,cli:sCli,doc:sDoc,ins:sIns,arqPick:sArqPick,seg:sSegLista,tipoCli:sTipoCli,fin:sFin}[s.t]||(()=>''))();
   sh.innerHTML=`<div class="sheet ${['pedido','produto'].includes(s.t)?'largo':''}" data-id="${esc(sheetId(s))}" role="dialog" aria-modal="true"><div class="wrap">${html}</div></div>`;document.body.style.overflow='hidden';
   if(keep){const n=sh.querySelector('.sheet');n.scrollTop=keep.top;keep.x.forEach(([k,x])=>{const e=n.querySelector(`.fx-wrap[data-k="${k}"]`);if(e)e.scrollLeft=x})}
   document.querySelectorAll('[aria-label]:not([title])').forEach(el=>el.title=el.getAttribute('aria-label'));
@@ -5481,7 +5509,7 @@ const A={
   irEmp:()=>{ui.tela='pedidos';ui.pv='emp';ui.sheet=null;render();scrollTo(0,0)},
   avVisto:()=>{marcaVisto(avisos().map(p=>p.id));render();toast('Tudo visto',false)},
   avQuem:d=>{snap();const a=new Set(state.avisarNovos||[]);if(a.has(d.v))a.delete(d.v);else{a.add(d.v);state.pedidos.forEach(p=>{p.vistoPor=p.vistoPor||{};if(!p.vistoPor[d.v])p.vistoPor[d.v]=1})}state.avisarNovos=[...a];commit()},
-  tela:d=>{if(['cadastros','gestor'].includes(d.t)&&!ehGestao())return;if(d.t==='pedidos'&&ui.tela!=='pedidos')ui.pv=null;ui.tela=d.t;ui.sheet=null;render();window.scrollTo(0,0)},
+  tela:d=>{if(['cadastros','gestor','fin'].includes(d.t)&&!ehGestao())return;if(d.t==='pedidos'&&ui.tela!=='pedidos')ui.pv=null;ui.tela=d.t;ui.sheet=null;render();window.scrollTo(0,0)},
   cad:d=>{ui.cad=d.k;render()},
   filaTodas:()=>{ui.filaTodas=!ui.filaTodas;render()},
   hojeIr:d=>{const v=d.v;ui.sheet=null;if(v==='pedidos'){ui.tela='pedidos';ui.pv='ped'}else if(['esc','fora','maq'].includes(v)){ui.tela='fabrica';ui.fz=v}else if(v==='res'&&ehGestao()){ui.tela='gestor';ui.gt='res'}render();scrollTo(0,0)},
@@ -5828,6 +5856,8 @@ const A={
   acsPerfil:d=>{if(!ehGestao())return;const u=state.usuarios.find(x=>x.id===d.id);if(u.id===usuarioAtual()?.id&&state.usuarios.filter(x=>x.perfil==='gestao').length<2){toast('Precisa ficar pelo menos uma pessoa na gestão',false);return}snap();u.perfil=u.perfil==='gestao'?'operacao':'gestao';commit()},
   permTog:d=>{if(!ehGestao())return;const P=PERMS.find(x=>x.k===d.v);if(!P)return;const era=(state.permissoes||{})[P.k]??P.padrao;snap();state.permissoes={...(state.permissoes||{}),[P.k]:!era};ev('acesso.alterado',{ref:'escritorio:'+P.k,de:era?'pode':'gestao',para:!era?'pode':'gestao'});commit();toast(`Pronto! ${P.nome}: ${!era?'Escritório pode':'só a gestão'}`)},
   acsRm:d=>{if(!ehGestao())return;const u=state.usuarios.find(x=>x.id===d.id);snap();ev('acesso.alterado',{ref:u.id,de:u.perfil,para:'sem_acesso'});state.usuarios=state.usuarios.filter(x=>x.id!==d.id);commit();toast(`${u.nome} não tem mais acesso`)},
+  finAbre:d=>{if(!finPode()||!['receber','pagar'].includes(d.q))return;const s={t:'fin',q:d.q,f:d.f,L:null};openSheet(s);
+    Promise.resolve().then(()=>NV.db.ev.finLista(d.q,d.f,hojeISO())).then(L=>{s.L=Array.isArray(L)?L:[]}).catch(()=>{s.err=true}).finally(()=>{if(ui.sheet===s)render()})},
   driveLigar:async()=>{if(ui.driveBusy||!NV.db||!NV.db.ev||!NV.db.ev.copiaDrive)return;ui.driveBusy=true;render();
     try{const r=await NV.db.ev.copiaDrive({modo:'conectar',volta:sbVolta()});if(r&&r.url){location.href=r.url;return}throw {}}catch(e){ui.driveBusy=false;render();toast(e&&e.message?'Não deu para ligar: '+e.message:'Não deu para ligar o Google Drive agora')}},
   driveAgora:async()=>{if(ui.driveBusy||!NV.db||!NV.db.ev||!NV.db.ev.copiaDrive)return;ui.driveBusy=true;render();
@@ -6474,6 +6504,9 @@ function sbDB(c){const T='docs';
     caEstado:async()=>{const {data,error}=await c.rpc('ca_estado');if(error)throw (/42883|PGRST202/.test(String(error.code))?{code:'sem-cav'}:error);return data},
     caBuscar:async()=>{const {data,error}=await c.functions.invoke('conta-azul',{body:{modo:'rapida'}});if(error){let o={};try{o=await error.context.json()}catch(e){}throw {code:error.context&&error.context.status===409?'ocupado':'erro',message:o.erro||error.message}}return data},
     /* Cópia no Google Drive (migração 023, função copia-drive): só gestão. Sem a função no banco, o bloco não aparece. */
+    /* Financeiro do dia (migração 024): só gestão, só leitura. Sem a função no banco, o menu não mostra. */
+    finResumo:async hoje=>{const {data,error}=await c.rpc('fin_resumo',{hoje});if(error)throw (/42883|PGRST202/.test(String(error.code))?{code:'sem-fin'}:error);return data},
+    finLista:async(qual,faixa,hoje)=>{const {data,error}=await c.rpc('fin_lista',{qual,faixa,hoje});if(error)throw error;return data},
     copiaEstado:async()=>{const {data,error}=await c.rpc('copia_estado');if(error)throw (/42883|PGRST202/.test(String(error.code))?{code:'sem-drive'}:error);return data},
     copiaDrive:async body=>{const {data,error}=await c.functions.invoke('copia-drive',{body});if(error){let o={};try{o=await error.context.json()}catch(e){}throw {code:'erro',message:o.erro||error.message}}return data},
     vendasPedido:async desde=>{const {data,error}=await c.rpc('vendas_para_pedido',{desde});if(error)throw (/42883|PGRST202/.test(String(error.code))?{code:'sem-cav'}:error);return data},

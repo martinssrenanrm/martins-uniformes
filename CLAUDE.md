@@ -105,6 +105,7 @@ NODE_PATH=$(npm root -g) node tests/venda-faturada-auto.test.js   # venda fatura
 node tests/conta-azul-funcao.test.js   # função conta-azul do Supabase: token, trava, busca
 node tests/conta-azul-cofre.test.js   # função conta-azul-cofre: medir, carga completa em pedaços, noite, conferência; PGLITE=<pasta> testa também a migração 020
 node tests/copia-drive.test.js   # função copia-drive: ligar no Google, cópia do dia conferida e comprimida, dados extras semanais, nada apagado
+NODE_PATH=$(npm root -g) node tests/financeiro.test.js   # menu › Financeiro (só gestão, só leitura): a receber/a pagar, atrasados; PGLITE=<pasta> testa também a migração 024
 NODE_PATH=$(npm root -g) node tests/copia-drive-tela.test.js   # Ajustes › Cópias de segurança › Google Drive (só gestão), volta do Google, restaurar .json.gz
 ```
 

@@ -16,6 +16,7 @@
 2. **Cópia diária:** `backup/<AAAA-MM-DD>` + `backupp/` com o estado completo. Ficam 14 dias. Também há cópia antes de apagar exemplos e antes de restaurar.
 3. **Cópia em arquivo:** botão "Baixar cópia em arquivo" (JSON) e "Restaurar de um arquivo" (aceita também o `.json.gz` do Google Drive).
 3b. **Cópia no Google Drive (Supabase, função `copia-drive`, migração 023):** quando a gestão liga, toda noite a última cópia diária vai comprimida para uma pasta no Drive dela (`copia-app-<AAAA-MM-DD>.json.gz`); uma vez por semana vão também os eventos e os dados do Conta Azul (`dados-extras-<dia>.jsonl.gz`). Nada é apagado, nem no banco nem no Drive. A permissão do Google fica em `integracoes` › `google-drive` (só o servidor lê).
+3c. **Financeiro do dia (migração 024):** só lê a cópia do Conta Azul (`ca_registros`); não grava nada. A baixa continua no Conta Azul até a troca.
 4. **Trava de reinicialização:** a tela "Vamos começar" nunca aparece se já existir qualquer pedido, lote, pessoa, produto ou empresa na nuvem.
 5. **Mockups e arquivos:** o envio é conferido. Se falhar, o app tenta de novo e conserta sozinho.
 

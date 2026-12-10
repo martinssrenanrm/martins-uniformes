@@ -4,6 +4,22 @@ Cada bloco é uma mudança pequena. A Helena pode ler em voz alta ou mandar no g
 
 ---
 
+## Financeiro do dia (só a gestão)
+
+**O que mudou:**
+- No menu apareceu **Financeiro**, depois de Empresas. Só a gestão vê.
+- Mostra **A receber** e **A pagar**: vencido (em vermelho), vence hoje, até o fim do mês e depois. Tocando numa linha, aparecem as contas, com quem, quanto e quantos dias de atraso.
+- **Atrasados por cliente**: quem deve, quanto e desde quando.
+- Os números vêm do Conta Azul e são atualizados toda madrugada.
+
+**O que NÃO mudou:**
+- **A baixa (marcar como pago) continua no Conta Azul.** O app só mostra.
+- Nenhum botão mudou de lugar. A equipe da fábrica não vê nada diferente.
+
+**Risco de estranhamento:** baixo (uma linha nova no fim do menu da gestão).
+
+---
+
 ## Cópia de segurança também no Google Drive (só a gestão liga)
 
 **O que mudou:**

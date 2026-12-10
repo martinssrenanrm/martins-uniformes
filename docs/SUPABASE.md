@@ -120,6 +120,12 @@ Os arquivos antigos são levados sozinhos por um computador da gestão (não rod
 - **Tamanho (medição de 10/12/2026):** ~6 mil pessoas, 7,4 mil contas a receber, 5,8 mil a pagar, 2,3 mil orçamentos, 1,7 mil produtos, 1 mil transferências: ~13 MB nas listas.
 - **Ainda não vem:** os pagamentos de cada parcela (baixas: data e conta onde caiu), que pedem uma busca por parcela; ficam para o fluxo de caixa.
 
+## Financeiro do dia (migração 024)
+- **O que é:** menu › Financeiro (só gestão). A receber e a pagar em aberto (vencido, vence hoje, até o fim do mês, depois) e os atrasados por cliente/fornecedor, lidos da cópia do Conta Azul (`ca_registros`, migração 020).
+- **Só leitura:** a baixa continua no Conta Azul até a troca; a cópia atualiza toda madrugada (`conta-azul-cofre-noite`).
+- **Funções:** `fin_resumo(hoje)` e `fin_lista(qual, faixa, hoje)`, só gestão (`eh_gestao`), calculadas no banco: o app recebe o resumo e no máximo 300 linhas por lista. Em aberto = situação diferente de recebida/paga, perdida ou cancelada e `nao_pago` > 0.
+- **A 024 só cria essas duas funções** (sem tabela, sem apagar nada). Sem `ca_registros`, não faz nada.
+
 ## Cópia no Google Drive (função copia-drive, migração 023)
 - **O que faz:** todo dia às 23:07 (Brasília) pega a última cópia diária do app (`backup/` + `backupp/`), confere (todas as partes, tamanho, abre e tem pedidos e produtos), comprime em gzip e sobe para a pasta "Cópias de segurança do app" no Google Drive de quem ligou. Se a cópia do dia já foi, não sobe de novo (economiza tráfego). Uma vez por semana sobe também `eventos`, `ca_vendas` e `ca_registros` (se existir) em JSON Lines comprimido, página por página.
 - **Nada é apagado:** nem no banco, nem no Drive. ~1 MB por dia + ~3 MB por semana ≈ 0,5 GB por ano no Drive. Diminuir as cópias de dentro do banco (hoje 14 dias) é outra decisão, só com autorização.
