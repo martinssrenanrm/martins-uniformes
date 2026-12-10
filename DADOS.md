@@ -18,6 +18,7 @@
 3b. **Cópia no Google Drive (Supabase, função `copia-drive`, migração 023):** quando a gestão liga, toda noite a última cópia diária vai comprimida para uma pasta no Drive dela (`copia-app-<AAAA-MM-DD>.json.gz`); uma vez por semana vão também os eventos e os dados do Conta Azul (`dados-extras-<dia>.jsonl.gz`). Nada é apagado, nem no banco nem no Drive. A permissão do Google fica em `integracoes` › `google-drive` (só o servidor lê).
 3c. **Pagamentos das parcelas (migração 025):** a função `conta-azul-cofre` traz do Conta Azul a data e a conta de cada pagamento para `ca_registros` (tipo `parcelas`), só acrescentando; nada é apagado.
 3e. **Entrou e saiu (migração 026):** só lê os pagamentos das parcelas e as transferências (`ca_registros`); não grava nada.
+3f. **DRE (migrações 027 e 028):** a 027 traz o rateio por categoria e centro de custo junto com a parcela (`ca_registros`, só acrescentando); a 028 só lê. Nada é apagado.
 3d. **Financeiro do dia (migração 024):** só lê a cópia do Conta Azul (`ca_registros`); não grava nada. A baixa continua no Conta Azul até a troca.
 4. **Trava de reinicialização:** a tela "Vamos começar" nunca aparece se já existir qualquer pedido, lote, pessoa, produto ou empresa na nuvem.
 5. **Mockups e arquivos:** o envio é conferido. Se falhar, o app tenta de novo e conserta sozinho.

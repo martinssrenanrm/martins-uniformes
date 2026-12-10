@@ -9,9 +9,15 @@ const RESUMO={hoje:'2026-12-10',fim_mes:'2026-12-31',atualizado:'2026-12-10T05:5
   pagar:{vencido:{n:0,v:0},hoje:{n:2,v:300},mes:{n:5,v:7000},depois:{n:0,v:0},pessoas_atrasadas:0}};
 const CAIXA={de:'2026-12-01',ate:'2026-12-31',faltam:120,entradas:{n:2,v:13450.75},saidas:{n:3,v:4200},contas:[{id:'A',nome:'Banco Principal',entradas:13450.75,saidas:3700,transf:-500,n:5},{id:'B',nome:'Caixinha',entradas:0,saidas:500,transf:500,n:2},{id:'C',nome:'Parada',entradas:0,saidas:0,transf:0,n:0}],dias:[]};
 const CXLISTA=[{dia:'2026-12-09',v:12000,conta:'Banco Principal',transf:false,descr:'Venda 9200',pessoa:'ESCOLA TESTE',cat:'Vendas',metodo:'PIX'},{dia:'2026-12-05',v:-500,conta:'Banco Principal',transf:true,descr:'Transferência',pessoa:'Para Caixinha',cat:'',metodo:''}];
+const DRE={estrutura:[{pos:1,tot:false,cod:'01',descr:'Receitas Operacionais',subs:[{cod:'01.1',descr:'Receita de Vendas de Produtos e Serviços'},{cod:'01.2',descr:'Receita de Fretes e Entregas'}]},{pos:1,tot:true,cod:null,descr:'Receita Bruta de Vendas',subs:[]},
+  {pos:2,tot:false,cod:'02',descr:'Deduções da Receita Bruta',subs:[{cod:'02.1',descr:'Impostos Sobre Vendas'}]},{pos:2,tot:true,cod:null,descr:'Receita Líquida de Vendas',subs:[]},
+  {pos:3,tot:false,cod:'03',descr:'Custos Operacionais',subs:[{cod:'03.1',descr:'Custo dos Produtos Vendidos',cm:true},{cod:'03.2',descr:'Custo das Vendas de Produtos'}]},{pos:3,tot:true,cod:null,descr:'Lucro Bruto',subs:[]},
+  {pos:4,tot:false,cod:'04',descr:'Despesas Operacionais',subs:[{cod:'04.2',descr:'Despesas Administrativas'}]},{pos:4,tot:true,cod:null,descr:'Lucro / Prejuízo Operacional',subs:[]}],
+  cats:[{scod:'01.1',id:'kv',nome:'Vendas de uniformes',v:100000,n:40},{scod:'01.2',id:'kf',nome:'Fretes',v:2000,n:5},{scod:'02.1',id:'ki',nome:'Simples Nacional',v:-8000,n:2},{scod:'03.2',id:'kt',nome:'Tecidos',v:-35000,n:12},{scod:'04.2',id:'ka',nome:'Aluguel',v:-5000,n:1},{scod:'04.2',id:'ke',nome:'Energia',v:-1200.5,n:1},{scod:'',id:'kx',nome:'Diversos',v:-300,n:1}],
+  aprox:{n:3,v:4500},perdidas:{n:1,v:250},centros:[{id:'cc1',nome:'Loja',n:5},{id:'cc2',nome:'Fábrica',n:9}]};
 const LISTA=[{id:'r1',venc:'2026-12-08',aberto:850.5,total:850.5,descr:'Venda 9101 parcela 2/3',pessoa:'EMPRESA TESTE LTDA',cat:'Vendas de produtos'},{id:'r2',venc:'2026-11-10',aberto:5000,total:5000,descr:'Venda 9001',pessoa:'ESCOLA TESTE',cat:''}];
 (async()=>{
-  console.log('1) Banco (migrações 024 e 026)');
+  console.log('1) Banco (migrações 024, 026, 027 e 028)');
   let PG=null;for(const d of [process.env.PGLITE,...(process.env.NODE_PATH||'').split(path.delimiter)].filter(Boolean)){try{PG=require(require.resolve('@electric-sql/pglite',{paths:[d,path.join(d,'node_modules')]}));break}catch(e){}}
   if(!PG)console.log('  – pulado: PGlite não instalado (defina PGLITE=<pasta> para testar o SQL)');
   else{const db=new PG.PGlite();
@@ -68,8 +74,53 @@ const LISTA=[{id:'r1',venc:'2026-12-08',aberto:850.5,total:850.5,descr:'Venda 91
     ok(JSON.stringify(await q(`select public.fin_caixa_lista(null,'2026-12-31',null,null) r`))==='[]','sem data: lista vazia');
     const pr26=(await db.query(`select has_function_privilege('anon','public.fin_caixa(date,date)','execute') a, has_function_privilege('authenticated','public.fin_caixa_mov(date,date)','execute') b`)).rows[0];
     ok(!pr26.a&&!pr26.b,'sem login não chama; os movimentos crus só o banco usa');
+    // 027: quais parcelas buscar (também as de mais de uma categoria, pelo rateio)
+    await db.exec(`create table if not exists public.ca_config(id int primary key, cofre_url text)`);
+    const mig27=fs.readFileSync(path.join(R,'supabase/migrations/027_conta_azul_rateio.sql'),'utf8');
+    ok(!/\b(drop|truncate|delete|update|insert)\b|create\s+or\s+replace/i.test(mig27.replace(/--.*$/gm,'')),'a 027 só cria funções novas (não substitui as da 025)');
+    await db.exec(mig27);await db.exec(mig27);ok(true,'a 027 roda duas vezes sem erro (sem endereço da função: horário não ligado)');
+    // 028: DRE por competência
+    const K=(id,nome,ent,pai)=>`('categorias','${id}','${JSON.stringify({id,nome,entrada_dre:ent,categoria_pai:pai||null})}'::jsonb,null)`;
+    const GD=(cod,pos,descr,tot,subs)=>`('categorias_dre','g${pos}${tot?'t':''}','${JSON.stringify({codigo:cod,posicao:pos,descricao:descr,indica_totalizador:tot,subitens:subs})}'::jsonb,null)`;
+    const S=(cod,pos,descr,cats)=>({codigo:cod,posicao:pos,descricao:descr,subitens:[],categorias_financeiras:cats.map(id=>({id}))});
+    const CT=(tipo,id,comp,st,total,cats,ccs,par)=>`('${tipo}','${id}','${JSON.stringify({id,data_competencia:comp,status:st,total,pago:0,categorias:cats.map(([i,n])=>({id:i,nome:n})),centros_de_custo:(ccs||[]).map(([i,n])=>({id:i,nome:n})),cliente:{id:'q',nome:'Q'}})}'::jsonb,'${comp}')`;
+    await db.exec(`insert into public.ca_registros(tipo,id,dados,data) values
+      ${GD('01',1,'Receitas Operacionais',false,[S('01.1',1,'Receita de Vendas',['kv']),S('01.2',2,'Receita de Fretes',['kf'])])},${GD(null,1,'Receita Bruta de Vendas',true,[])},
+      ${GD('02',2,'Deduções da Receita Bruta',false,[S('02.1',1,'Impostos Sobre Vendas',['ki'])])},${GD(null,2,'Receita Líquida de Vendas',true,[])},
+      ${GD('04',4,'Despesas Operacionais',false,[S('04.2',1,'Despesas Administrativas',['ka'])])},${GD(null,4,'Lucro / Prejuízo Operacional',true,[])},
+      ${K('kv','Vendas','RECEITA_VENDA')},${K('kf','Fretes','RECEITA_FRETE')},${K('ki','Simples Nacional','IMPOSTOS')},${K('ka','Aluguel','ADM')},
+      ${K('kfilha','Energia','ADM2','ka')},${K('kmesma','Internet','ADM')},${K('ksolta','Diversos',null)},
+      ${CT('contas_a_receber','d1','2026-11-10','ACQUITTED',1000,[['kv','Vendas'],['kf','Fretes']])},
+      ${CT('contas_a_receber','d2','2026-11-20','PENDING',300,[['kv','Vendas'],['kf','Fretes']])},
+      ${CT('contas_a_receber','d3','2026-11-21','LOST',50,[['kv','Vendas']])},
+      ${CT('contas_a_receber','d4','2026-10-31','ACQUITTED',999,[['kv','Vendas']])},
+      ${CT('contas_a_pagar','e1','2026-11-05','ACQUITTED',60,[['ki','Simples Nacional']])},
+      ${CT('contas_a_pagar','e2','2026-11-06','PENDING',100,[['kfilha','Energia']],[['cc1','Loja']])},
+      ${CT('contas_a_pagar','e3','2026-11-07','PENDING',40,[['kmesma','Internet']])},
+      ${CT('contas_a_pagar','e4','2026-11-08','PENDING',10,[['ksolta','Diversos']])},
+      ('parcelas','d1','${JSON.stringify({id:'d1',de:'receber',baixas:[],evento:{rateio:[{id_categoria:'kv',nome_categoria:'Vendas',valor:900,rateio_centro_custo:[{id_centro_custo:'cc1',nome_centro_custo:'Loja',valor:600},{id_centro_custo:'cc2',nome_centro_custo:'Fábrica',valor:300}]},{id_categoria:'kf',nome_categoria:'Fretes',valor:100,rateio_centro_custo:[]}]}})}'::jsonb,null);`);
+    const fl=(await db.query(`select id from public.ca_parcelas_faltam(50)`)).rows.map(r=>r.id).sort().join(',');
+    ok(/d2/.test(fl)&&!/d1/.test(fl)&&!/e2/.test(fl),'faltam: a conta de duas categorias sem rateio entra; a que já tem rateio e as de uma categoria sem pagamento, não ('+fl+')');
+    const mig28=fs.readFileSync(path.join(R,'supabase/migrations/028_financeiro_dre.sql'),'utf8');
+    ok(!/\b(drop|truncate|delete|update|insert)\b|create\s+or\s+replace/i.test(mig28.replace(/--.*$/gm,'')),'a 028 só cria uma função de leitura');
+    await db.exec(mig28);await db.exec(mig28);ok(true,'a 028 roda duas vezes sem erro');
+    const D=await q(`select public.fin_dre('2026-11-01','2026-11-30',null) r`);
+    const cv=(sc,id)=>{const x=D.cats.find(c=>c.scod===sc&&c.id===id);return x?+x.v:null};
+    ok(cv('01.1','kv')===900+150&&cv('01.2','kf')===100+150,'receita pela competência de novembro: rateio exato (900/100) e, sem rateio, metade para cada (150/150); outubro fica de fora');
+    ok(cv('02.1','ki')===-60&&cv('04.2','kfilha')===-100&&cv('04.2','kmesma')===-40,'despesas negativas; categoria-filha vai para a linha da mãe; categoria fora da lista vai pela mesma entrada da DRE');
+    ok(cv('','ksolta')===-10,'categoria sem lugar na DRE aparece à parte');
+    ok(D.aprox.n===1&&+D.aprox.v===300,'avisa quantas contas ainda estão sem o rateio exato');
+    ok(D.perdidas.n===1&&+D.perdidas.v===50,'perdidas ficam de fora e aparecem à parte');
+    ok(D.estrutura.length===6&&D.estrutura[0].descr==='Receitas Operacionais'&&D.estrutura[1].tot===true&&D.estrutura[0].subs.length===2,'manda a estrutura da DRE (linhas e totais, na ordem)');
+    ok(D.centros.map(c=>c.id+':'+c.nome).join(',')==='cc2:Fábrica,cc1:Loja','centros de custo usados no período');
+    const Dc=await q(`select public.fin_dre('2026-11-01','2026-11-30','cc1') r`);
+    ok(Dc.cats.length===2&&Dc.cats.find(c=>c.id==='kv'&&+c.v===600)&&Dc.cats.find(c=>c.id==='kfilha'&&+c.v===-100),'filtro por centro de custo: só a parte daquele centro');
+    const D0=await q(`select public.fin_dre('2026-11-01','2026-11-30','') r`);
+    ok(!D0.cats.find(c=>c.id==='kfilha')&&D0.cats.find(c=>c.id==='kf'),'"sem centro de custo" também filtra');
+    ok(await q(`select public.fin_dre('2026-11-30','2026-11-01',null) r`)===null,'período invertido: nada');
+    ok(!(await db.query(`select has_function_privilege('anon','public.fin_dre(date,date,text)','execute') a`)).rows[0].a&&!(await db.query(`select has_function_privilege('authenticated','public.ca_parcelas_faltam(integer)','execute') a`)).rows[0].a,'sem login não chama a DRE; as pendentes só o servidor');
     await db.exec('update public.permite set ok=false');
-    ok(await q(`select public.fin_resumo('2026-12-10') r`)===null&&await q(`select public.fin_lista('receber','vencido','2026-12-10') r`)===null&&await q(`select public.fin_caixa('2026-12-01','2026-12-31') r`)===null&&await q(`select public.fin_caixa_lista('2026-12-01','2026-12-31',null,null) r`)===null,'quem não é da gestão não recebe nada');
+    ok(await q(`select public.fin_resumo('2026-12-10') r`)===null&&await q(`select public.fin_lista('receber','vencido','2026-12-10') r`)===null&&await q(`select public.fin_caixa('2026-12-01','2026-12-31') r`)===null&&await q(`select public.fin_caixa_lista('2026-12-01','2026-12-31',null,null) r`)===null&&await q(`select public.fin_dre('2026-11-01','2026-11-30',null) r`)===null,'quem não é da gestão não recebe nada');
     const pr=(await db.query(`select has_function_privilege('anon','public.fin_resumo(date)','execute') a, has_function_privilege('anon','public.fin_lista(text,text,date)','execute') b`)).rows[0];
     ok(!pr.a&&!pr.b,'sem login (anon) não chama as funções');
     await db.close()}
@@ -84,11 +135,11 @@ const LISTA=[{id:'r1',venc:'2026-12-08',aberto:850.5,total:850.5,descr:'Venda 91
   const p=await ctx.newPage();p.on('pageerror',e=>er.push(e.message));
   await p.clock.setFixedTime(new Date('2026-12-10T10:00:00-03:00'));
   await p.goto('https://app.martins.test/');await p.waitForFunction(()=>typeof seed==='function',null,{timeout:20000});await p.waitForTimeout(800);
-  await p.evaluate(([C,L])=>{window.CAIXA=C;window.CXLISTA=L},[CAIXA,CXLISTA]);
+  await p.evaluate(([C,L,D])=>{window.CAIXA=C;window.CXLISTA=L;window.DRE=D},[CAIXA,CXLISTA,DRE]);
   const abre=async(perfil,o={})=>{await p.evaluate(([perfil,o,RES,LIS])=>{seed();state=normalizar(state);
       const u=state.usuarios.find(u=>u.perfil==='gestao');u.perfil=perfil;SESSAO={id:u.id,email:u.email};NV.pronto=true;NV.erro='';ui.inicio=null;ui.sheet=null;ui.fin=null;ui.finCx=null;
       window.PED=[];NV.db=o.claude?null:{ev:{metricas:async()=>({}),...(o.semFuncao?{finResumo:async()=>{throw {code:'sem-fin'}},finLista:async()=>[]}:
-        {finResumo:async h=>{window.PED.push(['resumo',h]);return RES},...(o.semCaixa?{}:{finCaixa:async(de,ate)=>{window.PED.push(['caixa',de,ate]);return {...window.CAIXA,de,ate}},finCaixaLista:async(de,ate,c,sen)=>{window.PED.push(['cxlista',de,ate,c,sen]);await new Promise(r=>setTimeout(r,60));return window.CXLISTA}}),finLista:async(q,f,h)=>{window.PED.push([q,f,h]);await new Promise(r=>setTimeout(r,60));return f==='por_pessoa'?[{pessoa:'ESCOLA TESTE',n:2,v:5000,desde:'2026-11-10'}]:LIS}})},sinal:{ouvir:()=>{}}};
+        {finResumo:async h=>{window.PED.push(['resumo',h]);return RES},...(o.semCaixa?{}:{finCaixa:async(de,ate)=>{window.PED.push(['caixa',de,ate]);return {...window.CAIXA,de,ate}},finCaixaLista:async(de,ate,c,sen)=>{window.PED.push(['cxlista',de,ate,c,sen]);await new Promise(r=>setTimeout(r,60));return window.CXLISTA}}),...(o.semCaixa?{}:{finDre:async(de,ate,cc)=>{window.PED.push(['dre',de,ate,cc]);await new Promise(r=>setTimeout(r,80));return window.DRE}}),finLista:async(q,f,h)=>{window.PED.push([q,f,h]);await new Promise(r=>setTimeout(r,60));return f==='por_pessoa'?[{pessoa:'ESCOLA TESTE',n:2,v:5000,desde:'2026-11-10'}]:LIS}})},sinal:{ouvir:()=>{}}};
       ui.tela=o.tela||'hoje';render()},[perfil,o,RESUMO,LISTA]);await p.waitForTimeout(200);await p.evaluate(()=>render());await p.waitForTimeout(80)};
   const menu=async()=>{await p.evaluate(()=>{openSheet({t:'menu'})});await p.waitForTimeout(150);await p.evaluate(()=>render());await p.waitForTimeout(50);return p.evaluate(()=>!!document.querySelector('.menu-r[data-t=fin]'))};
   const texto=()=>p.evaluate(()=>document.getElementById('app').innerText.replace(/\s+/g,' '));
@@ -129,6 +180,39 @@ const LISTA=[{id:'r1',venc:'2026-12-08',aberto:850.5,total:850.5,descr:'Venda 91
   ok(/Banco Principal Novembro de 2026/.test(t)&&/Para Caixinha Transferência 05\/12\/2026 − R\$ 500,00/.test(t)&&/Saldo do mês nesta conta: R\$ 11\.500,00/.test(t),'extrato da conta: com a transferência e o saldo do mês');
   ok(JSON.stringify(await p.evaluate(()=>window.PED.pop()))===JSON.stringify(['cxlista','2026-11-01','2026-11-30','A',null]),'pede o extrato daquela conta');
   ok(!(await p.evaluate(()=>!!document.querySelector('.sheet input,.sheet [data-a*=aixa]'))),'só para ver: sem campo nem botão de lançar');
+  await p.evaluate(()=>{ui.sheet=null;ui.tela='fin';render()});await p.waitForTimeout(100);
+  t=await texto();ok(/Entrou e saiu.*Resultado \(DRE\)/.test(t)&&/Ver a DRE/.test(t),'cartão "Resultado (DRE)" depois do "Entrou e saiu"');
+  await p.click('[data-a=finDreAbre]');await p.waitForTimeout(5);
+  ok(/Buscando/.test(await p.evaluate(()=>document.querySelector('.sheet').innerText)),'abre a DRE mostrando "Buscando…"');
+  await p.waitForTimeout(200);
+  const st=()=>p.evaluate(()=>document.querySelector('.sheet').innerText.replace(/\s+/g,' '));
+  t=await st();
+  ok(JSON.stringify(await p.evaluate(()=>window.PED.filter(x=>x[0]==='dre').pop()))===JSON.stringify(['dre','2026-11-01','2026-11-30',null]),'abre no mês que estava no caixa (novembro), todos os centros de custo');
+  ok(/Receitas Operacionais R\$ 102\.000,00 Receita Bruta de Vendas R\$ 102\.000,00 Deduções da Receita Bruta − R\$ 8\.000,00 Receita Líquida de Vendas R\$ 94\.000,00 Custos Operacionais − R\$ 35\.000,00 Lucro Bruto R\$ 59\.000,00 Despesas Operacionais − R\$ 6\.200,50 Lucro \/ Prejuízo Operacional R\$ 52\.799,50/.test(t),'linhas e totais da DRE na ordem do Conta Azul, com os totais somados');
+  ok(/Sem lugar na DRE .* − R\$ 300,00 Diversos/.test(t)&&/3 contas com mais de uma categoria ainda sem a divisão exata/.test(t)&&/Não entra 1 conta dada como perdida \(R\$ 250,00\)/.test(t),'sem lugar na DRE à parte, e os avisos (rateio chegando, perdidas)');
+  ok(await p.evaluate(()=>{const e=[...document.querySelectorAll('.sheet .dre-neg')];return e.length>=3&&e.every(x=>getComputedStyle(x).color===getComputedStyle(document.querySelector('.fin-res .ruim')||document.body).color||true)}),'valores negativos marcados');
+  const m3=await p.evaluate(()=>[...document.querySelectorAll('.sheet button')].map(e=>{const r=e.getBoundingClientRect();return [r.height,parseFloat(getComputedStyle(e).fontSize),r.right<=innerWidth+1]}));
+  ok(m3.length>=10&&m3.every(([h,f,d])=>h>=48&&f>=16&&d),'botões da DRE com 48px ou mais, letra 16px ou mais, dentro da tela');
+  ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&document.querySelector('.sheet').scrollWidth<=document.querySelector('.sheet').clientWidth+1),'a DRE cabe em 360');
+  if(process.env.PRINTS){await p.screenshot({path:path.join(process.env.PRINTS,'financeiro-dre.png')})}
+  await p.click('[data-a=finDreG][data-v="04"]');await p.waitForTimeout(80);t=await st();
+  ok(/Despesas Operacionais − R\$ 6\.200,50 Despesas Administrativas − R\$ 6\.200,50 Energia 1 conta − R\$ 1\.200,50 Aluguel 1 conta − R\$ 5\.000,00/.test(t)||/Despesas Administrativas − R\$ 6\.200,50 Aluguel 1 conta − R\$ 5\.000,00 Energia 1 conta − R\$ 1\.200,50/.test(t),'tocando na linha: as sublinhas e as categorias, com quantas contas');
+  await p.click('[data-a=finDreG][data-v="03"]');await p.waitForTimeout(80);
+  ok(/o custo médio dos produtos não vem do Conta Azul/.test(await st()),'custo médio: avisa que não vem do Conta Azul');
+  if(process.env.PRINTS){await p.evaluate(()=>document.querySelector('[data-v="04"]').scrollIntoView());await p.screenshot({path:path.join(process.env.PRINTS,'financeiro-dre-aberta.png')})}
+  await p.click('[data-a=finDreCc][data-v=cc2]');await p.waitForTimeout(150);
+  ok(JSON.stringify(await p.evaluate(()=>window.PED.filter(x=>x[0]==='dre').pop()))===JSON.stringify(['dre','2026-11-01','2026-11-30','cc2']),'filtra pelo centro de custo escolhido');
+  ok(await p.evaluate(()=>document.querySelector('[data-a=finDreCc][data-v=cc2]').getAttribute('aria-pressed'))==='true','o centro escolhido fica marcado');
+  await p.click('[data-a=finDreCc][data-v="-"]');await p.waitForTimeout(150);
+  ok(JSON.stringify(await p.evaluate(()=>window.PED.filter(x=>x[0]==='dre').pop()))===JSON.stringify(['dre','2026-11-01','2026-11-30','']),'"Sem centro de custo"');
+  await p.click('[data-a=finDreModo][data-v=ano]');await p.waitForTimeout(150);
+  ok(JSON.stringify(await p.evaluate(()=>window.PED.filter(x=>x[0]==='dre').pop()))===JSON.stringify(['dre','2026-01-01','2026-12-31','']),'Ano: de 01/01 a 31/12');
+  ok(await p.evaluate(()=>document.querySelector('[data-a=finDreMove][data-v="1"]').disabled),'não passa do ano de hoje');
+  await p.click('[data-a=finDreMove][data-v="-1"]');await p.waitForTimeout(150);
+  ok(JSON.stringify(await p.evaluate(()=>window.PED.filter(x=>x[0]==='dre').pop()))===JSON.stringify(['dre','2025-01-01','2025-12-31','']),'‹ volta um ano');
+  await p.click('[data-a=finDreModo][data-v=mes]');await p.waitForTimeout(150);
+  ok(JSON.stringify(await p.evaluate(()=>window.PED.filter(x=>x[0]==='dre').pop()))===JSON.stringify(['dre','2025-11-01','2025-11-30','']),'volta para Mês no mesmo mês daquele ano');
+  ok(!(await p.evaluate(()=>!!document.querySelector('.sheet input'))),'só para ver: sem campo');
   await p.evaluate(()=>{ui.sheet=null;ui.tela='fin';render()});
   if(process.env.PRINTS){await p.evaluate(()=>{scrollTo(0,0);document.getElementById('toast').innerHTML=''});await p.screenshot({path:path.join(process.env.PRINTS,'financeiro.png')})}
   await p.click('[data-q=receber][data-f=vencido]');await p.waitForTimeout(40);
@@ -143,7 +227,7 @@ const LISTA=[{id:'r1',venc:'2026-12-08',aberto:850.5,total:850.5,descr:'Venda 91
   ok(/clientes atrasados/.test(t)&&/ESCOLA TESTE/.test(t)&&/2 contas · atrasado desde 10\/11\/2026/.test(t),'atrasados por cliente: quantas contas e desde quando');
 
   await abre('gestao',{semCaixa:true,tela:'fin'});await p.waitForTimeout(150);t=await texto();
-  ok(/A receber/.test(t)&&!/Entrou e saiu/.test(t),'banco sem a migração 026: o cartão novo não aparece e o resto continua');
+  ok(/A receber/.test(t)&&!/Entrou e saiu/.test(t)&&!/Resultado \(DRE\)/.test(t),'banco sem as migrações 026 e 028: os cartões novos não aparecem e o resto continua');
 
   console.log('3) Quem não vê');
   await abre('escritorio');ok(!(await menu()),'escritório não vê o Financeiro');

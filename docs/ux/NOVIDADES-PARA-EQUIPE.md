@@ -4,6 +4,23 @@ Cada bloco é uma mudança pequena. A Helena pode ler em voz alta ou mandar no g
 
 ---
 
+## Financeiro: resultado do mês (DRE), também por centro de custo (só a gestão)
+
+**O que mudou:**
+- Em menu › Financeiro, embaixo de Entrou e saiu, apareceu o cartão **Resultado (DRE)**. Tocando em **Ver a DRE**, abre a DRE do mês.
+- A DRE segue a data de **competência** (o mês da venda ou da despesa), com os mesmos grupos da DRE do Conta Azul: receitas, custos, despesas e os resultados.
+- **Mês** ou **Ano**, com as setas ‹ e › para trocar. Em cima, os **centros de custo**: Todos, um centro, ou Sem centro de custo.
+- Tocando num grupo, aparecem as linhas e as categorias dentro dele.
+- **Sem lugar na DRE:** categorias que não têm linha da DRE no Conta Azul. Aparecem separadas e não entram no resultado. Para entrarem, é só ligar a categoria a uma linha da DRE no próprio Conta Azul.
+
+**O que NÃO mudou:**
+- Os lançamentos continuam no Conta Azul. O app só mostra.
+- Os outros cartões do Financeiro continuam no mesmo lugar. A equipe da fábrica não vê nada diferente.
+
+**Risco de estranhamento:** baixo (um cartão novo no fim de uma tela que só a gestão usa).
+
+---
+
 ## Financeiro: quanto entrou e saiu no mês (só a gestão)
 
 **O que mudou:**

@@ -223,10 +223,14 @@ export async function conferir({ env, f = fetch, agora = () => Date.now(), esper
 // Pagamentos (baixas) de cada parcela: o Conta Azul só dá uma parcela por vez (GET .../parcelas/{id}), com a conta
 // financeira, o valor pago (juros, multa, desconto, taxa) e as baixas com a data de pagamento.
 // Quais buscar vem do banco (ca_parcelas_pendentes, migração 025): contas com algo pago que ainda não têm a parcela
-// guardada, ou que mudaram no Conta Azul depois da última busca. As mais novas primeiro. Grava em ca_registros, tipo 'parcelas'.
+// guardada, ou que mudaram no Conta Azul depois da última busca (027: e as de mais de uma categoria, pelo rateio). As mais novas
+// primeiro. Grava em ca_registros, tipo 'parcelas'.
 export const PARCELA_URL = '/v1/financeiro/eventos-financeiros/parcelas/';
 const contaCurta = (cf) => (cf && typeof cf === 'object' ? { id: cf.id ?? null, nome: cf.nome ?? null, tipo: cf.tipo ?? null } : cf ?? null); // sem agência e número
 const semAnexos = ({ anexos, ...r }) => ({ ...r, ...(r.conta_financeira !== undefined ? { conta_financeira: contaCurta(r.conta_financeira) } : {}) }); // eslint-disable-line no-unused-vars
+// Rateio do lançamento por categoria (e centro de custo dentro dela), para a DRE: só ids, nomes e valores.
+const rateioCurto = (r) => (Array.isArray(r) ? r.map((x) => ({ id_categoria: x.id_categoria ?? null, nome_categoria: x.nome_categoria ?? null, valor: x.valor ?? null,
+  rateio_centro_custo: Array.isArray(x.rateio_centro_custo) ? x.rateio_centro_custo.map((c) => ({ id_centro_custo: c.id_centro_custo ?? null, nome_centro_custo: c.nome_centro_custo ?? null, valor: c.valor ?? null })) : [] })) : []);
 export function parcelaEnxuta(p, de) {
   const cf = p.conta_financeira || null;
   const baixas = (p.baixas || []).map(semAnexos);
@@ -236,7 +240,7 @@ export function parcelaEnxuta(p, de) {
     valor_pago: p.valor_pago ?? null, nao_pago: p.nao_pago ?? null, valor_composicao: p.valor_composicao ?? null, valor_total_liquido: p.valor_total_liquido ?? null,
     perda: p.perda ?? null, metodo_pagamento: p.metodo_pagamento ?? null, conciliado: p.conciliado ?? null,
     conta_financeira: cf ? contaCurta(cf) : (p.id_conta_financeira ? { id: p.id_conta_financeira } : null),
-    evento: p.evento ? { id: p.evento.id ?? null, tipo: p.evento.tipo ?? null, data_competencia: p.evento.data_competencia ?? null, referencia: p.evento.referencia ?? null } : null,
+    evento: p.evento ? { id: p.evento.id ?? null, tipo: p.evento.tipo ?? null, data_competencia: p.evento.data_competencia ?? null, referencia: p.evento.referencia ?? null, rateio: rateioCurto(p.evento.rateio) } : { rateio: [] }, // sem evento: rateio vazio (não volta para a fila)
     descricao: p.descricao ?? null, baixas, ultima_baixa: pagas[pagas.length - 1] || null, data_alteracao: p.data_alteracao ?? null,
   };
 }
@@ -249,9 +253,15 @@ export async function parcelas({ env, f = fetch, agora = () => Date.now(), esper
     const st = { em: new Date(agora()).toISOString(), gravados: 0, sem_parcela: 0, erros: [], completa: false };
     const parar = await cheio(rpc, env);
     if (parar) { st.erros.push(parar); await guardaInfo({ cofre: { ...(info.cofre || {}), parcelas: { ...ant, ultima: st } } }); return { ...st, cheio: true }; }
-    let falhas = 0;
+    let falhas = 0, qual = 'ca_parcelas_faltam'; // 027 (também as contas com mais de uma categoria, para o rateio); sem ela, a da 025
+    const pendentes = async () => {
+      try { return await rpc(qual, { n: lote }); } catch (e) {
+        if (qual !== 'ca_parcelas_faltam' || !/ 404|PGRST202|42883/.test(String(e.message))) throw e;
+        qual = 'ca_parcelas_pendentes'; return rpc(qual, { n: lote });
+      }
+    };
     while (agora() - t0 < limiteMs) {
-      const L = await rpc('ca_parcelas_pendentes', { n: lote });
+      const L = await pendentes();
       if (!Array.isArray(L)) { st.erros.push('sem a função ca_parcelas_pendentes no banco (migração 025)'); break; }
       if (!L.length) { st.completa = true; break; }
       const linhas = []; const quando = new Date(agora()).toISOString();

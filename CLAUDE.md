@@ -103,9 +103,9 @@ NODE_PATH=$(npm root -g) node tests/auditoria-correcoes.test.js   # correções 
 NODE_PATH=$(npm root -g) node tests/edicao-simultanea.test.js   # duas pessoas no mesmo pedido: nada some (mescla3; migração 019)
 NODE_PATH=$(npm root -g) node tests/venda-faturada-auto.test.js   # venda faturada vira pedido sozinha, esperando conferência (Ajustes › Partes do app)
 node tests/conta-azul-funcao.test.js   # função conta-azul do Supabase: token, trava, busca
-node tests/conta-azul-cofre.test.js   # função conta-azul-cofre: medir, carga completa em pedaços, noite, conferência, parcelas (baixas); PGLITE=<pasta> testa também as migrações 020 e 025
+node tests/conta-azul-cofre.test.js   # função conta-azul-cofre: medir, carga completa em pedaços, noite, conferência, parcelas (baixas e rateio); PGLITE=<pasta> testa também as migrações 020 e 025
 node tests/copia-drive.test.js   # função copia-drive: ligar no Google, cópia do dia conferida e comprimida, dados extras semanais, nada apagado
-NODE_PATH=$(npm root -g) node tests/financeiro.test.js   # menu › Financeiro (só gestão, só leitura): a receber/a pagar, atrasados, entrou e saiu (caixa do mês, por conta); PGLITE=<pasta> testa também as migrações 024 e 026
+NODE_PATH=$(npm root -g) node tests/financeiro.test.js   # menu › Financeiro (só gestão, só leitura): a receber/a pagar, atrasados, entrou e saiu (caixa do mês, por conta), DRE por competência e centro de custo; PGLITE=<pasta> testa também as migrações 024, 026, 027 e 028
 NODE_PATH=$(npm root -g) node tests/copia-drive-tela.test.js   # Ajustes › Cópias de segurança › Google Drive (só gestão), volta do Google, restaurar .json.gz
 ```
 

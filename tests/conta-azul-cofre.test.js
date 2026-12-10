@@ -86,8 +86,8 @@ function falsosCarga({recusaTam={},quebra={}}={}){
     return json(404,{erro:u.pathname})};
   return {st,f}}
 // Parcelas (baixas): uma chamada por parcela; a lista do que falta vem do banco (ca_parcelas_pendentes).
-function falsosParcelas({pend=[],some=new Set(),quebra=new Set(),recusa=new Set(),mb=190,semFuncao=false}={}){
-  const st={integ:{nome:'conta-azul',segredo:'rt-0',info:{cofre:{carga_completa:true}}},tokens:new Set(['rt-0']),n:0,trava:{dono:null,ate:0},chamadas:[],reg:new Map(),pend:[...pend],mb};
+function falsosParcelas({pend=[],some=new Set(),quebra=new Set(),recusa=new Set(),mb=190,semFuncao=false,so025=false}={}){
+  const st={integ:{nome:'conta-azul',segredo:'rt-0',info:{cofre:{carga_completa:true}}},tokens:new Set(['rt-0']),n:0,trava:{dono:null,ate:0},chamadas:[],reg:new Map(),pend:[...pend],mb,rpcs:[]};
   const json=(s,o)=>new Response(JSON.stringify(o),{status:s,headers:{'content-type':'application/json'}});
   const f=async(url,o={})=>{const u=new URL(url);const m=(o.method||'GET').toUpperCase();const b=o.body?String(o.body):'';
     if(u.pathname==='/oauth/token'){const p=new URLSearchParams(b);if(!st.tokens.has(p.get('refresh_token')))return json(400,{error:'invalid_grant'});st.tokens.clear();const novo='rt-'+(++st.n);st.tokens.add(novo);return json(200,{access_token:'at-'+st.n,refresh_token:novo,expires_in:3600})}
@@ -95,12 +95,13 @@ function falsosParcelas({pend=[],some=new Set(),quebra=new Set(),recusa=new Set(
       if(some.has(id))return json(404,{message:'não encontrada'});if(quebra.has(id))return json(503,{message:'quebrou'});if(recusa.has(id))return json(400,{message:'parcela inválida'});
       return json(200,{id,status:'ACQUITTED',data_vencimento:'2026-11-10',valor_pago:100,nao_pago:0,perda:0,metodo_pagamento:'PIX',conciliado:true,
         conta_financeira:{id:'cf1',nome:'Banco X',tipo:'CONTA_CORRENTE',banco:'X',agencia:'1',numero:'2'},valor_composicao:{valor_bruto:100,juros:0,multa:0,desconto:0,taxa:0,valor_liquido:100},
-        evento:{id:'ev-'+id,tipo:'RECEITA',data_competencia:'2026-11-01',referencia:{origem:'VENDA'},rateio:[{x:1}]},
+        evento:{id:'ev-'+id,tipo:'RECEITA',data_competencia:'2026-11-01',referencia:{origem:'VENDA'},condicao_pagamento:{quantidade_parcelas:2},rateio:[{id_categoria:'k1',nome_categoria:'Vendas',valor:70,valor_bruto:70,rateio_centro_custo:[{id_centro_custo:'cc1',nome_centro_custo:'Loja',valor:70,valor_bruto:70}]},{id_categoria:'k2',nome_categoria:'Frete',valor:30,valor_bruto:30}]},
         baixas:[{id:'b1',data_pagamento:'2026-11-08',metodo_pagamento:'PIX',conta_financeira:{id:'cf1',nome:'Banco X',tipo:'CONTA_CORRENTE',agencia:'1',numero:'2'},valor_composicao:{valor_bruto:60,valor_liquido:60},anexos:[{url:'https://x/arq.pdf'}]},{id:'b2',data_pagamento:'2026-11-12',anexos:[]}],data_alteracao:'2026-11-12T10:00:00'})}
     if(u.pathname==='/rest/v1/rpc/ca_trava_pega'){const a=JSON.parse(b);const t=Date.now();if(st.trava.ate<t||st.trava.dono===a.dono){st.trava={dono:a.dono,ate:t+a.segundos*1000};return json(200,true)}return json(200,false)}
     if(u.pathname==='/rest/v1/rpc/ca_trava_solta'){const a=JSON.parse(b);if(st.trava.dono===a.dono)st.trava.ate=0;return json(200,null)}
     if(u.pathname==='/rest/v1/rpc/ca_banco_mb')return json(200,st.mb);
-    if(u.pathname==='/rest/v1/rpc/ca_parcelas_pendentes'){if(semFuncao)return json(404,{message:'Could not find the function'});const n=JSON.parse(b).n;
+    if(u.pathname==='/rest/v1/rpc/ca_parcelas_faltam'&&(semFuncao||so025))return json(404,{code:'PGRST202',message:'Could not find the function'});
+    if(u.pathname==='/rest/v1/rpc/ca_parcelas_pendentes'||u.pathname==='/rest/v1/rpc/ca_parcelas_faltam'){st.rpcs.push(u.pathname.split('/').pop());if(semFuncao)return json(404,{message:'Could not find the function'});const n=JSON.parse(b).n;
       return json(200,st.pend.filter(x=>{const r=st.reg.get('parcelas|'+x.id);return !r}).slice(0,n))}
     if(u.pathname==='/rest/v1/integracoes'){if(m==='GET')return json(200,[st.integ]);if(m==='PATCH'){Object.assign(st.integ,JSON.parse(b));return new Response(null,{status:204})}}
     if(u.pathname==='/rest/v1/ca_registros'&&m==='POST'){if(!/merge-duplicates/.test(o.headers.Prefer))return json(409,{});JSON.parse(b).forEach(r=>st.reg.set(r.tipo+'|'+r.id,r));return new Response(null,{status:201})}
@@ -253,8 +254,10 @@ const ENV={CA_API:'https://ca.test',SUPABASE_URL:'https://sb.test',SUPABASE_SERV
    const r0=P.st.reg.get('parcelas|r0');
    ok(pa.completa&&pa.gravados===130&&P.st.reg.size===130&&P.st.chamadas.length===130,'busca uma por uma até não faltar nenhuma, e para',pa);
    ok(r0&&r0.data==='2026-11-12'&&r0.dados.ultima_baixa==='2026-11-12'&&r0.dados.de==='pagar'&&r0.dados.valor_pago===100&&r0.dados.conta_financeira.nome==='Banco X','guarda o pagamento: data da última baixa, valor, de onde veio e em que conta',r0&&r0.dados);
-   ok(r0&&!JSON.stringify(r0.dados).includes('arq.pdf')&&!('agencia' in r0.dados.conta_financeira)&&!JSON.stringify(r0.dados.baixas).includes('agencia')&&r0.dados.baixas[0].conta_financeira.nome==='Banco X'&&r0.dados.baixas[0].valor_composicao.valor_liquido===60&&!('rateio' in r0.dados.evento)&&r0.dados.baixas.length===2,'não guarda anexos nem dados da conta do banco além do nome (economiza espaço)',r0&&r0.dados);
+   ok(r0&&!JSON.stringify(r0.dados).includes('arq.pdf')&&!('agencia' in r0.dados.conta_financeira)&&!JSON.stringify(r0.dados.baixas).includes('agencia')&&r0.dados.baixas[0].conta_financeira.nome==='Banco X'&&r0.dados.baixas[0].valor_composicao.valor_liquido===60&&!('condicao_pagamento' in r0.dados.evento)&&r0.dados.baixas.length===2,'não guarda anexos nem dados da conta do banco além do nome (economiza espaço)',r0&&r0.dados);
    ok(r0&&r0.alterado_em==='2026-11-12T10:00:00-03:00'&&r0.sincronizado,'anota quando mudou no Conta Azul e quando foi buscada');
+   ok(r0&&JSON.stringify(r0.dados.evento.rateio)===JSON.stringify([{id_categoria:'k1',nome_categoria:'Vendas',valor:70,rateio_centro_custo:[{id_centro_custo:'cc1',nome_centro_custo:'Loja',valor:70}]},{id_categoria:'k2',nome_categoria:'Frete',valor:30,rateio_centro_custo:[]}]),'guarda o rateio por categoria e centro de custo (para a DRE)',r0&&r0.dados.evento);
+   ok(P.st.rpcs.every(x=>x==='ca_parcelas_faltam'),'pergunta as pendentes pela função nova (027)');
    const r4=P.st.reg.get('parcelas|r4');ok(r4&&r4.dados.sem_parcela===true&&r4.data===null&&pa.sem_parcela===1,'conta que o Conta Azul não acha mais: marca e não pergunta de novo',r4);
    ok(P.st.integ.info.cofre.parcelas.total===130&&P.st.integ.info.cofre.parcelas.em_dia&&P.st.integ.info.cofre.carga_completa,'guarda o resumo sem apagar o resto do cofre',P.st.integ.info.cofre);
    P=falsosParcelas({pend,quebra:new Set(['r1','r2','r5','r7','r8','r10'])});const pq=await parcelas({env:ENV,f:P.f,agora:()=>AGORA,espera:()=>Promise.resolve()});
@@ -267,6 +270,8 @@ const ENV={CA_API:'https://ca.test',SUPABASE_URL:'https://sb.test',SUPABASE_SERV
    let t=AGORA;P=falsosParcelas({pend});const pt=await parcelas({env:ENV,f:P.f,agora:()=>(t+=1000),espera:()=>Promise.resolve(),limiteMs:20e3});
    ok(!pt.completa&&pt.gravados>0&&pt.gravados<130&&P.st.integ.info.cofre.parcelas.em_dia===null,'acabou o tempo: grava o pedaço e continua na próxima vez',pt);
    const pt2=await parcelas({env:ENV,f:P.f,agora:()=>AGORA,espera:()=>Promise.resolve()});ok(pt2.completa&&P.st.reg.size===130&&P.st.integ.info.cofre.parcelas.total===130,'na vez seguinte termina',pt2);
+   P=falsosParcelas({pend,so025:true});const p25=await parcelas({env:ENV,f:P.f,agora:()=>AGORA,espera:()=>Promise.resolve()});
+   ok(p25.completa&&P.st.reg.size===130&&P.st.rpcs.includes('ca_parcelas_pendentes'),'banco só com a 025: usa a função antiga e segue',p25);
    P=falsosParcelas({pend,semFuncao:true});let pe;try{await parcelas({env:ENV,f:P.f,agora:()=>AGORA,espera:()=>Promise.resolve()})}catch(e){pe=e.message}
    ok(/ca_parcelas_pendentes/.test(pe||'')&&!P.st.chamadas.length,'sem a migração 025: avisa e não busca nada',pe);}
 

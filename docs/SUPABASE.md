@@ -132,6 +132,12 @@ Os arquivos antigos são levados sozinhos por um computador da gestão (não rod
 - **Funções:** `fin_caixa(de, ate)` e `fin_caixa_lista(de, ate, conta, sentido)`, só gestão; `fin_caixa_mov(de, ate)` (os movimentos crus) só o banco usa. No máximo 400 dias por consulta e 300 linhas por lista. `faltam` = contas pagas cujo pagamento ainda não veio (enquanto a 025 não termina).
 - **A 026 só cria essas três funções** (sem tabela, sem apagar nada).
 
+## DRE por competência e centro de custo (migrações 027 e 028)
+- **O que é:** menu › Financeiro › Resultado (DRE) (só gestão). Receitas, custos e despesas de um mês ou de um ano, pela data de competência, na estrutura da DRE do Conta Azul (`categorias_dre`), com filtro por centro de custo.
+- **Rateio (027):** a lista de contas do Conta Azul diz as categorias, mas não quanto vai para cada uma. O valor por categoria e por centro de custo vem da parcela (`evento.rateio`). `ca_parcelas_faltam(n)` (só o servidor) põe na fila também as contas de mais de uma categoria cuja parcela ainda não tem o rateio; o horário `conta-azul-cofre-parcelas-rateio` chama a cada 2 min (o antigo, da 025, fica sem trabalho e responde "ocupado" quando os dois coincidem). A 027 só cria duas funções e o horário. Desligar: `select cron.unschedule('conta-azul-cofre-parcelas-rateio');`.
+- **Funções (028):** `fin_dre(de, ate, cc)`, só gestão. `cc` vazio = todos; `''` = sem centro de custo. Categoria → linha da DRE pela lista do Conta Azul, senão pela categoria-pai, senão pelo tipo (`entrada_dre`). Enquanto o rateio não chegou, conta de várias categorias é dividida em partes iguais (`aprox`). Perdidas e canceladas não entram (`perdidas` mostra quanto). Categoria sem linha da DRE vai para "Sem lugar na DRE" e fica fora do total.
+- **A 028 só cria essa função** (sem tabela, sem apagar nada).
+
 ## Cópia no Google Drive (função copia-drive, migração 023)
 - **O que faz:** todo dia às 23:07 (Brasília) pega a última cópia diária do app (`backup/` + `backupp/`), confere (todas as partes, tamanho, abre e tem pedidos e produtos), comprime em gzip e sobe para a pasta "Cópias de segurança do app" no Google Drive de quem ligou. Se a cópia do dia já foi, não sobe de novo (economiza tráfego). Uma vez por semana sobe também `eventos`, `ca_vendas` e `ca_registros` (se existir) em JSON Lines comprimido, página por página.
 - **Nada é apagado:** nem no banco, nem no Drive. ~1 MB por dia + ~3 MB por semana ≈ 0,5 GB por ano no Drive. Diminuir as cópias de dentro do banco (hoje 14 dias) é outra decisão, só com autorização.
