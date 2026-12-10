@@ -144,6 +144,13 @@ Os arquivos antigos são levados sozinhos por um computador da gestão (não rod
 - **Peças e vendedor:** a função `conta-azul` agora busca o detalhe também dos orçamentos em aberto dos últimos 90 dias (em cada busca rápida, no máximo 40 por vez; a rápida só roda sozinha depois da 015 ligada) e, de madrugada, das vendas de até 400 dias (`CA_RELATORIO_DIAS`), parando antes do tempo da função (40 s na rápida, 100 s à noite). Recusa fixa do Conta Azul fica marcada (`detalhe.sem_detalhe`) para não repetir.
 - **A 029 só cria essas duas funções** (sem tabela, sem apagar nada).
 
+## Menu master: produtos, estoque e frente de caixa (migração 030)
+- **O que é:** no computador, quem é master (gestão marcada em Ajustes › Acessos, campo `master` no usuário) vê o menu Master. Os itens levam às telas que já existem; as novas são Início, Favoritos (`favs` no usuário, até 12), Frente de caixa e Produtos no Conta Azul.
+- **Funções:** `ca_produtos(q, filtro)` (gestão): lê `ca_registros` tipo `produtos` (serviços ficam de fora), busca por nome ou começo do código, filtros `todos`, `com_saldo`, `abaixo` (abaixo do estoque mínimo), `zerado` e `nenhum` (só o resumo, usado no Início); no máximo 300. `vendas_lista(de, ate)` (gestão, até 62 dias): vendas aprovadas e faturadas de `ca_vendas`, com total e quando a cópia foi atualizada.
+- **Tráfego:** o app só busca quando a tela do menu está aberta e guarda por 10 minutos.
+- **O master é do app, não do banco:** quem é gestão já lê tudo isso no banco; o master só decide quem vê o menu. Só quem é master marca ou tira (se ninguém é master, a gestão marca o primeiro).
+- **A 030 só cria essas duas funções** (sem tabela, sem apagar nada).
+
 ## Cópia no Google Drive (função copia-drive, migração 023)
 - **O que faz:** todo dia às 23:07 (Brasília) pega a última cópia diária do app (`backup/` + `backupp/`), confere (todas as partes, tamanho, abre e tem pedidos e produtos), comprime em gzip e sobe para a pasta "Cópias de segurança do app" no Google Drive de quem ligou. Se a cópia do dia já foi, não sobe de novo (economiza tráfego). Uma vez por semana sobe também `eventos`, `ca_vendas` e `ca_registros` (se existir) em JSON Lines comprimido, página por página.
 - **Nada é apagado:** nem no banco, nem no Drive. ~1 MB por dia + ~3 MB por semana ≈ 0,5 GB por ano no Drive. Diminuir as cópias de dentro do banco (hoje 14 dias) é outra decisão, só com autorização.

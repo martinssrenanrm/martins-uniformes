@@ -4,6 +4,25 @@ Cada bloco é uma mudança pequena. A Helena pode ler em voz alta ou mandar no g
 
 ---
 
+## Menu master no computador (só quem é master)
+
+**O que mudou:**
+- No computador, embaixo dos botões de sempre da barra lateral, apareceu o menu **Master**: Início, Favoritos, Importações, Frente de caixa, Produtos, Compras, Financeiro, Estoque e Relatórios. Toque num grupo para abrir os itens; toque de novo para fechar.
+- **Início:** o resumo do dia (contas de hoje, caixa do mês, vendas do mês, produção e estoque de produtos).
+- **Favoritos:** cada master escolhe até 12 atalhos.
+- **Frente de caixa:** as vendas que já entraram no Conta Azul (hoje, 7 dias ou o mês).
+- **Produtos no Conta Azul:** saldo, preço e estoque mínimo dos produtos, com busca e filtros (Com saldo, Abaixo do mínimo, Zerados).
+- Em Cadastros › Ajustes › Acessos, quem é master vê **Tornar master** e **Tirar o master** ao lado de cada pessoa da gestão.
+
+**O que NÃO mudou:**
+- Nenhum botão saiu do lugar. Os outros itens do menu levam às telas que já existem.
+- Vender no balcão, dar baixa e mudar preço ou saldo continuam no Conta Azul (o app só mostra).
+- No celular, e para quem não é master, nada muda. Serviços e antecipações não entram.
+
+**Risco de estranhamento:** baixo (só para quem é master, só no computador, embaixo de tudo).
+
+---
+
 ## Orçamento vira pedido (escritório e gestão) e relatório de vendas (só a gestão)
 
 **O que mudou:**

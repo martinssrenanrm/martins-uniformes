@@ -108,6 +108,7 @@ node tests/copia-drive.test.js   # função copia-drive: ligar no Google, cópia
 NODE_PATH=$(npm root -g) node tests/financeiro.test.js   # menu › Financeiro (só gestão, só leitura): a receber/a pagar, atrasados, entrou e saiu (caixa do mês, por conta), DRE por competência e centro de custo; PGLITE=<pasta> testa também as migrações 024, 026, 027 e 028
 NODE_PATH=$(npm root -g) node tests/copia-drive-tela.test.js   # Ajustes › Cópias de segurança › Google Drive (só gestão), volta do Google, restaurar .json.gz
 NODE_PATH=$(npm root -g) node tests/relatorio-vendas.test.js   # Financeiro › Vendas e orçamentos (só gestão) e Escritório › Orçamentos em aberto que viram pedido; PGLITE=<pasta> testa também a migração 029
+NODE_PATH=$(npm root -g) node tests/menu-master.test.js   # menu master no computador (só master): Início, Favoritos, Frente de caixa, Produtos no Conta Azul, Tornar master; PGLITE=<pasta> testa também a migração 030
 ```
 
 Conferência histórico × peças em produção (só lê): `tools/conferir-toques.sql`. Tem que dar zero linhas nos toques novos.

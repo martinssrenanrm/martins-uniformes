@@ -1365,6 +1365,27 @@ html:has(body.sem-login:not(.pub)){background:var(--mp-petroleo)}
   /* abas do Painel do gestor numa linha só */
   .g-abas.zonas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
 }
+/* Menu master (12/2026): só no computador e só para quem é master. Fica embaixo dos botões de sempre, nas cores da marca. */
+.mm-nav{display:none}
+@media (min-width:900px){
+  body.master:not(.qd-largo) .mm-nav{display:flex;flex-direction:column;gap:2px;margin:14px 0 0;padding:14px 0 0;border-top:1px solid rgba(245,245,245,.12)}
+  .mm-tit{font-size:16px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#9FB6B6;padding:2px 14px 8px}
+  .nav .nb.mm-g .mm-ch{margin-left:auto;width:20px;height:20px;transition:transform .15s}
+  .nav .nb.mm-g[aria-expanded="true"] .mm-ch{transform:rotate(90deg)}
+  .mm-sub{display:flex;flex-direction:column;gap:2px;margin:0 0 6px}
+  .nav .nb.mm-s{min-height:48px;padding:10px 12px 10px 50px;font-size:16px;font-weight:500;white-space:normal;line-height:1.25;text-align:left}
+  .nav .nb.mm-s[aria-current="page"],.nav .nb.mm-g[aria-current="page"]{background:var(--mp-ardosia);color:#F5F5F5;box-shadow:inset 4px 0 0 var(--mp-offwhite)}
+}
+.mm-grid{display:grid;gap:14px}
+@media (min-width:1100px){.mm-grid{grid-template-columns:1fr 1fr;align-items:start}}
+.mm-num{font-size:30px;font-weight:800;margin:2px 0 4px}
+.mm-favs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:0 0 16px}
+.mm-fav{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);font:inherit;font-size:17px;font-weight:700;color:var(--ink);text-align:left;cursor:pointer}
+.mm-fav:hover{border-color:var(--blue)}.mm-fav svg.ic{width:26px;height:26px;flex:none;color:var(--blue)}
+.mm-busca{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.mm-busca .campo{flex:1 1 220px;margin:0}
+.mm-pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;font-size:17px;border-top:1px solid var(--grey-soft)}
+.mm-pr small{display:block;color:var(--ink2);font-size:16px}.mm-pr .ruim{color:var(--red,#B42318)}
+.mm-aviso{background:var(--blue-soft);border-radius:14px;padding:12px 16px;font-size:17px;margin:0 0 14px}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1415,7 +1436,7 @@ html:has(body.sem-login:not(.pub)){background:var(--mp-petroleo)}
   <symbol id="i-hoje" viewBox="0 0 48 48"><rect x="6" y="10" width="36" height="32" rx="4"/><path d="M6 20h36M16 6v8M32 6v8M15 29h6v6h-6z"/></symbol>
   <symbol id="i-mais3" viewBox="0 0 48 48"><circle cx="10" cy="24" r="3"/><circle cx="24" cy="24" r="3"/><circle cx="38" cy="24" r="3"/></symbol>
   <symbol id="i-ideia" viewBox="0 0 48 48"><path d="M17 30c-3-3-5-6-5-11a12 12 0 0 1 24 0c0 5-2 8-5 11v5H17z"/><path d="M18 40h12M20 44h8"/></symbol>
-  <symbol id="i-engr" viewBox="0 0 48 48"><circle cx="24" cy="24" r="6"/><path d="M24 4v7M24 37v7M4 24h7M37 24h7M10 10l5 5M33 33l5 5M38 10l-5 5M15 33l-5 5"/></symbol>
+  <symbol id="i-engr" viewBox="0 0 48 48"><circle cx="24" cy="24" r="6"/><path d="M24 4v7M24 37v7M4 24h7M37 24h7M10 10l5 5M33 33l5 5M38 10l-5 5M15 33l-5 5"/></symbol><symbol id="i-casa" viewBox="0 0 48 48"><path d="M6 22L24 7l18 15"/><path d="M11 18v23h26V18M20 41V29h8v12"/></symbol><symbol id="i-estrela" viewBox="0 0 48 48"><path d="M24 5l5.9 12 13.1 1.9-9.5 9.3 2.3 13.1L24 35.1l-11.8 6.2 2.3-13.1L5 18.9 18.1 17z"/></symbol><symbol id="i-importar" viewBox="0 0 48 48"><path d="M24 6v24M14 21l10 10 10-10"/><path d="M8 32v8h32v-8"/></symbol><symbol id="i-dinheiro" viewBox="0 0 48 48"><rect x="4" y="12" width="40" height="24" rx="3"/><circle cx="24" cy="24" r="6"/><path d="M10 18v0M38 30v0"/></symbol><symbol id="i-caixareg" viewBox="0 0 48 48"><path d="M8 22h32l3 18H5z"/><path d="M14 22V8h16v14M30 12h8v10M12 30h4M22 30h4M32 30h4"/></symbol>
 </svg>
 
 <input type="file" id="fArq" multiple hidden><input type="file" id="fImpF" accept="application/pdf,.pdf,.docx,.doc,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/*" multiple hidden><input type="file" id="fImpM" accept="image/*,application/pdf" multiple hidden><input type="file" id="fImpC" accept="application/pdf,.pdf" multiple hidden><input type="file" id="fImpM1" accept="image/*,application/pdf" hidden>
@@ -1429,6 +1450,7 @@ html:has(body.sem-login:not(.pub)){background:var(--mp-petroleo)}
   <button class="nb lg" data-a="tela" data-t="gestor"><svg class="ic"><use href="#i-grafico"/></svg>Gestor</button>
   <button class="nb lg" data-a="tela" data-t="cadastros"><svg class="ic"><use href="#i-engr"/></svg>Cadastros</button>
   <button class="nb mais-nb" data-a="menu" aria-label="Mais: Painel do gestor, Cadastros e Empresas"><svg class="ic"><use href="#i-mais3"/></svg>Mais</button>
+  <div class="mm-nav" id="mmNav" role="group" aria-label="Menu master"></div>
 </div></nav>
 <div id="sheet"></div>
 <div id="pop"></div>
@@ -3806,6 +3828,10 @@ const FAQ=[
 {c:'gestor',q:'Quanto vendemos para cada tipo de cliente?',k:'tipo de cliente tipos escola empresa segmento categoria faturamento por tipo dividido quanto vendemos para',r:['Toque em Gestor, aba Resultados, e desça até Faturamento.','Em Por tipo de cliente aparece quanto cada tipo comprou no mês, em reais e em vendas.','Sem tipo são os clientes que ainda não foram marcados. A soma de todas as linhas é o total do mês.','Os tipos são cadastrados em Cadastros › Ajustes › Tipos de cliente. Sem nenhum tipo, essa divisão não aparece.'],g:1},
 {c:'gestor',q:'Quanto temos a receber e a pagar? Quem está atrasado?',k:'financeiro receber pagar contas vencido vencida atrasado atrasados inadimplente devendo boleto parcela dinheiro caixa conta azul quem deve fornecedor',r:['Menu › Financeiro (só a gestão).','A receber e A pagar: vencido (em vermelho), vence hoje, até o fim do mês e depois. Toque numa linha para ver as contas.','Atrasados por cliente: quem deve, quanto e desde quando.','É só para ver: a baixa continua no Conta Azul. Os números vêm do Conta Azul e são atualizados toda madrugada.'],g:1},
 {c:'gestor',q:'Quanto dinheiro entrou e saiu no mês? E em cada banco?',k:'entrou saiu entrada saida saída caixa fluxo de caixa extrato banco conta bancaria bancária recebido recebimento pago pagamento resultado lucro mes mês transferencia transferência saldo',r:['Menu › Financeiro › Entrou e saiu (só a gestão).','Mostra o que entrou, o que saiu e o resultado do mês, pela data em que o dinheiro caiu, já sem a tarifa do banco. Use ‹ e › para trocar de mês.','Por conta: quanto entrou e saiu em cada banco, com as transferências entre as contas. Toque numa conta para ver o extrato do mês.','Toque em Entrou ou Saiu para ver cada pagamento: quem, o quê, o dia e o banco.','É só para ver: os pagamentos vêm do Conta Azul e são atualizados toda madrugada.'],g:1},
+{c:'gestor',q:'O que é o menu master no computador?',k:'master menu completo computador barra lateral inicio início favoritos importações importacoes frente de caixa produtos compras financeiro estoque relatorios relatórios conta azul',r:['No computador, quem é master vê embaixo dos botões de sempre o menu Master: Início, Favoritos, Importações, Frente de caixa, Produtos, Compras, Financeiro, Estoque e Relatórios.','Início mostra o resumo do dia: contas de hoje, caixa do mês, vendas do mês, produção e estoque. Toque num grupo (como Financeiro) para abrir os itens dele; toque de novo para fechar.','Os números do Conta Azul são só para ver. Lançar, dar baixa e mudar preço continuam no Conta Azul.','No celular o menu master não aparece. Quem não é master não vê.'],g:1},
+{c:'cad',q:'Como faço alguém virar master (ou deixar de ser)?',k:'master tornar master tirar o master nível master menu completo acesso',r:['Cadastros › Ajustes › Acessos ao sistema.','Ao lado de cada pessoa da gestão, toque em Tornar master ou Tirar o master. Só quem já é master vê esses botões.','Precisa ficar pelo menos uma pessoa master. Fica registrado quem mudou.'],ir:'cad:ajustes#Acessos ao sistema',g:1},
+{c:'gestor',q:'Onde vejo o estoque e o preço dos produtos do Conta Azul?',k:'produtos conta azul estoque saldo preço preco custo médio estoque mínimo abaixo do mínimo zerado produto pronto',r:['No computador, menu Master › Produtos › Produtos no Conta Azul (ou Estoque › Produtos prontos e Abaixo do estoque mínimo).','Busque pelo nome ou pelo código. Use Com saldo, Abaixo do mínimo e Zerados para filtrar.','É uma cópia do Conta Azul, só para ver. Para mudar preço, saldo ou mínimo, use o Conta Azul.','Tecido e aviamento ficam em Cadastros › Estoque.'],g:1},
+{c:'gestor',q:'Dá para vender no balcão pelo app (frente de caixa)?',k:'frente de caixa balcão balcao vender pdv venda do dia vendas de hoje caixa loja',r:['Ainda não: vender no balcão, com nota e recebimento, continua no Conta Azul.','No computador, menu Master › Frente de caixa mostra as vendas que já entraram no Conta Azul: hoje, 7 dias ou o mês, com cliente, número, quem vendeu e valor.'],g:1},
 {c:'gestor',q:'Qual foi o resultado do mês na DRE? E por centro de custo?',k:'dre demonstrativo resultado competencia competência lucro prejuizo prejuízo receita despesa custo margem centro de custo categoria ano anual',r:['Menu › Financeiro › Resultado (DRE) › Ver a DRE (só a gestão).','Mostra receitas, custos e despesas pela data de competência (o mês do serviço ou da venda), no mesmo jeito da DRE do Conta Azul. Toque em Mês ou Ano e use ‹ e › para trocar.','Toque num grupo para ver as linhas e as categorias dentro dele. Os centros de custo ficam em cima: Todos, um centro, ou Sem centro de custo.','"Sem lugar na DRE" lista as categorias que não têm linha da DRE no Conta Azul e não entram no resultado. Para entrarem, ligue a categoria a uma linha da DRE no próprio Conta Azul.','É só para ver: vem do Conta Azul e é atualizado toda madrugada. Lançamento perdido não entra.'],g:1},
 {c:'gestor',q:'Quanto cada vendedor vendeu? Quais as peças mais vendidas?',k:'relatorio relatório vendas vendedor vendedora quem vendeu peças produtos mais vendidos ranking clientes novos ticket médio valor médio orçamentos viraram venda conversão',r:['Menu › Financeiro › Vendas e orçamentos › Ver as vendas (só a gestão). Também em Gestor › Resultados › Faturamento › Por vendedor, peças e orçamentos.','Escolha Mês ou Ano e use ‹ e › para trocar. Aparece o total vendido, o valor médio por venda e quantos clientes são novos.','Embaixo: quanto cada vendedor vendeu, as peças que mais saíram, quem mais comprou e os orçamentos do período (em quantos o cliente comprou depois).','Vendedor e peças vêm do Conta Azul aos poucos, de madrugada. Enquanto faltar, aparece um aviso.'],g:1},
 {c:'gestor',q:'Como marco o tipo de um cliente?',k:'marcar tipo cliente sem tipo escola empresa mudar tipo trocar tipo errado classificar',r:['Gestor › Resultados › Faturamento.','Toque em Marcar o tipo de… clientes (ou em Mudar o tipo de um cliente).','Em cada cliente, toque no tipo dele. Marque uma vez: vale para as vendas antigas e as próximas.','Errou? Toque em Desfazer logo depois, ou toque no tipo certo.'],g:1},
@@ -5113,6 +5139,10 @@ const normEmail=e=>String(e||'').trim().toLowerCase();
 let SESSAO=(()=>{try{return JSON.parse(localStorage.getItem('martins-sessao')||'null')}catch(e){return null}})();
 const usuarioAtual=()=>SESSAO&&state&&(state.usuarios||[]).find(u=>u.id===SESSAO.id&&normEmail(u.email)===normEmail(SESSAO.email))||null;
 const ehGestao=()=>usuarioAtual()?.perfil==='gestao';
+/* Nível master (12/2026): gestão com o menu completo no computador. Marca quem já é master; se ninguém é, qualquer pessoa da gestão marca o primeiro. */
+const ehMaster=()=>{const u=usuarioAtual();return !!(u&&u.perfil==='gestao'&&u.master)};
+const masters=()=>(state.usuarios||[]).filter(u=>u.perfil==='gestao'&&u.master);
+const podeMaster=()=>ehGestao()&&(ehMaster()||!masters().length);
 /* Permissões por responsabilidade (Onda UX 1, 11/2026). A gestão pode tudo. O que o Escritório pode fazer é escolha de cada fábrica
    (Ajustes › Acessos), com padrão neutro: despachar (entregar) é do escritório; cancelar e corrigir o que a produção já fez é da gestão.
    A tela esconde o botão e a ação recusa; a migração 011 repete a regra no banco. */
@@ -5145,8 +5175,9 @@ function vLogin(){const L=ui.login=ui.login||{};const u=L.passo==='criar'?(state
     <p class="dica" style="margin:0">É o primeiro acesso? Digite só o e-mail e toque em Entrar.<br>Esqueceu a senha? Peça para a gestão redefinir em Cadastros › Ajustes › Acessos.</p>`}</div>`}
 function cardAcessos(){if(!ehGestao())return '';const us=state.usuarios||[];
   return `<div class="card"><h2>Acessos ao sistema</h2><p class="dica" style="margin:-4px 0 8px">Quem pode entrar com e-mail e senha. No primeiro acesso, a própria pessoa cria a senha${SB_CFG?' (toca em "É meu primeiro acesso" e confirma pelo e-mail)':''}.</p>
-  ${us.map(u=>`<div class="aj-row acs"><span><b>${esc(u.nome)}</b><br><small class="lido">${esc(u.email)} · ${esc(PERFIS[u.perfil]||u.perfil)}${SB_CFG?'':u.hash?'':' · ainda não criou a senha'}</small></span>
-    <span class="aq-b">${SB_CFG?`<button class="x azul" data-a="acsReset" data-id="${u.id}">Mandar link de senha nova</button>`:u.hash?`<button class="x azul" data-a="acsReset" data-id="${u.id}">Redefinir senha</button>`:''}${selOp('acsPerfilSel',`data-id="${u.id}"`,u.perfil,Object.entries(PERFIS),'Perfil')}${u.id!==usuarioAtual()?.id?`<button class="x" data-a="acsRm" data-id="${u.id}">Tirar</button>`:''}</span></div>`).join('')}
+  <p class="dica" style="margin:0 0 8px"><b>Master:</b> pessoa da gestão que vê, no computador, o menu completo (Início, Favoritos, Importações, Frente de caixa, Produtos, Compras, Financeiro, Estoque e Relatórios). ${podeMaster()?'Só quem é master marca ou tira.':'Só quem é master marca ou tira: '+esc(masters().map(u=>u.nome).join(', '))+'.'}</p>
+  ${us.map(u=>`<div class="aj-row acs"><span><b>${esc(u.nome)}</b><br><small class="lido">${esc(u.email)} · ${esc(PERFIS[u.perfil]||u.perfil)}${u.perfil==='gestao'&&u.master?' · <b>Master</b>':''}${SB_CFG?'':u.hash?'':' · ainda não criou a senha'}</small></span>
+    <span class="aq-b">${SB_CFG?`<button class="x azul" data-a="acsReset" data-id="${u.id}">Mandar link de senha nova</button>`:u.hash?`<button class="x azul" data-a="acsReset" data-id="${u.id}">Redefinir senha</button>`:''}${selOp('acsPerfilSel',`data-id="${u.id}"`,u.perfil,Object.entries(PERFIS),'Perfil')}${u.perfil==='gestao'&&podeMaster()?`<button class="x azul" data-a="acsMaster" data-id="${u.id}" aria-pressed="${!!u.master}">${u.master?'Tirar o master':'Tornar master'}</button>`:''}${u.id!==usuarioAtual()?.id?`<button class="x" data-a="acsRm" data-id="${u.id}">Tirar</button>`:''}</span></div>`).join('')}
   <div class="acs-novo"><input class="campo" id="acsNome" placeholder="Nome"><input class="campo" id="acsEmail" type="email" placeholder="E-mail"><select class="campo" id="acsPerfil">${Object.entries(PERFIS).map(([k,n])=>`<option value="${k}" ${k==='escritorio'?'selected':''}>${n}</option>`).join('')}</select><select class="campo" id="acsPes"><option value="">Pessoa da equipe (opcional)</option>${state.pessoas.map(p=>`<option value="${p.id}">${esc(p.nome)}</option>`).join('')}</select><button class="mbtn" data-a="acsAdd">${ic('i-mais')}Dar acesso</button></div>${permCard()}</div>`}
 /* Ajustes › Acessos: o que quem é do Escritório pode fazer (a gestão pode tudo). */
 function permCard(){return `<div class="perm-c" id="Permissoes"><h3>O que o Escritório pode fazer</h3><p class="dica" style="margin:0 0 8px">Quem é da gestão pode tudo. Cadastros e Painel do gestor são só da gestão. Toque para ligar ou desligar.</p>
@@ -5548,6 +5579,105 @@ function sFinVd(){const s=ui.sheet;finVdCarrega(s);const rot=s.modo==='ano'?s.re
   const at=d.atualizado?new Date(d.atualizado).getTime():null;
   return cab+kpis+meses+vend+(SD.n?`<p class="dica">${SD.n===1?'1 venda':SD.n+' vendas'} (${brl(+SD.v||0)}) ainda sem vendedor e peças: chegam do Conta Azul nas próximas madrugadas.</p>`:'')+pecas+clis+orc
     +`<p class="dica">Vendas aprovadas e faturadas no Conta Azul, pela data da venda. Canceladas não entram. Serviços ficam fora das peças.${at?` Atualizado em ${fD(at)} às ${tsHm(at)}.`:''}</p>`}
+/* ================= menu master (só no computador, só para quem é master) =================
+   Os itens levam às telas que já existem; as novas são Início, Favoritos, Frente de caixa e Produtos no Conta Azul (só leitura). */
+const mmTem=k=>!!(NV.db&&NV.db.ev&&NV.db.ev[k]);
+const MM_GRUPOS=[['inicio','Início','i-casa'],['fav','Favoritos','i-estrela'],['imp','Importações','i-importar'],['caixa','Frente de caixa','i-caixareg'],['prod','Produtos','i-camisa'],['compras','Compras','i-carrinho'],['fin','Financeiro','i-dinheiro'],['est','Estoque','i-caixa'],['rel','Relatórios','i-grafico']];
+const mmTela=(v,o={})=>{ui.tela='mm';ui.mm=v;if(o.f)ui.mmP={...(ui.mmP||{}),f:o.f,q:''};render();window.scrollTo(0,0)};
+const mmCad=k=>{ui.tela='cadastros';ui.cad=k;render();window.scrollTo(0,0)};
+const mmGest=k=>{ui.tela='gestor';ui.gt=k;render();window.scrollTo(0,0)};
+const mmFin=alvo=>{ui.tela='fin';if(alvo==='Entrou e saiu')ui.finCx={mes:finMesHoje()};render();window.scrollTo(0,0);if(alvo)setTimeout(()=>{const h=[...document.querySelectorAll('#app h2')].find(x=>x.textContent.trim().startsWith(alvo));if(h)h.scrollIntoView({block:'start'})},80)};
+const MM_ITENS=()=>[
+  ['inicio','inicio','Início','i-casa',()=>true,()=>mmTela('inicio')],
+  ['fav','fav','Favoritos','i-estrela',()=>true,()=>mmTela('fav')],
+  ['imp:fichas','imp','Importar fichas (PDF ou Word)','i-lista',()=>modOn('imp'),()=>A.impFichas()],
+  ['imp:mocks','imp','Importar mockups','i-camisa',()=>true,()=>A.impMocks()],
+  ['imp:vendas','imp','Vendas do Conta Azul sem pedido','i-lista',()=>cavPode(),()=>A.cavAbrir()],
+  ['imp:orc','imp','Orçamentos em aberto','i-lista',()=>orcPode(),()=>A.orcAbrir()],
+  ['imp:cli','imp','Clientes do Conta Azul (planilha)','i-predio',()=>true,()=>A.impCliCA()],
+  ['imp:trello','imp','Quadro do Trello (arquivo .json)','i-colunas',()=>modOn('quadro'),()=>A.trImp()],
+  ['caixa','caixa','Frente de caixa','i-caixareg',()=>mmTem('vendasLista'),()=>mmTela('caixa')],
+  ['prod:fab','prod','Produtos da fábrica','i-camisa',()=>true,()=>mmCad('produtos')],
+  ['prod:ca','prod','Produtos no Conta Azul','i-caixa',()=>mmTem('caProdutos'),()=>mmTela('prodca',{f:'todos'})],
+  ['compras:lista','compras','Lista de compras','i-carrinho',()=>true,()=>A.compras()],
+  ['compras:pagar','compras','Contas a pagar','i-dinheiro',()=>finPode(),()=>mmFin('A pagar')],
+  ['compras:terc','compras','Terceirizados','i-caminhao',()=>true,()=>mmCad('forn')],
+  ['fin:resumo','fin','A receber e a pagar','i-dinheiro',()=>finPode(),()=>mmFin()],
+  ['fin:caixa','fin','Entrou e saiu (caixa)','i-grafico',()=>finPode()&&mmTem('finCaixa'),()=>mmFin('Entrou e saiu')],
+  ['fin:dre','fin','Resultado (DRE)','i-grafico',()=>finPode()&&mmTem('finDre'),()=>A.finDreAbre()],
+  ['est:ins','est','Tecidos e aviamentos','i-rolo',()=>true,()=>mmCad('estoque')],
+  ['est:prod','est','Produtos prontos (Conta Azul)','i-caixa',()=>mmTem('caProdutos'),()=>mmTela('prodca',{f:'com_saldo'})],
+  ['est:abaixo','est','Abaixo do estoque mínimo','i-alerta',()=>mmTem('caProdutos'),()=>mmTela('prodca',{f:'abaixo'})],
+  ['rel:vendas','rel','Vendas e orçamentos','i-grafico',()=>finPode()&&mmTem('vendasRel')&&!ui.finVdSem,()=>A.finVdAbre()],
+  ['rel:dre','rel','Resultado (DRE)','i-grafico',()=>finPode()&&mmTem('finDre'),()=>A.finDreAbre()],
+  ['rel:fat','rel','Faturamento e produção','i-grafico',()=>true,()=>mmGest('res')],
+  ['rel:painel','rel','Painel do gestor','i-alerta',()=>true,()=>mmGest('agora')]
+].map(([id,g,t,i,ok,ir])=>({id,g,t,i,ok,ir})).filter(x=>x.ok());
+const mmItem=id=>MM_ITENS().find(x=>x.id===id)||null;
+const mmAtual=id=>ui.tela==='mm'&&(ui.mm===id||(id==='prod:ca'&&ui.mm==='prodca'&&(ui.mmP||{}).f==='todos')||(id==='est:prod'&&ui.mm==='prodca'&&(ui.mmP||{}).f==='com_saldo')||(id==='est:abaixo'&&ui.mm==='prodca'&&(ui.mmP||{}).f==='abaixo'));
+function mmNav(){const IT=MM_ITENS();ui.mmAb=ui.mmAb||{};
+  return '<div class="mm-tit">Master</div>'+MM_GRUPOS.map(([g,n,i])=>{const sub=IT.filter(x=>x.g===g);if(!sub.length)return '';
+    if(sub.length===1&&sub[0].id===g)return `<button class="nb mm-g" data-a="mmIr" data-v="${g}" aria-current="${mmAtual(g)?'page':'false'}">${ic(i)}${n}</button>`;
+    const ab=!!ui.mmAb[g]||sub.some(x=>mmAtual(x.id));
+    return `<button class="nb mm-g" data-a="mmGr" data-v="${g}" aria-expanded="${ab}">${ic(i)}${n}<svg class="ic mm-ch"><use href="#i-seta"/></svg></button>`
+      +(ab?`<div class="mm-sub">${sub.map(x=>`<button class="nb mm-s" data-a="mmIr" data-v="${x.id}" aria-current="${mmAtual(x.id)?'page':'false'}">${esc(x.t)}</button>`).join('')}</div>`:'')}).join('')}
+/* busca no banco com memória de 10 minutos (não gasta tráfego a cada desenho da tela) */
+function mmBusca(k,chave,fn){const C=ui.mmC=ui.mmC||{},x=C[k];if(x&&x.ch===chave&&(x.busy||now()-x.ts<10*MIN))return x;
+  const n={ch:chave,busy:true,ts:now(),d:x&&x.ch===chave?x.d:null};C[k]=n;
+  Promise.resolve().then(fn).then(d=>{n.d=d;n.err=false}).catch(e=>{n.err=true;n.sem=!!(e&&/^sem-/.test(String(e.code)))}).finally(()=>{n.busy=false;if(ui.mmC&&ui.mmC[k]===n&&ui.tela==='mm')render()});return n}
+const mmEstado=x=>!x||(!x.d&&x.busy)?'<p class="dica">Buscando…</p>':!x.d&&x.err?`<p class="dica">${x.sem?'Ainda não está ligado no banco do app.':'Não consegui buscar agora. Confira a internet e tente de novo.'}</p>`:'';
+const mmQuando=t=>{if(!t)return '';const v=new Date(t).getTime();return 'Atualizado em '+fD(v)+' às '+tsHm(v)+'.'};
+function vMM(){const v=ui.mm||'inicio',top=t=>`<div class="topo"><h1>${t}</h1>${sino()}</div>`;
+  if(v==='fav')return top('Favoritos')+mmFav();
+  if(v==='caixa')return top('Frente de caixa')+mmCaixa();
+  if(v==='prodca')return top(({com_saldo:'Produtos prontos',abaixo:'Abaixo do estoque mínimo'})[(ui.mmP||{}).f]||'Produtos no Conta Azul')+mmProd();
+  return top('Início')+mmInicio()}
+function mmInicio(){const hoje=hojeISO(),mes=finMesHoje(),[de,ate]=finMesFaixa(mes),cards=[];
+  if(finPode()){finCarrega();const d=ui.fin&&ui.fin.d;
+    cards.push(`<div class="card"><h2>Contas de hoje</h2>${d?finLinha('receber','vencido','A receber vencido',(d.receber||{}).vencido,'ruim')+finLinha('receber','hoje','A receber hoje',(d.receber||{}).hoje)+finLinha('pagar','vencido','A pagar vencido',(d.pagar||{}).vencido,'ruim')+finLinha('pagar','hoje','A pagar hoje',(d.pagar||{}).hoje):'<p class="dica">'+(ui.fin&&ui.fin.err?'Não consegui buscar agora.':'Buscando…')+'</p>'}
+      <button class="mbtn neutro2 fin-bt" data-a="mmIr" data-v="fin:resumo">${ic('i-dinheiro')}Ver o financeiro</button></div>`)}
+  if(finPode()&&mmTem('finCaixa')){const x=mmBusca('cx',mes,()=>NV.db.ev.finCaixa(de,ate)),d=x.d;
+    const e=d?+(d.entradas&&d.entradas.v)||0:0,sa=d?+(d.saidas&&d.saidas.v)||0:0,r=e-sa;
+    cards.push(`<div class="card"><h2>Caixa de ${esc(finMesRot(mes).toLowerCase())}</h2>${mmEstado(x)||`<div class="fat-c"><span>Entrou</span><b>${brl(e)}</b></div><div class="fat-c"><span>Saiu</span><b>${brl(sa)}</b></div><div class="fat-c"><span><b>Resultado</b></span><b class="${r<0?'ruim':'boa'}">${r<0?'− ':''}${brl(Math.abs(r))}</b></div>`}
+      <button class="mbtn neutro2 fin-bt" data-a="mmIr" data-v="fin:caixa">${ic('i-grafico')}Ver entrou e saiu</button></div>`)}
+  if(finPode()&&mmTem('vendasRel')&&!ui.finVdSem){const x=mmBusca('vd',mes,()=>NV.db.ev.vendasRel(de,ate)),d=x.d;
+    cards.push(`<div class="card"><h2>Vendas do mês</h2>${mmEstado(x)||`<div class="mm-num">${brl(+d.total||0)}</div><div class="fat-c"><span>Vendas</span><b>${d.n||0}</b></div><div class="fat-c"><span>Clientes novos</span><b>${(d.novos&&d.novos.n)||0}</b></div><div class="fat-c"><span>Orçamentos feitos</span><b>${(d.orcamentos&&d.orcamentos.n)||0}</b></div>`}
+      <button class="mbtn neutro2 fin-bt" data-a="mmIr" data-v="rel:vendas">${ic('i-grafico')}Ver vendas e orçamentos</button></div>`)}
+  {const at=state.pedidos.filter(p=>!p.concluido&&!p.cancelado).map(p=>info(p)),n=u=>at.filter(i=>i.u===u).length;
+    cards.push(`<div class="card"><h2>Produção</h2><div class="mm-num">${at.length} ${at.length===1?'pedido':'pedidos'}</div><div class="fat-c"><span>${ULAB.crit}</span><b class="${n('crit')?'ruim':''}">${n('crit')}</b></div><div class="fat-c"><span>${ULAB.warn}</span><b>${n('warn')}</b></div><div class="fat-c"><span>${ULAB.ok}</span><b>${n('ok')}</b></div>
+      <button class="mbtn neutro2 fin-bt" data-a="tela" data-t="pedidos">${ic('i-lista')}Ver os pedidos</button></div>`)}
+  if(mmTem('caProdutos')){const x=mmBusca('prr','',()=>NV.db.ev.caProdutos(null,'nenhum')),r=x.d&&x.d.resumo;
+    cards.push(`<div class="card"><h2>Estoque de produtos (Conta Azul)</h2>${mmEstado(x)||`<div class="mm-num">${brl(+r.valor||0)}</div><p class="dica" style="margin:0 0 6px">pelo custo médio</p><div class="fat-c"><span>Produtos com saldo</span><b>${r.com_saldo||0}</b></div><div class="fat-c"><span>Abaixo do estoque mínimo</span><b class="${r.abaixo?'ruim':''}">${r.abaixo||0}</b></div>`}
+      <button class="mbtn neutro2 fin-bt" data-a="mmIr" data-v="est:abaixo">${ic('i-alerta')}Ver o que está abaixo do mínimo</button></div>`)}
+  return `<p class="sub-l">Resumo de hoje, ${fD(Date.parse(hoje+'T12:00'))}. Os números do Conta Azul são só para ver.</p><div class="mm-grid">${cards.join('')}</div>
+    <button class="mbtn neutro2" data-a="mmAtualiza" style="margin-top:14px">${ic('i-desfazer')}Buscar de novo</button>`}
+function mmFav(){const u=usuarioAtual(),IT=MM_ITENS().filter(x=>x.id!=='fav'),F=((u&&u.favs)||[]).map(mmItem).filter(Boolean);
+  if(!ui.mmFavEd&&F.length)return `<p class="sub-l">Seus atalhos. Só você vê.</p><div class="mm-favs">${F.map(x=>`<button class="mm-fav" data-a="mmIr" data-v="${x.id}">${ic(x.i)}<span>${esc(x.t)}</span></button>`).join('')}</div>
+    <button class="mbtn neutro2" data-a="mmFavEd">${ic('i-estrela')}Mudar os atalhos</button>`;
+  const on=new Set(F.map(x=>x.id));
+  return `<p class="sub-l">${F.length?'Toque para pôr ou tirar.':'Você ainda não tem atalhos. Toque nos que quer ter à mão'} (até 12).</p>`
+    +MM_GRUPOS.filter(([g])=>g!=='fav').map(([g,n])=>{const L=IT.filter(x=>x.g===g);return L.length?`<div class="card perm-c"><h2>${n}</h2><div class="checks">${L.map(x=>`<button class="chk" data-a="mmFavTog" data-v="${x.id}" aria-pressed="${on.has(x.id)}">${ic(x.i)}<span>${esc(x.t)}</span><span class="box">${ic('i-check')}</span></button>`).join('')}</div></div>`:''}).join('')
+    +(F.length?`<button class="mbtn" data-a="mmFavEd">${ic('i-check')}Pronto</button>`:'')}
+const MM_CX=[['hoje','Hoje'],['7','7 dias'],['mes','Este mês']];
+function mmCaixa(){const p=MM_CX.some(([k])=>k===ui.mmCx)?ui.mmCx:'hoje',h=hojeISO(),de=p==='hoje'?h:p==='7'?new Date(Date.parse(h+'T12:00')-6*DIA).toISOString().slice(0,10):h.slice(0,8)+'01';
+  const x=mmBusca('cxl',de+'|'+h,()=>NV.db.ev.vendasLista(de,h)),d=x.d;
+  const sit=s=>s==='FATURADO'?'Faturada':'Aprovada';
+  return `<div class="mm-aviso">${ic('i-alerta')} Vender no balcão (com nota e recebimento) <b>continua no Conta Azul</b> por enquanto. Aqui você acompanha as vendas que já entraram lá.</div>
+    <div class="linha-dep" style="margin:0 0 14px">${MM_CX.map(([k,n])=>`<button class="depc" data-a="mmCxP" data-v="${k}" aria-pressed="${p===k}">${n}</button>`).join('')}</div>
+    <div class="card">${mmEstado(x)||`<div class="mm-num">${brl(+d.total||0)}</div><p class="dica" style="margin:0 0 8px">${d.n||0} ${d.n===1?'venda aprovada ou faturada':'vendas aprovadas ou faturadas'}${p==='hoje'?' hoje':p==='7'?' nos últimos 7 dias':' neste mês'}. ${mmQuando(d.atualizado)}</p>
+      ${(d.lista||[]).map(v=>`<div class="fat-c fin-it"><span><b>${esc(v.cliente||'Sem nome')}</b><small>Venda ${esc(String(v.numero||''))} · ${finData(v.data)} · ${sit(v.situacao)}${v.vendedor?' · '+esc(v.vendedor):''}</small></span><b>${brl(+v.total||0)}</b></div>`).join('')||'<p class="dica">Nenhuma venda nesse período.</p>'}
+      ${(d.lista||[]).length>=300?'<p class="dica">Mostrando as 300 mais novas.</p>':''}`}</div>
+    ${orcPode()?`<button class="mbtn neutro2" data-a="mmIr" data-v="imp:orc">${ic('i-lista')}Orçamentos em aberto</button> `:''}${cavPode()?`<button class="mbtn neutro2" data-a="mmIr" data-v="imp:vendas">${ic('i-lista')}Vendas sem pedido</button>`:''}`}
+const MM_PF=[['todos','Todos'],['com_saldo','Com saldo'],['abaixo','Abaixo do mínimo'],['zerado','Zerados']];
+function mmProd(){const P=ui.mmP=ui.mmP||{f:'todos'},f=MM_PF.some(([k])=>k===P.f)?P.f:'todos',q=P.q||'';
+  const x=mmBusca('pr',f+'|'+q,()=>NV.db.ev.caProdutos(q,f)),d=x.d,r=d&&d.resumo;
+  const qt=n=>{const v=+n||0;return (Number.isInteger(v)?v:v.toLocaleString('pt-BR',{maximumFractionDigits:2}))+' un.'};
+  return `<p class="sub-l">Cópia do Conta Azul, só para ver. ${d?mmQuando(d.atualizado):''} Para mudar preço, saldo ou mínimo, use o Conta Azul.</p>
+    ${r?`<div class="card"><div class="fat-c"><span>Produtos cadastrados</span><b>${r.n}</b></div><div class="fat-c"><span>Com saldo</span><b>${r.com_saldo}</b></div><div class="fat-c"><span>Valor em estoque (custo médio)</span><b>${brl(+r.valor||0)}</b></div><div class="fat-c"><span>Abaixo do mínimo</span><b class="${r.abaixo?'ruim':''}">${r.abaixo}</b></div></div>`:''}
+    <div class="mm-busca"><input class="campo" id="mmPq" value="${esc(q)}" placeholder="Nome ou código do produto" autocomplete="off" aria-label="Buscar produto"><button class="mbtn" data-a="mmPq">${ic('i-lupa')}Buscar</button>${q?`<button class="mbtn neutro2" data-a="mmPlimpa">Limpar</button>`:''}</div>
+    <div class="linha-dep" style="margin:0 0 14px">${MM_PF.map(([k,n])=>`<button class="depc" data-a="mmPf" data-v="${k}" aria-pressed="${f===k}">${n}</button>`).join('')}</div>
+    <div class="card">${mmEstado(x)||`<p class="dica" style="margin:0 0 6px">${d.achados} ${d.achados===1?'produto':'produtos'}${q?` com "${esc(q)}"`:''}.${d.achados>300?' Mostrando os 300 primeiros: busque pelo nome ou código.':''}</p>
+      ${(d.lista||[]).map(p=>`<div class="mm-pr"><span><b>${esc(p.nome||'Sem nome')}</b><small>${p.codigo?'Código '+esc(p.codigo)+' · ':''}${+p.minimo?'Mínimo '+qt(p.minimo)+' · ':''}Preço ${brl(+p.preco||0)}</small></span><b class="${+p.saldo<=0||(+p.minimo&&+p.saldo<+p.minimo)?'ruim':''}">${qt(p.saldo)}</b></div>`).join('')||'<p class="dica">Nenhum produto aqui.</p>'}`}</div>`}
 function vGestor(){const aba=(ui.gt==='ciclo'&&!modOn('ciclo')?'agora':ui.gt)||'agora',desde=gDesde(),per=ui.gp||7;
   const abas=[['agora','Agora','i-alerta'],['res','Resultados','i-grafico'],...(modOn('ciclo')?[['ciclo','Ciclo','i-grafico']]:[]),['equipe','Equipe','i-pessoas'],['atrasos','Atrasos','i-relogio'],['org','Organização','i-engr']];
   return `<div class="topo"><h1>Painel do gestor</h1>${sino()}</div>
@@ -5595,10 +5725,11 @@ function renderTela(){RC={};aplicaCor();driveVolta();if(LINK_PED&&NV.pronto&&sta
   if(!NV.pronto){document.body.classList.add('sem-login');document.getElementById('app').innerHTML=vConectando();document.getElementById('sheet').innerHTML='';document.body.style.overflow='';return}
   const logado=!!usuarioAtual();document.body.classList.toggle('sem-login',!logado);document.body.classList.toggle('operacao',logado&&!ehGestao());MODULOS.forEach(([k])=>document.body.classList.toggle('sem-'+k,!modOn(k)));
   if(logado&&!ehGestao()&&TELAS_GESTAO.includes(ui.tela)){ui.tela='fabrica';ui.sheet=null}
+  document.body.classList.toggle('master',logado&&ehMaster());if(ui.tela==='mm'&&!(logado&&ehMaster()))ui.tela='fabrica';{const mn=document.getElementById('mmNav');if(mn)mn.innerHTML=logado&&ehMaster()?mmNav():''}
   if(!logado){document.getElementById('app').innerHTML=vLogin();document.getElementById('sheet').innerHTML='';document.body.style.overflow='';return}
   document.body.classList.toggle('chao',ehChao());document.body.classList.toggle('com-hoje',hojeOn());if(!ui.tela)ui.tela=hojeOn()?'hoje':'fabrica';if(ui.tela==='hoje'&&!hojeOn())ui.tela='fabrica';
   {const mb=document.querySelector('.mais-nb');if(mb)mb.setAttribute('aria-current',TELAS_GESTAO.includes(ui.tela)?'page':'false')}
-  document.getElementById('app').innerHTML=ehChao()&&!ui.inicio?vMinhaVez():ui.inicio?vInicio():ui.tela==='avisos'?vAvisos():ui.tela==='hoje'?vHoje():ui.tela==='gestor'?vGestor():ui.tela==='fin'?vFin():ui.tela==='pedidos'?vPedidos():ui.tela==='cadastros'?vCadastros():vFabrica();
+  document.getElementById('app').innerHTML=ehChao()&&!ui.inicio?vMinhaVez():ui.inicio?vInicio():ui.tela==='avisos'?vAvisos():ui.tela==='hoje'?vHoje():ui.tela==='gestor'?vGestor():ui.tela==='fin'?vFin():ui.tela==='mm'?vMM():ui.tela==='pedidos'?vPedidos():ui.tela==='cadastros'?vCadastros():vFabrica();
   {const pp=document.getElementById('pop');if(pp)pp.innerHTML=ui.sheet?'':ui.sino?popAvisos():ui.eu?popEu():''}
   const sh=document.getElementById('sheet');const s=ui.sheet;
   if(!s){sh.innerHTML='';document.body.style.overflow='';return}
@@ -5985,9 +6116,22 @@ const A={
     if(!n||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){toast('Escreva o nome e um e-mail válido',false);return}if(state.usuarios.some(u=>normEmail(u.email)===e)){toast('Esse e-mail já tem acesso',false);return}
     snap();state.usuarios.push({id:uid('u'),email:e,nome:n,perfil:pf,pessoa:ps,hash:null,salt:null});commit();toast(`${n} pode entrar. No primeiro acesso cria a senha.`)},
   acsReset:d=>{if(!ehGestao())return;const u=state.usuarios.find(x=>x.id===d.id);if(SB_CFG){SB.c.auth.resetPasswordForEmail(u.email,{redirectTo:sbVolta()}).then(r=>toast(r.error?sbErro(r.error):`Mandamos para ${u.email} um link para criar uma senha nova`,false));return}snap();u.hash=null;u.salt=null;commit();toast(`${u.nome} vai criar uma senha nova no próximo acesso`)},
-  acsPerfilSel:d=>{if(!ehGestao())return;const u=state.usuarios.find(x=>x.id===d.id);if(!u||!PERFIS[d.v]||u.perfil===d.v)return;if(u.perfil==='gestao'&&state.usuarios.filter(x=>x.perfil==='gestao').length<2){toast('Precisa ficar pelo menos uma pessoa na gestão');return render()}snap();ev('acesso.alterado',{ref:u.id,de:u.perfil,para:d.v});u.perfil=d.v;commit();toast(`${u.nome}: ${PERFIS[d.v]}`)},
+  acsPerfilSel:d=>{if(!ehGestao())return;const u=state.usuarios.find(x=>x.id===d.id);if(!u||!PERFIS[d.v]||u.perfil===d.v)return;if(u.perfil==='gestao'&&state.usuarios.filter(x=>x.perfil==='gestao').length<2){toast('Precisa ficar pelo menos uma pessoa na gestão');return render()}if(u.perfil==='gestao'&&u.master&&masters().length<2){toast('Esta é a única pessoa master. Antes, torne outra pessoa master.',false);return render()}snap();ev('acesso.alterado',{ref:u.id,de:u.perfil,para:d.v});u.perfil=d.v;if(d.v!=='gestao')delete u.master;commit();toast(`${u.nome}: ${PERFIS[d.v]}`)},
   acsPerfil:d=>{if(!ehGestao())return;const u=state.usuarios.find(x=>x.id===d.id);if(u.id===usuarioAtual()?.id&&state.usuarios.filter(x=>x.perfil==='gestao').length<2){toast('Precisa ficar pelo menos uma pessoa na gestão',false);return}snap();u.perfil=u.perfil==='gestao'?'operacao':'gestao';commit()},
   permTog:d=>{if(!ehGestao())return;const P=PERMS.find(x=>x.k===d.v);if(!P)return;const era=(state.permissoes||{})[P.k]??P.padrao;snap();state.permissoes={...(state.permissoes||{}),[P.k]:!era};ev('acesso.alterado',{ref:'escritorio:'+P.k,de:era?'pode':'gestao',para:!era?'pode':'gestao'});commit();toast(`Pronto! ${P.nome}: ${!era?'Escritório pode':'só a gestão'}`)},
+  mmGr:d=>{ui.mmAb=ui.mmAb||{};ui.mmAb[d.v]=!ui.mmAb[d.v];render()},
+  mmIr:d=>{const it=mmItem(d.v);if(!it||!ehMaster())return;ui.sheet=null;ui.sino=false;ui.eu=false;it.ir()},
+  mmFavEd:()=>{ui.mmFavEd=!ui.mmFavEd;render()},
+  mmFavTog:d=>{const u=usuarioAtual();if(!u||!ehMaster()||!mmItem(d.v))return;const F=(u.favs||[]).filter(k=>mmItem(k));const i=F.indexOf(d.v);
+    if(i>=0)F.splice(i,1);else{if(F.length>=12){toast('Até 12 atalhos. Tire um antes de pôr outro.',false);return}F.push(d.v)}u.favs=F;ui.mmFavEd=true;save();render()},
+  mmPf:d=>{const P=ui.mmP=ui.mmP||{f:'todos'};P.f=d.v;render()},
+  mmPq:()=>{const P=ui.mmP=ui.mmP||{f:'todos'},i=document.getElementById('mmPq');P.q=i?i.value.trim():'';render()},
+  mmPlimpa:()=>{const P=ui.mmP=ui.mmP||{f:'todos'};P.q='';render()},
+  mmCxP:d=>{ui.mmCx=d.v;render()},
+  mmAtualiza:()=>{ui.mmC={};ui.fin=null;render()},
+  acsMaster:d=>{if(!podeMaster())return;const u=state.usuarios.find(x=>x.id===d.id);if(!u||u.perfil!=='gestao')return;
+    if(u.master&&masters().length<2){toast('Precisa ficar pelo menos uma pessoa master',false);return}
+    snap();ev('acesso.alterado',{ref:u.id,de:u.master?'master':'gestao',para:u.master?'gestao':'master'});if(u.master)delete u.master;else u.master=true;commit();toast(`${u.nome}: ${u.master?'é master (menu completo no computador)':'não é mais master'}`)},
   acsRm:d=>{if(!ehGestao())return;const u=state.usuarios.find(x=>x.id===d.id);snap();ev('acesso.alterado',{ref:u.id,de:u.perfil,para:'sem_acesso'});state.usuarios=state.usuarios.filter(x=>x.id!==d.id);commit();toast(`${u.nome} não tem mais acesso`)},
   finVdAbre:()=>{if(!finPode()||!NV.db.ev.vendasRel)return;openSheet({t:'finVd',modo:'mes',ref:(ui.finCx&&ui.finCx.mes)||finMesHoje()})},
   finVdTodas:()=>{const s=ui.sheet;if(s&&s.t==='finVd'){s.todasP=true;render()}},
@@ -6390,6 +6534,7 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.datas
   document.addEventListener('drop',e=>{const z=dz(e);if(!z)return;e.preventDefault();z.classList.remove('ax-drop-on');const fs=[...((e.dataTransfer&&e.dataTransfer.files)||[])],p=pedById(z.dataset.drop);if(!fs.length||!p)return;
     EV.acao=evUuid();arqEnviar(fs,{cli:p.cli,tipo:'auto',multi:true,alvo:{k:'pedAnx',ped:p.id}})})}
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(!state)return;EV.acao=evUuid();
+  if(t.id==='mmPq'){const P=ui.mmP=ui.mmP||{f:'todos'};if(P.q!==t.value.trim()){P.q=t.value.trim();render()}return}
   if(d.qdren){const [p,g,i]=d.qdren.split('|');qdRen(p,g,i,t.value);return}
   if(d.ckcfg){const [k,g,i]=d.ckcfg.split('|'),v=t.value.trim();if(!v){toast('O nome não pode ficar vazio');render();return}qdGrava(q=>{const G=q.ck[+g];if(!G)return;if(k==='g')G.nome=v;else if(G.itens[+i]!=null)G.itens[+i]=v});ev('quadro.configurado',{ref:'checklist',para:'nome'});save();return}
   if(d.sel){const v=t.value;if(!v)return;if(v==='__nova'){if(d.nova)A[d.nova]({...d});return}A[d.sel]({...d,[d.key||'v']:v});return}
@@ -6661,6 +6806,9 @@ function sbDB(c){const T='docs';
     finCaixaLista:async(de,ate,conta,sentido)=>{const {data,error}=await c.rpc('fin_caixa_lista',{de,ate,conta,sentido});if(error)throw error;return data},
     vendasRel:async(de,ate)=>{const {data,error}=await c.rpc('vendas_relatorio',{de,ate});if(error)throw (/42883|PGRST202/.test(String(error.code))?{code:'sem-vd'}:error);return data},
     orcAbertos:async desde=>{const {data,error}=await c.rpc('orcamentos_abertos',{desde});if(error)throw (/42883|PGRST202/.test(String(error.code))?{code:'sem-orc'}:error);return data},
+    /* Menu master (migração 030): produtos e estoque do Conta Azul e a lista de vendas. Sem a função no banco, o item não aparece. */
+    caProdutos:async(q,filtro)=>{const {data,error}=await c.rpc('ca_produtos',{q:q||null,filtro:filtro||'todos'});if(error)throw (/42883|PGRST202/.test(String(error.code))?{code:'sem-prod'}:error);return data},
+    vendasLista:async(de,ate)=>{const {data,error}=await c.rpc('vendas_lista',{de,ate});if(error)throw (/42883|PGRST202/.test(String(error.code))?{code:'sem-vl'}:error);return data},
     finDre:async(de,ate,cc)=>{const {data,error}=await c.rpc('fin_dre',{de,ate,cc});if(error)throw (/42883|PGRST202/.test(String(error.code))?{code:'sem-fin'}:error);return data},
     copiaEstado:async()=>{const {data,error}=await c.rpc('copia_estado');if(error)throw (/42883|PGRST202/.test(String(error.code))?{code:'sem-drive'}:error);return data},
     copiaDrive:async body=>{const {data,error}=await c.functions.invoke('copia-drive',{body});if(error){let o={};try{o=await error.context.json()}catch(e){}throw {code:'erro',message:o.erro||error.message}}return data},
