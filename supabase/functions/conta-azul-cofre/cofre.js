@@ -225,7 +225,8 @@ export async function conferir({ env, f = fetch, agora = () => Date.now(), esper
 // Quais buscar vem do banco (ca_parcelas_pendentes, migração 025): contas com algo pago que ainda não têm a parcela
 // guardada, ou que mudaram no Conta Azul depois da última busca. As mais novas primeiro. Grava em ca_registros, tipo 'parcelas'.
 export const PARCELA_URL = '/v1/financeiro/eventos-financeiros/parcelas/';
-const semAnexos = ({ anexos, ...r }) => r; // eslint-disable-line no-unused-vars
+const contaCurta = (cf) => (cf && typeof cf === 'object' ? { id: cf.id ?? null, nome: cf.nome ?? null, tipo: cf.tipo ?? null } : cf ?? null); // sem agência e número
+const semAnexos = ({ anexos, ...r }) => ({ ...r, ...(r.conta_financeira !== undefined ? { conta_financeira: contaCurta(r.conta_financeira) } : {}) }); // eslint-disable-line no-unused-vars
 export function parcelaEnxuta(p, de) {
   const cf = p.conta_financeira || null;
   const baixas = (p.baixas || []).map(semAnexos);
@@ -234,7 +235,7 @@ export function parcelaEnxuta(p, de) {
     id: String(p.id), de, status: p.status ?? null, data_vencimento: p.data_vencimento ?? null, data_pagamento_previsto: p.data_pagamento_previsto ?? null,
     valor_pago: p.valor_pago ?? null, nao_pago: p.nao_pago ?? null, valor_composicao: p.valor_composicao ?? null, valor_total_liquido: p.valor_total_liquido ?? null,
     perda: p.perda ?? null, metodo_pagamento: p.metodo_pagamento ?? null, conciliado: p.conciliado ?? null,
-    conta_financeira: cf ? { id: cf.id ?? null, nome: cf.nome ?? null, tipo: cf.tipo ?? null } : (p.id_conta_financeira ? { id: p.id_conta_financeira } : null),
+    conta_financeira: cf ? contaCurta(cf) : (p.id_conta_financeira ? { id: p.id_conta_financeira } : null),
     evento: p.evento ? { id: p.evento.id ?? null, tipo: p.evento.tipo ?? null, data_competencia: p.evento.data_competencia ?? null, referencia: p.evento.referencia ?? null } : null,
     descricao: p.descricao ?? null, baixas, ultima_baixa: pagas[pagas.length - 1] || null, data_alteracao: p.data_alteracao ?? null,
   };

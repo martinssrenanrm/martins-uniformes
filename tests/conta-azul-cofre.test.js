@@ -96,7 +96,7 @@ function falsosParcelas({pend=[],some=new Set(),quebra=new Set(),recusa=new Set(
       return json(200,{id,status:'ACQUITTED',data_vencimento:'2026-11-10',valor_pago:100,nao_pago:0,perda:0,metodo_pagamento:'PIX',conciliado:true,
         conta_financeira:{id:'cf1',nome:'Banco X',tipo:'CONTA_CORRENTE',banco:'X',agencia:'1',numero:'2'},valor_composicao:{valor_bruto:100,juros:0,multa:0,desconto:0,taxa:0,valor_liquido:100},
         evento:{id:'ev-'+id,tipo:'RECEITA',data_competencia:'2026-11-01',referencia:{origem:'VENDA'},rateio:[{x:1}]},
-        baixas:[{id:'b1',data_pagamento:'2026-11-08',metodo_pagamento:'PIX',anexos:[{url:'https://x/arq.pdf'}]},{id:'b2',data_pagamento:'2026-11-12',anexos:[]}],data_alteracao:'2026-11-12T10:00:00'})}
+        baixas:[{id:'b1',data_pagamento:'2026-11-08',metodo_pagamento:'PIX',conta_financeira:{id:'cf1',nome:'Banco X',tipo:'CONTA_CORRENTE',agencia:'1',numero:'2'},valor_composicao:{valor_bruto:60,valor_liquido:60},anexos:[{url:'https://x/arq.pdf'}]},{id:'b2',data_pagamento:'2026-11-12',anexos:[]}],data_alteracao:'2026-11-12T10:00:00'})}
     if(u.pathname==='/rest/v1/rpc/ca_trava_pega'){const a=JSON.parse(b);const t=Date.now();if(st.trava.ate<t||st.trava.dono===a.dono){st.trava={dono:a.dono,ate:t+a.segundos*1000};return json(200,true)}return json(200,false)}
     if(u.pathname==='/rest/v1/rpc/ca_trava_solta'){const a=JSON.parse(b);if(st.trava.dono===a.dono)st.trava.ate=0;return json(200,null)}
     if(u.pathname==='/rest/v1/rpc/ca_banco_mb')return json(200,st.mb);
@@ -253,7 +253,7 @@ const ENV={CA_API:'https://ca.test',SUPABASE_URL:'https://sb.test',SUPABASE_SERV
    const r0=P.st.reg.get('parcelas|r0');
    ok(pa.completa&&pa.gravados===130&&P.st.reg.size===130&&P.st.chamadas.length===130,'busca uma por uma até não faltar nenhuma, e para',pa);
    ok(r0&&r0.data==='2026-11-12'&&r0.dados.ultima_baixa==='2026-11-12'&&r0.dados.de==='pagar'&&r0.dados.valor_pago===100&&r0.dados.conta_financeira.nome==='Banco X','guarda o pagamento: data da última baixa, valor, de onde veio e em que conta',r0&&r0.dados);
-   ok(r0&&!JSON.stringify(r0.dados).includes('arq.pdf')&&!('agencia' in r0.dados.conta_financeira)&&!('rateio' in r0.dados.evento)&&r0.dados.baixas.length===2,'não guarda anexos nem dados da conta do banco além do nome (economiza espaço)',r0&&r0.dados);
+   ok(r0&&!JSON.stringify(r0.dados).includes('arq.pdf')&&!('agencia' in r0.dados.conta_financeira)&&!JSON.stringify(r0.dados.baixas).includes('agencia')&&r0.dados.baixas[0].conta_financeira.nome==='Banco X'&&r0.dados.baixas[0].valor_composicao.valor_liquido===60&&!('rateio' in r0.dados.evento)&&r0.dados.baixas.length===2,'não guarda anexos nem dados da conta do banco além do nome (economiza espaço)',r0&&r0.dados);
    ok(r0&&r0.alterado_em==='2026-11-12T10:00:00-03:00'&&r0.sincronizado,'anota quando mudou no Conta Azul e quando foi buscada');
    const r4=P.st.reg.get('parcelas|r4');ok(r4&&r4.dados.sem_parcela===true&&r4.data===null&&pa.sem_parcela===1,'conta que o Conta Azul não acha mais: marca e não pergunta de novo',r4);
    ok(P.st.integ.info.cofre.parcelas.total===130&&P.st.integ.info.cofre.parcelas.em_dia&&P.st.integ.info.cofre.carga_completa,'guarda o resumo sem apagar o resto do cofre',P.st.integ.info.cofre);
