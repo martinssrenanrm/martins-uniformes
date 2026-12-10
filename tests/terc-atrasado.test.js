@@ -5,7 +5,7 @@ const { chromium } = require('playwright');const path=require('path');
 const APP='file://'+path.resolve(__dirname,'../app.html');let falhas=0;const ok=(c,m)=>{console.log((c?'  ✔ ':'  ✘ ')+m);if(!c)falhas++};
 (async()=>{const b=await chromium.launch();const erros=[];const A=await b.newPage({viewport:{width:360,height:640}});A.on('pageerror',e=>erros.push(e.message));
   // relógio fixo numa quarta-feira (11/11/2026, 10h), para os dias úteis não dependerem do dia em que o teste roda
-  await A.addInitScript(()=>{window.claude={use:async()=>null};const T0=new Date(2026,10,11,10,0,0).getTime(),d0=Date.now(),agora=Date.now.bind(Date);Date.now=()=>T0+(agora()-d0)});await A.goto(APP);await A.waitForTimeout(1200);
+  await A.addInitScript(()=>{window.claude={use:async()=>null};const T0=new Date(2026,10,11,10,0,0).getTime(),d0=Date.now(),agora=Date.now.bind(Date);Date.now=()=>T0+(agora()-d0)});await A.goto(APP);await A.waitForFunction(()=>typeof seed==='function'&&typeof normalizar==='function',null,{timeout:20000});await A.waitForTimeout(1200);
   await A.evaluate(()=>{seed();state=normalizar(state);const u=state.usuarios.find(x=>x.perfil==='gestao');SESSAO={id:u.id,email:u.email};NV.pronto=true;ui.sheet=null;render()});
 
   // regra: dias úteis a partir do dia em que saiu
