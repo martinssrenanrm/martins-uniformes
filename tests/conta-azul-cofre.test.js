@@ -47,7 +47,7 @@ function falsosCarga({recusaTam={},quebra={}}={}){
   const D={
     '/v1/pessoas':mk(1500,i=>({id:'p'+i,nome:'Pessoa '+i,data_alteracao:i<3?'2026-12-09T10:00:00':'2025-01-01T10:00:00'})),
     '/v1/produtos':mk(12,i=>({id:'pr'+i,nome:'Produto '+i,ultima_atualizacao:'2025-05-05T08:00:00'})),
-    '/v1/orcamentos':mk(130,i=>({id:'o'+i,numero:i,data_orcamento:'2025-03-0'+(1+i%9)})),
+    '/v1/orcamentos':mk(130,i=>({id:'o'+i,numero:i,data_orcamento:'2025-03-0'+(1+i%9),situacao:i<4?'ORCAMENTO_RECUSADO':'ORCAMENTO'})),
     '/v1/financeiro/categorias':mk(5,i=>({id:'c'+i,nome:'Cat '+i})),
     '/v1/financeiro/centros-de-custo':mk(2,i=>({id:'cc'+i})),
     '/v1/financeiro/contas-financeiras':mk(3,i=>({id:'cf'+i})),
@@ -73,7 +73,7 @@ function falsosCarga({recusaTam={},quebra={}}={}){
       if(p==='/v1/venda/busca')return json(200,{itens:[],total_itens:0});
       const L=filtra(p,q),pg=L.slice((pag-1)*tam,pag*tam);
       if(p==='/v1/pessoas'||p==='/v1/produtos')return json(200,{items:pg,totalItems:L.length});
-      if(p==='/v1/orcamentos')return json(200,{itens:pg,total_itens:L.length});
+      if(p==='/v1/orcamentos')return json(200,{itens:pg,total_itens:L.filter(x=>x.situacao==='ORCAMENTO').length});
       if(p==='/v1/notas-fiscais')return json(200,{itens:pg,paginacao:{total_itens:L.length}});
       if(D[p])return json(200,{itens:pg,itens_totais:L.length});return json(404,{})}
     if(u.pathname==='/rest/v1/rpc/ca_trava_pega'){const a=JSON.parse(b);const t=Date.now();if(st.trava.ate<t||st.trava.dono===a.dono){st.trava={dono:a.dono,ate:t+a.segundos*1000};return json(200,true)}return json(200,false)}
@@ -81,6 +81,7 @@ function falsosCarga({recusaTam={},quebra={}}={}){
     if(u.pathname==='/rest/v1/rpc/ca_banco_mb')return json(200,st.mb);
     if(u.pathname==='/rest/v1/rpc/ca_registros_contagem'){const o={};for(const r of st.reg.values()){const t=o[r.tipo]||(o[r.tipo]={total:0,por_ano:{}});t.total++;if(r.data){const a=r.data.slice(0,4);t.por_ano[a]=(t.por_ano[a]||0)+1}}return json(200,o)}
     if(u.pathname==='/rest/v1/integracoes'){if(m==='GET')return json(200,[st.integ]);if(m==='PATCH'){Object.assign(st.integ,JSON.parse(b));return new Response(null,{status:204})}}
+    if(u.pathname==='/rest/v1/ca_registros'&&m==='HEAD'){const n=[...st.reg.values()].filter(r=>r.tipo===(q.get('tipo')||'').slice(3)&&(!q.get('dados->>situacao')||r.dados.situacao===q.get('dados->>situacao').slice(3))).length;return new Response(null,{status:200,headers:{'content-range':'0-0/'+n}})}
     if(u.pathname==='/rest/v1/ca_registros'&&m==='POST'){if(!/merge-duplicates/.test(o.headers.Prefer))return json(409,{});JSON.parse(b).forEach(r=>st.reg.set(r.tipo+'|'+r.id,r));return new Response(null,{status:201})}
     return json(404,{erro:u.pathname})};
   return {st,f}}
@@ -173,7 +174,7 @@ const ENV={CA_API:'https://ca.test',SUPABASE_URL:'https://sb.test',SUPABASE_SERV
   console.log('10) Conferência');
   G=falsosCarga();relogio=AGORA;let cc;do cc=await carregar({env:ENV,f:G.f,agora:tic,espera:()=>Promise.resolve(),limiteMs:600e3});while(!cc.completa);
   let cf=await conferir({env:ENV,f:G.f,agora:()=>AGORA,espera:()=>Promise.resolve()});
-  ok(cf.ok===true&&!cf.diferencas.length&&cf.banco_mb===190,'tudo igual: conferência ok, e anota o tamanho do banco',cf);
+  ok(cf.ok===true&&!cf.diferencas.length&&cf.banco_mb===190,'tudo igual: conferência ok (orçamentos recusados não contam como diferença), e anota o tamanho do banco',cf);
   G.st.reg.delete('contas_a_receber|r5');G.st.reg.delete('pessoas|p7');
   cf=await conferir({env:ENV,f:G.f,agora:()=>AGORA,espera:()=>Promise.resolve()});
   ok(!cf.ok&&cf.diferencas.some(d=>d.tipo==='contas_a_receber'&&d.ano===2023&&d.conta_azul===175&&d.banco===174)&&cf.diferencas.some(d=>d.tipo==='pessoas'&&d.banco===1499),'faltou registro: mostra o tipo, o ano e as duas contagens',cf.diferencas);

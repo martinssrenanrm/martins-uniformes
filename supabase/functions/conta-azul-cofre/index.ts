@@ -1,5 +1,6 @@
 // Função "conta-azul-cofre" do Supabase: guarda no banco tudo o que está no Conta Azul (núcleo em cofre.js).
-// Modos: medir (só conta), carga (importação completa em pedaços), noite (o que mudou), conferir (contagens × banco).
+// Modos: medir (só conta), carga (importação completa em pedaços), recarga (começa outra carga do zero),
+// noite (o que mudou), conferir (contagens × banco).
 // Usa o mesmo token e a mesma trava da função "conta-azul" (acesso.js), então as duas nunca se atropelam.
 // Quem pode chamar: o agendador (cabeçalho x-agendador = segredo do Vault) ou quem é da gestão/escritório logado.
 // Publicar com verify_jwt desligado: a conferência é feita aqui. Segredos: os mesmos da função "conta-azul".
@@ -31,6 +32,7 @@ Deno.serve(async (req) => {
   const roda: Record<string, () => Promise<{ ocupado?: boolean }>> = {
     medir: () => medir({ env, anoInicial }),
     carga: () => carregar({ env, anoInicial, refazer: corpo.refazer === true }),
+    recarga: () => carregar({ env, anoInicial, refazer: true }), // recarga completa (mensal): o agendador da carga continua até terminar
     noite: () => noite({ env }),
     conferir: () => conferir({ env }),
   };

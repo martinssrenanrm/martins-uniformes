@@ -197,8 +197,14 @@ export async function conferir({ env, f = fetch, agora = () => Date.now(), esper
   if (pre.ocupado) return pre;
   const m = await medir({ env, f, agora, espera, anoInicial: pre.ano });
   if (m.ocupado) return m;
-  return comAcesso({ env, f, agora, espera, dono: 'cofre-conf', segundos: 30 }, async ({ rpc, info, guardaInfo }) => {
+  return comAcesso({ env, f, agora, espera, dono: 'cofre-conf', segundos: 30 }, async ({ sb, rpc, info, guardaInfo }) => {
     const banco = (await rpc('ca_registros_contagem', {})) || {};
+    // Orçamentos: o total do Conta Azul conta só os em aberto (situação ORCAMENTO), mas a lista traz também os recusados.
+    if (banco.orcamentos) {
+      const r = await sb('/rest/v1/ca_registros?select=id&tipo=eq.orcamentos&dados->>situacao=eq.ORCAMENTO', { method: 'HEAD', headers: { Prefer: 'count=exact', Range: '0-0' } });
+      const n = Number(String(r.headers.get('content-range') || '').split('/')[1]);
+      if (Number.isFinite(n)) banco.orcamentos = { ...banco.orcamentos, total: n };
+    }
     const dif = [];
     for (const [tipo, t] of Object.entries(m.tipos)) {
       if (t.amostra || tipo === 'vendas') continue;
