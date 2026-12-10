@@ -121,7 +121,7 @@ const R=path.resolve(__dirname,'..');let falhas=0;const ok=(c,m,d)=>{console.log
   await p.click('[data-a=orcAbrir]');await p.waitForTimeout(200);t=await st();
   ok(JSON.stringify(await p.evaluate(()=>window.PED.pop()))===JSON.stringify(['orc','2026-09-11']),'busca os orçamentos dos últimos 90 dias');
   ok(/Orçamentos em aberto/.test(t)&&/EMPRESA NOVA TESTE R\$ 2\.400,00 Orçamento 9301 · 08\/12 · vendeu: Vendedora Teste 10 Camisa Polo Viena/.test(t),'cada orçamento: cliente, valor, número, dia, quem vendeu e as peças');
-  ok(/ESCOLA SEM PEÇAS.*As peças deste orçamento chegam do Conta Azul em alguns minutos/.test(t),'orçamento ainda sem peças avisa que elas estão chegando');
+  ok(/ESCOLA SEM PEÇAS.*As peças deste orçamento ainda não vieram do Conta Azul/.test(t),'orçamento ainda sem peças avisa');
   ok(/O cliente já comprou depois \(1\)/.test(t)&&!/CLIENTE QUE COMPROU R\$/.test(t.split('O cliente já comprou depois')[0]),'o que o cliente já comprou depois fica separado, fechado');
   m=await medidas('.sheet button');
   ok(m.every(([h,f,d])=>h>=48&&f>=16&&d)&&await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'botões com 48px ou mais, letra 16px ou mais; cabe em 360');

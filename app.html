@@ -4188,7 +4188,7 @@ const orcOrc=n=>(((ui.orc&&ui.orc.L)||[]).find(v=>cavNum(v)===String(n)))||null;
 function orcBotao(){if(!orcPode())return '';
   return `<button class="comp-bt" data-a="orcAbrir">${ic('i-lista')}<span><b>Orçamentos em aberto</b><small>do Conta Azul, para virar pedido</small></span>${ic('i-seta')}</button>`}
 function orcItensTxt(v){const d=v.detalhe||{};if(d.sem_detalhe)return '<p class="dica cav-d">O Conta Azul não mandou as peças deste orçamento.</p>';
-  if(!Array.isArray(v.itens))return '<p class="dica cav-d">As peças deste orçamento chegam do Conta Azul em alguns minutos.</p>';
+  if(!Array.isArray(v.itens))return '<p class="dica cav-d">As peças deste orçamento ainda não vieram do Conta Azul. Criar pedido abre a conferência para pôr as peças à mão.</p>';
   const L=v.itens.filter(x=>!/servi/i.test(x.tipo||'')&&(!SERV_CA.test(x.nome||'')||PECA_CA.test(x.nome||'')));if(!L.length)return '<p class="dica cav-d">Sem peças neste orçamento.</p>';
   return `<ul class="cav-it">${L.slice(0,4).map(x=>`<li>${esc(String(+x.quantidade||0))} ${esc(String(x.nome||'').replace(/^\S+\s+-\s+/,''))}</li>`).join('')}${L.length>4?`<li>e mais ${L.length-4}</li>`:''}</ul>`}
 function sOrc(){orcCarrega();const s=ui.sheet,C=ui.orc||{},L=C.L||[],lig=s.lig;
