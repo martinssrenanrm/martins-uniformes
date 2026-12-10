@@ -26,7 +26,7 @@ function falsos({recusa={},lento=0,limite=0}={}){
         case '/v1/financeiro/categorias':case '/v1/financeiro/centros-de-custo':case '/v1/financeiro/contas-financeiras':return json(200,lista('itens',7,{itens_totais:7}));
         case '/v1/financeiro/categorias-dre':return json(200,[{id:'d1'}]);
         case '/v1/financeiro/contas-a-receber':case '/v1/financeiro/contas-a-pagar':{const n=ano>=2022&&ano<=2026?100*(ano-2021):0;return json(200,lista('itens',n,{itens_totais:n,totais:{total:999}}))}
-        case '/v1/notas-fiscais':{const n=ano===2026?55:0;return json(200,lista('itens',n,{paginacao:{pagina_atual:1,tamanho_pagina:10,total_itens:n,total_paginas:6}}))}
+        case '/v1/notas-fiscais':{st.nfe=[q.get('data_inicial'),q.get('data_final')];const n=55;return json(200,lista('itens',n,{paginacao:{pagina_atual:1,tamanho_pagina:10,total_itens:n,total_paginas:6}}))}
         case '/v1/financeiro/transferencias':return json(200,lista('itens',2,{itens_totais:2}));
         case '/v1/contratos':return json(200,lista('itens',0,{itens_totais:0}));
         case '/v1/notas-fiscais-servico':st.nfse=[q.get('data_competencia_de'),q.get('data_competencia_ate')];return json(200,lista('itens',1,{paginacao:{total_itens:1}}));
@@ -54,7 +54,8 @@ const ENV={CA_API:'https://ca.test',SUPABASE_URL:'https://sb.test',SUPABASE_SERV
   ok(T.contas_a_receber&&T.contas_a_receber.total===1500&&T.contas_a_receber.por_ano['2024']===300,'contas a receber somadas ano a ano (por vencimento)',T.contas_a_receber);
   ok(Object.keys(T.contas_a_receber.por_ano).join()==='2021,2022,2023,2024,2025,2026,2027','de 2021 até o ano que vem',T.contas_a_receber.por_ano);
   ok(F.st.chamadas.filter(c=>c.startsWith('/v1/financeiro/contas-a-pagar')).every(c=>/data_vencimento_de=(\d{4})-01-01&data_vencimento_ate=\1-12-31/.test(c)),'cada chamada cabe em 365 dias (1º/jan a 31/dez)');
-  ok(T.notas_fiscais&&T.notas_fiscais.total===55,'notas fiscais: total dentro de "paginacao"',T.notas_fiscais);
+  ok(T.notas_fiscais&&T.notas_fiscais.total===55&&T.notas_fiscais.amostra,'notas fiscais: total dentro de "paginacao", amostra dos últimos 15 dias',T.notas_fiscais);
+  ok(F.st.nfe&&F.st.nfe.join()==='2026-11-26,2026-12-10','notas fiscais: a API só aceita 15 dias por chamada',F.st.nfe);
   x=await roda(falsos(),{anoInicial:2024});ok(!x.e&&Object.keys(x.r.tipos.contas_a_pagar.por_ano)[0]==='2024','dá para começar de outro ano');
 
   console.log('3) Não grava nada além do token e do resumo');

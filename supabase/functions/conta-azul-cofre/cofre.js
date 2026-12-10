@@ -20,7 +20,6 @@ export const SIMPLES = [
 export const POR_ANO = [
   ['contas_a_receber', (de, ate) => `/v1/financeiro/contas-a-receber?pagina=1&tamanho_pagina=10&data_vencimento_de=${de}&data_vencimento_ate=${ate}`],
   ['contas_a_pagar', (de, ate) => `/v1/financeiro/contas-a-pagar?pagina=1&tamanho_pagina=10&data_vencimento_de=${de}&data_vencimento_ate=${ate}`],
-  ['notas_fiscais', (de, ate) => `/v1/notas-fiscais?pagina=1&tamanho_pagina=10&data_inicial=${de}&data_final=${ate}`],
   ['transferencias', (de, ate) => `/v1/financeiro/transferencias?pagina=1&tamanho_pagina=10&data_inicio=${de}&data_fim=${ate}`],
   ['contratos', (de, ate) => `/v1/contratos?pagina=1&tamanho_pagina=10&data_inicio=${de}&data_fim=${ate}`],
 ];
@@ -60,7 +59,11 @@ export async function medir({ env, f = fetch, agora = () => Date.now(), espera, 
       }
       if (Object.keys(porAno).length) tipos[tipo] = { total, exato, bytes_item: bytesPorItem(amostra.slice(0, 10)), por_ano: porAno };
     }
-    const bytes = Object.values(tipos).reduce((s, t) => s + t.total * t.bytes_item, 0);
+    // Notas fiscais: a API só aceita 15 dias por chamada (medido em 12/2026); mede os últimos 15 dias como amostra.
+    const hoje = brasil(agora()), ha14 = brasil(agora() - 14 * 86400e3);
+    const nf = await pede('notas_fiscais', `/v1/notas-fiscais?pagina=1&tamanho_pagina=10&data_inicial=${ha14}&data_final=${hoje}`);
+    if (nf) tipos.notas_fiscais = { total: nf.n, exato: nf.exato, bytes_item: bytesPorItem(nf.itens), amostra: `${ha14} a ${hoje}` };
+    const bytes = Object.values(tipos).reduce((s, t) => s + (t.amostra ? 0 : t.total * t.bytes_item), 0);
     const medicao = { em: new Date(agora()).toISOString(), desde: anoInicial, chamadas, incompleto, mb_estimado: Math.round(bytes / 1048576 * 10) / 10, tipos, erros };
     await guardaInfo({ medicao });
     return medicao;
