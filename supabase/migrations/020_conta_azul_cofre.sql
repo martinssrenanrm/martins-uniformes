@@ -1,5 +1,5 @@
--- 020: cofre do Conta Azul (10/12/2026). SÓ ACRESCENTA: cria uma tabela nova, duas funções novas, uma função de
--- contagem e uma coluna nova (vazia) em ca_config. Não apaga, não substitui e não altera nada que já existe.
+-- 020: cofre do Conta Azul (10/12/2026). SÓ ACRESCENTA: cria uma tabela nova, duas funções do agendador, a contagem,
+-- o tamanho do banco e uma coluna nova (vazia) em ca_config. Não apaga, não substitui e não altera nada que já existe.
 -- Quem preenche a tabela é a função "conta-azul-cofre" (supabase/functions/conta-azul-cofre).
 -- O agendador NÃO é ligado aqui (fica para a 021, depois de conferir a primeira carga).
 -- Pode rodar de novo: cada parte confere se já existe e, se existir, não mexe.
@@ -41,6 +41,17 @@ do $$ begin
       ) y;
     $f$;
     revoke execute on function public.ca_registros_contagem() from public, anon, authenticated;
+  end if;
+end $$;
+
+-- 2b) Tamanho do banco em MB: a importação para sozinha perto do limite do plano (só o servidor chama).
+do $$ begin
+  if to_regprocedure('public.ca_banco_mb()') is null then
+    create function public.ca_banco_mb() returns int
+    language sql stable security definer set search_path = public as $f$
+      select (pg_database_size(current_database()) / 1048576)::int;
+    $f$;
+    revoke execute on function public.ca_banco_mb() from public, anon, authenticated;
   end if;
 end $$;
 

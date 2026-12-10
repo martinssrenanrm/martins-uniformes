@@ -126,8 +126,14 @@ const alteradoDe = (x) => { const v = x?.data_alteracao ?? x?.ultima_atualizacao
 export const linhaDe = (tipo, x, quando) => ({ tipo, id: String(x[TIPOS[tipo].id || 'id'] ?? x.uuid ?? ''), dados: x, data: dataDe(x), alterado_em: alteradoDe(x), sincronizado: quando });
 
 // Roda as fatias a partir de "c" ({i, pagina, t, erros}) até acabar ou o tempo acabar; "salva" é chamado a cada página.
-async function rodaFatias({ fatias, c, caResp, sb, agora, t0, limiteMs, salva, pulos }) {
+// Trava de espaço: perto do limite do plano grátis (500 MB), para antes de gravar e avisa.
+export const LIMITE_MB = 400;
+async function cheio(rpc, env) { const lim = Number(env.CA_COFRE_LIMITE_MB) || LIMITE_MB; const mb = Number(await rpc('ca_banco_mb', {})); return mb >= lim ? `banco com ${mb} MB (limite de segurança ${lim} MB): importação parada` : null; }
+
+async function rodaFatias({ fatias, c, caResp, sb, rpc, env, agora, t0, limiteMs, salva, pulos }) {
   let gravados = 0;
+  const parar = await cheio(rpc, env);
+  if (parar) return { gravados, acabou: false, erro: parar, cheio: true };
   while (c.i < fatias.length) {
     if (agora() - t0 > limiteMs) return { gravados, acabou: false };
     const { tipo, q } = fatias[c.i]; const T = TIPOS[tipo];
@@ -156,14 +162,14 @@ async function rodaFatias({ fatias, c, caResp, sb, agora, t0, limiteMs, salva, p
 
 export async function carregar({ env, f = fetch, agora = () => Date.now(), espera, anoInicial = 2020, refazer = false, limiteMs = 45e3, segundos = 70 }) {
   const t0 = agora();
-  return comAcesso({ env, f, agora, espera, dono: 'cofre-carga', segundos }, async ({ caResp, sb, info, guardaInfo }) => {
+  return comAcesso({ env, f, agora, espera, dono: 'cofre-carga', segundos }, async ({ caResp, sb, rpc, info, guardaInfo }) => {
     const cofre = { ...(info.cofre || {}) };
     if (refazer) { delete cofre.carga; delete cofre.carga_completa; }
     if (cofre.carga_completa && !cofre.carga) return { completa: cofre.carga_completa, nada: true };
     const c = cofre.carga || { inicio: new Date(agora()).toISOString(), ano: anoInicial, i: 0, pagina: 1, t: 0, gravados: 0, pulos: [] };
     const fatias = planoCarga(Date.parse(c.inicio), c.ano);
     const salva = () => guardaInfo({ cofre: { ...cofre, carga: c } });
-    const r = await rodaFatias({ fatias, c, caResp, sb, agora, t0, limiteMs, salva, pulos: c.pulos });
+    const r = await rodaFatias({ fatias, c, caResp, sb, rpc, env, agora, t0, limiteMs, salva, pulos: c.pulos });
     c.gravados += r.gravados;
     if (r.acabou) {
       delete cofre.carga;
@@ -176,9 +182,9 @@ export async function carregar({ env, f = fetch, agora = () => Date.now(), esper
 
 export async function noite({ env, f = fetch, agora = () => Date.now(), espera, limiteMs = 100e3 }) {
   const t0 = agora();
-  return comAcesso({ env, f, agora, espera, dono: 'cofre-noite' }, async ({ caResp, sb, info, guardaInfo }) => {
+  return comAcesso({ env, f, agora, espera, dono: 'cofre-noite' }, async ({ caResp, sb, rpc, info, guardaInfo }) => {
     const fatias = planoNoite(agora()); const c = { i: 0, pagina: 1, t: 0 }; const pulos = [];
-    const r = await rodaFatias({ fatias, c, caResp, sb, agora, t0, limiteMs, salva: async () => {}, pulos });
+    const r = await rodaFatias({ fatias, c, caResp, sb, rpc, env, agora, t0, limiteMs, salva: async () => {}, pulos });
     const res = { em: new Date(agora()).toISOString(), gravados: r.gravados, completa: r.acabou, pulos, ...(r.erro ? { erro: r.erro } : {}) };
     await guardaInfo({ cofre: { ...(info.cofre || {}), noite: res } });
     return res;
@@ -200,7 +206,7 @@ export async function conferir({ env, f = fetch, agora = () => Date.now(), esper
       if (t.por_ano) for (const [ano, n] of Object.entries(t.por_ano)) { const nb = Number(b.por_ano?.[ano] || 0); if (nb !== n) dif.push({ tipo, ano: Number(ano), conta_azul: n, banco: nb }); }
       else if (t.exato && b.total !== t.total) dif.push({ tipo, conta_azul: t.total, banco: b.total || 0 });
     }
-    const res = { em: new Date(agora()).toISOString(), ok: !dif.length && !m.erros.length, diferencas: dif, erros: m.erros };
+    const res = { em: new Date(agora()).toISOString(), ok: !dif.length && !m.erros.length, diferencas: dif, erros: m.erros, banco_mb: Number(await rpc('ca_banco_mb', {})) };
     await guardaInfo({ cofre: { ...(info.cofre || {}), conferencia: res } });
     return res;
   });

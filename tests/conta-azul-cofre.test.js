@@ -41,7 +41,7 @@ function falsos({recusa={},lento=0,limite=0}={}){
 
 // Conta Azul falso com dados de verdade: paginação, períodos, tamanho de página recusado, ca_registros e a contagem.
 function falsosCarga({recusaTam={},quebra={}}={}){
-  const st={integ:{nome:'conta-azul',segredo:'rt-0',info:{}},tokens:new Set(['rt-0']),n:0,trava:{dono:null,ate:0},chamadas:[],reg:new Map(),quebra:{...quebra}};
+  const st={integ:{nome:'conta-azul',segredo:'rt-0',info:{}},tokens:new Set(['rt-0']),n:0,trava:{dono:null,ate:0},chamadas:[],reg:new Map(),quebra:{...quebra},mb:190};
   const json=(s,o)=>new Response(JSON.stringify(o),{status:s,headers:{'content-type':'application/json'}});
   const mk=(n,f)=>Array.from({length:n},(_,i)=>f(i));
   const D={
@@ -78,6 +78,7 @@ function falsosCarga({recusaTam={},quebra={}}={}){
       if(D[p])return json(200,{itens:pg,itens_totais:L.length});return json(404,{})}
     if(u.pathname==='/rest/v1/rpc/ca_trava_pega'){const a=JSON.parse(b);const t=Date.now();if(st.trava.ate<t||st.trava.dono===a.dono){st.trava={dono:a.dono,ate:t+a.segundos*1000};return json(200,true)}return json(200,false)}
     if(u.pathname==='/rest/v1/rpc/ca_trava_solta'){const a=JSON.parse(b);if(st.trava.dono===a.dono)st.trava.ate=0;return json(200,null)}
+    if(u.pathname==='/rest/v1/rpc/ca_banco_mb')return json(200,st.mb);
     if(u.pathname==='/rest/v1/rpc/ca_registros_contagem'){const o={};for(const r of st.reg.values()){const t=o[r.tipo]||(o[r.tipo]={total:0,por_ano:{}});t.total++;if(r.data){const a=r.data.slice(0,4);t.por_ano[a]=(t.por_ano[a]||0)+1}}return json(200,o)}
     if(u.pathname==='/rest/v1/integracoes'){if(m==='GET')return json(200,[st.integ]);if(m==='PATCH'){Object.assign(st.integ,JSON.parse(b));return new Response(null,{status:204})}}
     if(u.pathname==='/rest/v1/ca_registros'&&m==='POST'){if(!/merge-duplicates/.test(o.headers.Prefer))return json(409,{});JSON.parse(b).forEach(r=>st.reg.set(r.tipo+'|'+r.id,r));return new Response(null,{status:201})}
@@ -156,6 +157,12 @@ const ENV={CA_API:'https://ca.test',SUPABASE_URL:'https://sb.test',SUPABASE_SERV
   G=falsosCarga({quebra:{'/v1/produtos':9}});relogio=AGORA;for(let k=0;k<6;k++){e1=await carregar({env:ENV,f:G.f,agora:tic,espera:()=>Promise.resolve(),limiteMs:600e3});if(e1.completa)break}
   ok(e1.completa&&e1.pulos.length===1&&/produtos/.test(e1.pulos[0])&&[...G.st.reg.values()].some(r=>r.tipo==='pessoas'),'erro que não passa: depois de 3 vezes pula aquele pedaço, anota e segue',e1.pulos);
 
+  console.log('8b) Trava de espaço');
+  G=falsosCarga();G.st.mb=401;relogio=AGORA;let ch=await carregar({env:ENV,f:G.f,agora:tic,espera:()=>Promise.resolve(),limiteMs:600e3});
+  ok(!ch.completa&&/401 MB/.test(ch.erro||'')&&G.st.reg.size===0&&!G.st.chamadas.length,'banco acima de 400 MB: não busca nem grava nada e diz por quê',ch);
+  ch=await carregar({env:{...ENV,CA_COFRE_LIMITE_MB:'450'},f:G.f,agora:tic,espera:()=>Promise.resolve(),limiteMs:600e3});ok(ch.completa&&G.st.reg.size>0,'o limite pode ser ajustado nos segredos da função');
+  G.st.mb=420;const chn=await noite({env:ENV,f:G.f,agora:()=>AGORA,espera:()=>Promise.resolve()});ok(/420 MB/.test(chn.erro||'')&&chn.gravados===0,'a noite também para');
+
   console.log('9) Noite: o que mudou');
   G=falsosCarga();const nt=await noite({env:ENV,f:G.f,agora:()=>AGORA,espera:()=>Promise.resolve()});
   ok(nt.completa&&G.st.reg.get('pessoas|p0')&&!G.st.reg.get('pessoas|p500'),'traz só quem mudou nos últimos dias',{n:nt.gravados});
@@ -166,7 +173,7 @@ const ENV={CA_API:'https://ca.test',SUPABASE_URL:'https://sb.test',SUPABASE_SERV
   console.log('10) Conferência');
   G=falsosCarga();relogio=AGORA;let cc;do cc=await carregar({env:ENV,f:G.f,agora:tic,espera:()=>Promise.resolve(),limiteMs:600e3});while(!cc.completa);
   let cf=await conferir({env:ENV,f:G.f,agora:()=>AGORA,espera:()=>Promise.resolve()});
-  ok(cf.ok===true&&!cf.diferencas.length,'tudo igual: conferência ok',cf);
+  ok(cf.ok===true&&!cf.diferencas.length&&cf.banco_mb===190,'tudo igual: conferência ok, e anota o tamanho do banco',cf);
   G.st.reg.delete('contas_a_receber|r5');G.st.reg.delete('pessoas|p7');
   cf=await conferir({env:ENV,f:G.f,agora:()=>AGORA,espera:()=>Promise.resolve()});
   ok(!cf.ok&&cf.diferencas.some(d=>d.tipo==='contas_a_receber'&&d.ano===2023&&d.conta_azul===175&&d.banco===174)&&cf.diferencas.some(d=>d.tipo==='pessoas'&&d.banco===1499),'faltou registro: mostra o tipo, o ano e as duas contagens',cf.diferencas);
@@ -197,6 +204,7 @@ const ENV={CA_API:'https://ca.test',SUPABASE_URL:'https://sb.test',SUPABASE_SERV
     ok(!grava,'ninguém do app grava (só o servidor)');
     let chama=true;try{await db.exec(`set role authenticated; select public.ca_registros_contagem()`)}catch(e){chama=false}await db.exec('reset role');
     ok(!chama,'a contagem só o servidor chama');
+    ok((await db.query(`select public.ca_banco_mb() r`)).rows[0].r>0,'tamanho do banco em MB');
     await db.query(`select public.ca_cofre_passo()`);ok(true,'sem endereço da função, o passo do agendador não faz nada (nem quebra)');
     await db.exec(M('020_conta_azul_cofre.sql'));ok((await db.query(`select count(*)::int n from ca_registros`)).rows[0].n===4,'a 020 roda de novo sem quebrar nem apagar nada');
     await db.close();await new Promise(r=>setTimeout(r,300))}
