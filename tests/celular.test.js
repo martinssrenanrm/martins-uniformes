@@ -8,7 +8,13 @@ const APP='file://'+path.resolve(__dirname,'../app.html');let falhas=0;const ok=
   const entra=perfil=>A.evaluate(perfil=>{if(!state.pessoas||!state.pessoas.length){seed();state=normalizar(state)}let u=state.usuarios.find(x=>x.perfil===perfil);
     if(!u){const pe=state.pessoas.find(p=>(p.funcoes||[]).length);u={id:'u-'+perfil,email:perfil+'@exemplo.com',nome:pe.nome,perfil,pessoa:pe.id};state.usuarios.push(u)}
     SESSAO={id:u.id,email:u.email};NV.pronto=true;ui.sheet=null;ui.conf=null;ui.inicio=null;ui.tela='';ui.fz=null;render()},perfil);
-  const volta=async()=>{await A.goBack({waitUntil:'commit'}).catch(()=>{});await A.waitForTimeout(250)};
+  // "voltar" sem tempo fixo: espera o histórico do app assentar (nenhum voltar do próprio app pendente e entrada empilhada
+  // se há algo aberto), volta e espera o popstate do app terminar. Assim não volta antes de o app empilhar a entrada.
+  const assenta=()=>A.waitForFunction(()=>typeof HIST!=='undefined'&&!HIST.pulo&&HIST.on===temCamada()&&HIST.on===!!(history.state&&history.state.martins),null,{timeout:5000})
+    .catch(async e=>{const h=await A.evaluate(()=>typeof HIST==='undefined'?location.href:JSON.stringify({pulo:HIST.pulo,on:HIST.on,camada:temCamada(),estado:history.state})).catch(()=>'?');
+      throw new Error('o histórico do app não assentou (o próximo "voltar" sairia do app): '+h)});
+  const volta=async()=>{await assenta();await A.evaluate(()=>{window.__voltou=new Promise(r=>addEventListener('popstate',()=>r(1),{once:true}))});
+    await A.goBack({waitUntil:'commit'}).catch(()=>{});await A.evaluate(()=>window.__voltou);await assenta()};
   console.log('1) Voltar do Android');
   await entra('gestao');
   let r=await A.evaluate(()=>{const p=state.pedidos.find(x=>!x.concluido);ui.tela='pedidos';render();openSheet({t:'pedido',id:p.id});return ui.sheet&&ui.sheet.t});

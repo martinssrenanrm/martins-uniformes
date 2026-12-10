@@ -2340,12 +2340,14 @@ function feitoHoje(){const a=sod(now()).getTime(),sem=a-((new Date(now()).getDay
 /* Q6: a Fábrica abre na última aba usada neste aparelho; na primeira vez, o Escritório abre no Escritório. */
 function fzInicial(){let v='';try{v=localStorage.getItem('fab-zona')||''}catch(e){}return ['maq','fora','esc'].includes(v)?v:ehGestao()?'maq':'esc'}
 /* Q5: o "voltar" do Android (e do navegador) fecha o que está aberto por cima: confirmação, janelinha, folha.
-   Numa aba que não é a primeira, volta para a primeira. Só sai do app quando já está na primeira tela sem nada aberto. */
+   Numa aba que não é a primeira, volta para a primeira. Só sai do app quando já está na primeira tela sem nada aberto.
+   Enquanto o próprio app está voltando (HIST.pulo), não empilha nada: o navegador perderia a entrada nova e o próximo "voltar" sairia do app.
+   Quando esse voltar termina, o popstate chama histSync() de novo e empilha, se algo abriu nesse meio tempo. */
 const HIST={on:false,pulo:0};
 const telaCasa=()=>hojeOn()?'hoje':'fabrica';
 const temCamada=()=>!!(ui.conf||ui.sheet||ui.sino||ui.eu||(ui.tela&&ui.tela!==telaCasa()));
-function histSync(){try{if(!NV.pronto||!usuarioAtual()||ehChao())return;const c=temCamada();if(c&&!HIST.on){history.pushState({martins:1},'');HIST.on=true}else if(!c&&HIST.on){HIST.on=false;HIST.pulo++;history.back()}}catch(e){}}
-addEventListener('popstate',()=>{if(HIST.pulo){HIST.pulo--;return}HIST.on=false;if(!NV.pronto||!usuarioAtual())return;
+function histSync(){try{if(!NV.pronto||!usuarioAtual()||ehChao()||HIST.pulo)return;const c=temCamada();if(c&&!HIST.on){history.pushState({martins:1},'');HIST.on=true}else if(!c&&HIST.on){HIST.on=false;HIST.pulo++;history.back()}}catch(e){}}
+addEventListener('popstate',()=>{if(HIST.pulo){HIST.pulo--;histSync();return}HIST.on=false;if(!NV.pronto||!usuarioAtual())return;
   if(ui.conf){ui.conf=null;desenhaConf()}else if(ui.sino||ui.eu){ui.sino=false;ui.eu=false;render()}else if(ui.sheet){A.fechar()}else if(ui.tela!==telaCasa()){ui.tela=telaCasa();render();scrollTo(0,0)}
   histSync()});
 /* Onda UX 6 (visual, 11/2026, direção B escolhida pelo Renan): a Hoje é uma FILA DE AÇÕES.
