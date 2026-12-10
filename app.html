@@ -1484,7 +1484,7 @@ const EV_TIPOS={
   'etapa.terceirizada':'Etapa mandada para prestador','etapa.terceirizacao_desfeita':'Etapa volta para a fábrica','remessa.enviada':'Peças levadas ao prestador','remessa.retornada':'Peças voltaram do prestador',
   'remessa.cancelada':'Peças não foram levadas','fornecedor.trocado':'Prestador trocado','conserto.aberto':'Peças mandadas para conserto',
   'pessoa.ausente':'Pessoa fora agora','pessoa.disponivel':'Pessoa disponível','tempo_padrao.alterado':'Tempo padrão mudou','acesso.alterado':'Acesso ao app mudou',
-  'cliente.tipo_marcado':'Tipo do cliente marcado','custo.informado':'Custo do produto informado','venda.ligada':'Venda do Conta Azul ligada a um pedido','venda.dispensada':'Venda do Conta Azul não vai para a produção','venda.dispensa_desfeita':'Venda do Conta Azul voltou para a lista','pedido.etiqueta_alterada':'Etiqueta do pedido mudou','pedido.responsavel_alterado':'Responsável pelo pedido mudou','pedido.capa_alterada':'Capa do cartão mudou',
+  'cliente.tipo_marcado':'Tipo do cliente marcado','custo.informado':'Custo do produto informado','venda.ligada':'Venda do Conta Azul ligada a um pedido','pedido.conferido':'Pedido da venda faturada conferido','venda.dispensada':'Venda do Conta Azul não vai para a produção','venda.dispensa_desfeita':'Venda do Conta Azul voltou para a lista','pedido.etiqueta_alterada':'Etiqueta do pedido mudou','pedido.responsavel_alterado':'Responsável pelo pedido mudou','pedido.capa_alterada':'Capa do cartão mudou',
   'checklist.marcado':'Item do checklist marcado','checklist.desmarcado':'Item do checklist desmarcado','checklist.item_criado':'Item do checklist criado','checklist.item_removido':'Item do checklist removido','checklist.item_editado':'Item do checklist mudou de nome','quadro.configurado':'Colunas, etiquetas ou checklist do quadro mudaram',
   'arquivo.enviado':'Arquivo posto no pedido','arquivo.editado':'Arquivo mudou de nome ou de tipo','arquivo.nova_versao':'Arquivo trocado por versão nova','arquivo.tirado':'Arquivo tirado do pedido','comentario.criado':'Comentário no pedido','comentario.editado':'Comentário mudado','pedido.lembrete_alterado':'Aviso antes da entrega mudou','nota.criada':'Anotação na Caixa de entrada','nota.virou_pedido':'Anotação virou pedido','nota.tirada':'Anotação tirada da Caixa de entrada','quadro.trello_importado':'Dados importados do Trello',
   'app.aberto':'App aberto','acao.desfeita':'Ação desfeita','acao.refeita':'Ação refeita'};
@@ -1802,7 +1802,7 @@ const GOLA={'polo-ams':'Gola polo','polo-vie':'Gola polo','cam-mc':'Gola ribana'
 const ajustaGola=p=>{if(GOLA[p.id]&&!p.golaItem){p.golaItem=GOLA[p.id];p.aviam=p.aviam.filter(a=>!/^(Gola ribana|Ribana)$/.test(a[0]));if(p.id==='blusa')p.aviam.push(['Ribana punho e barra','un',1])}};
 PRODUTOS0.forEach(ajustaGola);
 const ESTOQUE={'Gola polo Marinho':260,'Gola polo Branca':120,'Gola polo Cinza':150,'Gola ribana Branca':300,'Gola ribana Preta':150,'Piquet Marinho':140,'Piquet Branca':60,'Piquet Verde':10,'Piquet Cinza':80,'Malha dry Branca':150,'Malha dry Cinza':70,'Helanca Preta':240,'Helanca Marinho':20,'Helanca Cinza':150,'Botão':2200,'Gola ribana':900,'Etiqueta':3000,'Elástico':420,'Cordão':500,'Gabardine Branca':200,'Brim Marinho':220,'Zíper':300,'Entretela':60,'Ribana':500,'Malha PV Branca':300,'Moletom Cinza':90,'Suplex Preta':60};
-const PAR={pecasCone:30,pecasFio:30,parado:20,margem:5,jornada:480,efic:0.85,fila:0.25,leadCompra:5,tercUteis:1};
+const PAR={pecasCone:30,pecasFio:30,parado:20,margem:5,jornada:480,efic:0.85,fila:0.25,leadCompra:5,tercUteis:1,cavAuto:0,cavPrazo:3};
 const PROBS=[{k:'Gola torta',i:'i-gola',alvo:['gola','prepgola','cobregola']},{k:'Etiqueta errada',i:'i-etiqueta',alvo:['etiqueta']},{k:'Estampa ou bordado com defeito',i:'i-mancha',alvo:['silk','subl','transfer','bordado','bordmanga']},{k:'Costura torta',i:'i-costura',alvo:[]},{k:'Tamanho trocado',i:'i-regua',alvo:[]},{k:'Defeito no tecido',i:'i-furo',alvo:[]},{k:'Outro problema',i:'i-duvida',alvo:[]}];
 
 /* ================= estado ================= */
@@ -1948,7 +1948,7 @@ const matsLote=l=>{const k='mt:'+l.id;if(!RC[k]){const M=calcMat([l]);RC[k]={tod
 const insumosLote=(ped,l,fase)=>{const S=matsLote(l),nomes=new Set(ped.materiais.map(m=>m.item));if(!S.tec.length||S.tec.some(t=>!nomes.has(t)))return fase==='corte'?ped.materiais.filter(m=>m.un==='m').every(insumoOkM):insumosOk(ped);const usa=fase==='corte'?new Set(S.tec):S.todos;return ped.materiais.filter(m=>usa.has(m.item)).every(insumoOkM)};
 const faltaLote=(ped,l)=>{const S=matsLote(l);return ped.materiais.filter(m=>S.todos.has(m.item)&&!insumoOkM(m))};
 const precisaTudo=s=>['costura','acab'].includes(faseT(s.posto));
-const liberado=(ped,l)=>!(ped.pre&&ped.pre.length)&&(!libCom('vias')||viasOk(ped))&&(!libCom('arte')||arteAprovada(ped))&&(!libCom('insumos')||(l?insumosLote(ped,l,'corte'):insumosOk(ped)));
+const liberado=(ped,l)=>!ped.confCA&&!(ped.pre&&ped.pre.length)&&(!libCom('vias')||viasOk(ped))&&(!libCom('arte')||arteAprovada(ped))&&(!libCom('insumos')||(l?insumosLote(ped,l,'corte'):insumosOk(ped)));
 function ready(l,s,ped){{const x=stOf(l,s.id);if(x.st!=='pend'&&!(x.partes&&x.st==='and'&&restante(l,s.id)>0))return false}if(!s.deps.every(d=>done(l,d)))return false;if(!s.deps.length&&!liberado(ped,l))return false;if(libCom('insumos')&&precisaTudo(s)&&!insumosLote(ped,l,'tudo'))return false;
   if(s.pers&&!arteOk(ped,l,s))return false;           // a arte precisa ter sido enviada a quem aplica
   if(isExt(s)){const R=rp(l);   // só leva se a parte não estiver numa máquina
@@ -1987,6 +1987,7 @@ function plano(){const uso={},ocup=new Set();const poe=(mq,o)=>{const u0=uso[mq]
 const capazes=f=>state.pessoas.filter(p=>(p.funcoes||[]).includes(f));
 function tarefasEsc(){const out=[];
   state.pedidos.filter(p=>!p.concluido).forEach(ped=>{const inf=info(ped),T=o=>{if(escOn(o.f))out.push({ped,inf,...o,key:[o.a,ped.id,o.k??'',o.l||'',o.s||''].join(':')})};
+    if(ped.confCA)T({f:'vias',i:'i-lista',t:'Conferir o pedido da venda faturada',sub:`Venda ${ped.confCA.venda||ped.ficha||''} · prazo provisório: confira`,a:'pedAbrirConf'});
     if(ped.pre&&ped.pre.length)T({f:'vias',i:'i-lista',t:'Completar o pedido do Conta Azul',sub:`Falta: ${ped.pre.slice(0,3).join(', ')}${ped.pre.length>3?` e mais ${ped.pre.length-3}`:''}`,a:'pedEditar'});
     if(!ped.vias)T({f:'vias',i:'i-vias',t:tN('vias','Separar as vias'),sub:'Ficha, tecido e produção',a:'vias'});
     if(!ped.artePrep)T({f:'arte_prep',i:'i-arte',t:tN('arte_prep','Preparar a arte'),a:'artePrep'});
@@ -2615,7 +2616,7 @@ function qdIdxLote(p,l,Q){if(loteDone(l))return qdIdxT(Q,'fim');const R=rp(l),co
 const qdVis=(Q,k)=>{const C=Q.cols;if(k<0)k=0;for(let j=k;j<C.length;j++)if(!C[j].off)return C[j];for(let j=C.length-1;j>=0;j--)if(!C[j].off)return C[j];return null};
 function qdIdxPed(p,Q){Q=Q||QD();const i=info(p);
   if(p.concluido||(i.ls.length&&!i.ab.length))return qdIdxT(Q,'fim');
-  if(!i.ls.length||(p.pre&&p.pre.length)||!viasOk(p)||!arteAprovada(p)){const k=qdIdxT(Q,'inicio');return k<0?0:k}
+  if(!i.ls.length||p.confCA||(p.pre&&p.pre.length)||!viasOk(p)||!arteAprovada(p)){const k=qdIdxT(Q,'inicio');return k<0?0:k}
   return Math.min(...i.ab.map(l=>qdIdxLote(p,l,Q)))}
 const qdColDe=p=>{if(p.cancelado)return null;const k=RC['qc:'+p.id];if(k!==undefined)return k;const Q=QD();return RC['qc:'+p.id]=qdVis(Q,qdIdxPed(p,Q))};
 /* ---- partes do cartão ---- */
@@ -2643,7 +2644,7 @@ const uById=id=>(state.usuarios||[]).find(u=>u.id===id);
 const uAv=(u,cls='')=>{const n=uNomeQ(u),k=Math.max(0,(state.usuarios||[]).indexOf(u));return `<span class="av qd-av ${cls}" style="background:${AVC[k%AVC.length]}" title="${esc(n)}" aria-label="${esc(n)}">${esc(uIni(n))}</span>`};
 const qdEtqH=(e,cls='')=>{const c=qdCor(e.cor);return `<span class="qd-etq ${cls}" style="color:${c[2]};background:${c[3]}">${esc(e.nome)}</span>`};
 /* O que segura o pedido antes da produção: explica por que ele está em Início ou Compra. */
-function qdFalta(p){const out=[];if(p.pre&&p.pre.length)out.push('completar o pedido');if(!viasOk(p))out.push('ficha e mockup');if(!arteAprovada(p))out.push('arte aprovada');
+function qdFalta(p){const out=[];if(p.confCA)out.push('conferir o pedido');if(p.pre&&p.pre.length)out.push('completar o pedido');if(!viasOk(p))out.push('ficha e mockup');if(!arteAprovada(p))out.push('arte aprovada');
   if(!out.length&&!p.concluido&&lotesDe(p.id).some(l=>!l.rework&&!loteDone(l)&&!liberado(p,l)))out.push('material para cortar');return out}
 function qdCard(p){const E=qdEtqDe(p).map(id=>qdEtqs().find(e=>e.id===id)).filter(Boolean),pz=qdPrazoInfo(p),cp=qdCapa(p),[f,t]=qdCkConta(p),nA=arqsDoPedido(p).length,R=(p.resp||[]).map(uById).filter(Boolean),col=qdColDe(p);
   const fa=col&&(col.tipo==='inicio'||col.tipo==='compra')?qdFalta(p):[],pr=qdProdutos(p),num=numCA(p)||p.id;
@@ -2995,6 +2996,7 @@ function sPedido(id){const ped=pedById(id),i=info(ped),mats=ped.materiais.filter
     ${(ped.edicoes||[]).length?`<div class="ped-ent" style="font-size:16px">${ic('i-engr')}<span>Corrigido por ${esc(ped.edicoes[ped.edicoes.length-1].por||'?')} ${haQuanto(ped.edicoes[ped.edicoes.length-1].ts)}${ped.edicoes.length>1?` · ${ped.edicoes.length} correções`:''}</span></div>`:''}
     ${ped.concluido&&!ped.cancelado?`<div class="lib u-ok">${ic('i-check')}Entregue em ${fD(ped.concluido)}</div><div class="acoes"><button class="mbtn neutro2" data-a="desEntregar" data-id="${id}">${ic('i-voltar')}Desfazer a entrega: volta para a produção</button></div>`:''}
     ${ped.cancelado?`<div class="aviso">${ic('i-alerta')}<span>Pedido cancelado ${fD(ped.cancelado.ts)}${ped.cancelado.por?` por ${esc(ped.cancelado.por)}`:''}.${ped.cancelado.motivo?` Motivo: ${esc(ped.cancelado.motivo)}.`:''} Ele não aparece na produção nem nas tarefas.</span></div><div class="acoes"><button class="mbtn" data-a="pedReativar" data-id="${id}">Voltar o pedido para a produção</button></div>`:''}
+    ${ped.confCA&&!ped.cancelado?`<div class="aviso" id="confCA">${ic('i-alerta')}<span><b>Pedido criado sozinho da venda faturada ${esc(String(ped.confCA.venda||ped.ficha||''))}.</b> A fábrica só começa depois de conferido. Confira o prazo de entrega (veio provisório: ${fD(ped.entrega)}), as peças e os tamanhos.</span></div>${podeConfCA()?`<div class="acoes"><button class="big go" data-a="pedConfCA" data-id="${id}">${ic('i-check')}Conferido, pode produzir</button><button class="x azul" data-a="pedEditar" data-id="${id}">✎ Corrigir o pedido</button></div>`:''}`:''}
     ${ped.pre&&ped.pre.length&&!ped.cancelado?`<div class="aviso">${ic('i-alerta')}<span><b>Pré-pedido do Conta Azul.</b> Falta completar: ${esc(ped.pre.slice(0,5).join(', '))}${ped.pre.length>5?` e mais ${ped.pre.length-5}`:''}. O corte só libera depois.</span></div><div class="acoes"><button class="big go" data-a="pedEditar" data-id="${id}">✎ Completar o pedido</button></div>`:''}
     <div class="doc-bts">${ped.cancelado?'':`<button class="mbtn neutro2" data-a="pedEditar" data-id="${id}">✎ Corrigir pedido</button>`}<button class="mbtn" data-a="docPed" data-id="${id}">${ic('i-predio')}Pedido</button><button class="mbtn neutro2" data-a="docProd" data-id="${id}">${ic('i-lista')}PDF de produção</button><button class="mbtn neutro2 mod-etq" data-a="docEtq" data-id="${id}">${ic('i-lista')}Etiquetas</button>${ped.aprov?`<span class="imp-ok">${ic('i-check')}Cliente aprovou em ${dataCurta(ped.aprov.ts)}</span>`:'<span class="imp-q">Cliente ainda não aprovou</span>'}</div>
     ${tEnt?`<div class="acoes"><button class="big go" data-a="entregar" data-id="${id}">${ic('i-caminhao')}${esc(tarTxt(tEnt))}${tEnt.resp?' · '+esc(pNome(tEnt.resp)):''}</button></div>`:''}</div>
@@ -3693,6 +3695,8 @@ const FAQ=[
 {c:'rua',q:'Como mudo o prazo de um prestador?',k:'prazo fornecedor dias atraso',r:['Cadastros › Terceirizados.','Toque no fornecedor, ajuste o Prazo (dias úteis) e toque em Salvar.','O prazo conta a partir do dia em que as peças saíram, sem sábado, domingo e feriado.'],ir:'cad:forn',g:1},
 /* escritório */
 {c:'esc',q:'A venda fechou no Conta Azul. Como vira pedido?',m:'cav',k:'venda conta azul vendas sem pedido criar pedido fechou aprovada faturada virar pedido digitar de novo',r:['Na Fábrica, aba Escritório, toque em Vendas do Conta Azul sem pedido (aparece embaixo da Lista de compras quando tem venda sem pedido).','Cada venda aprovada ou faturada dos últimos 60 dias aparece com o cliente, o valor, quem vendeu e as peças.','Toque em Criar pedido. Abre a mesma conferência da importação do Conta Azul, com tudo o que veio de lá já preenchido. Complete o prazo e o produto, e siga.','O pedido entra como pré-pedido: falta o que o Conta Azul não tem (cor, tecido, tamanhos, personalização). O corte só libera depois de completar.','As vendas novas chegam sozinhas do Conta Azul. Se a lista mostrar Buscar vendas agora, toque nele para conferir na hora.'],ir:'fab:esc'},
+{c:'esc',q:'A venda faturada vira pedido sozinha?',m:'cav',k:'venda faturada pedido sozinho automático automatico sem digitar conta azul faturou criar sozinho',r:['Vira, se a gestão ligar em Cadastros › Ajustes › Partes do app › Venda faturada vira pedido sozinha.','Quando a venda é faturada no Conta Azul, o app cria o pedido com o cliente, quem vendeu e as peças.','O Conta Azul não tem o prazo de entrega: o pedido entra com um prazo provisório (3 dias úteis, dá para mudar ali mesmo).','O pedido espera conferência: a fábrica só começa depois que alguém da gestão ou do escritório conferir.','Se o app não reconhecer um produto, a venda continua em Vendas do Conta Azul sem pedido para você criar como sempre.'],ir:'cad:ajustes#Partes do app'},
+{c:'esc',q:'Como confiro o pedido que veio sozinho da venda?',m:'cav',k:'conferir pedido venda faturada sozinho automático conferido pode produzir prazo provisório',r:['Na Fábrica, aba Escritório, toque em Conferir o pedido da venda faturada.','Confira o prazo de entrega (veio provisório), as peças e os tamanhos. Se precisar, toque em Corrigir o pedido.','Depois toque em Conferido, pode produzir. Só então a fábrica pode começar o corte.'],ir:'fab:esc'},
 {c:'esc',q:'Fechei a venda agora. Por que não aparece na lista?',m:'cav',k:'venda nova não aparece buscar vendas agora atualizar conferir conta azul na hora demora',r:['Em Vendas do Conta Azul sem pedido, toque em Buscar vendas agora. Em poucos segundos a venda aparece.','No horário de trabalho o app também confere sozinho a cada 3 minutos. Embaixo do botão aparece a hora da última conferência.','Só aparecem vendas aprovadas ou faturadas no Conta Azul. Orçamento não entra.'],ir:'fab:esc'},
 {c:'esc',q:'A venda do Conta Azul já tem pedido digitado. O que faço?',m:'cav',k:'venda já tem pedido duplicado ligar juntar número do conta azul digitado à mão',r:['Em Vendas do Conta Azul sem pedido, toque em Já tem pedido no app.','Escolha o pedido certo na lista (os do mesmo cliente vêm primeiro).','O app só põe o número da venda em "Nº do pedido no Conta Azul". Nada mais do pedido muda. Se errar, toque em Desfazer.'],ir:'fab:esc'},
 {c:'esc',q:'A venda do Conta Azul não é para a produção. Como tiro da lista?',m:'cav',k:'venda não vai para produção revenda tirar da lista esconder venda sem pedido',r:['Em Vendas do Conta Azul sem pedido, toque em Não vai para a produção e confirme.','Ela vai para "Não vão para a produção", no fim da lista. Dá para trazer de volta com Voltar para a lista.'],ir:'fab:esc'},
@@ -4096,7 +4100,7 @@ const cavPode=()=>{const u=usuarioAtual();return modOn('cav')&&!!(u&&['gestao','
 function cavCarrega(forca){if(!cavPode())return;const F=ui.cav;if(F&&(F.busca||(!forca&&now()-F.ts<10*MIN)))return;
   const desde=new Date(now()-CAV_DIAS*DIA).toISOString().slice(0,10);ui.cav={...(F||{}),busca:true,ts:now()};
   const est=NV.db.ev.caEstado?Promise.resolve().then(()=>NV.db.ev.caEstado()).catch(()=>null):Promise.resolve(null);
-  Promise.all([Promise.resolve().then(()=>NV.db.ev.vendasPedido(desde)),est]).then(([L,E])=>{ui.cav={ts:now(),L:Array.isArray(L)?L:[],est:E||null}}).catch(e=>{ui.cav={ts:now(),L:(F&&F.L)||null,err:e&&e.code==='sem-cav'?'sem':'rede'}}).finally(()=>render())}
+  Promise.all([Promise.resolve().then(()=>NV.db.ev.vendasPedido(desde)),est]).then(([L,E])=>{ui.cav={ts:now(),L:Array.isArray(L)?L:[],est:E||null};setTimeout(cavAuto,0)}).catch(e=>{ui.cav={ts:now(),L:(F&&F.L)||null,err:e&&e.code==='sem-cav'?'sem':'rede'}}).finally(()=>render())}
 const cavNum=v=>String(v&&v.numero!=null?v.numero:'');
 const cavPedidos=v=>state.pedidos.filter(p=>fichasDe(p).includes(cavNum(v)));
 const cavFora=v=>{const m=(state.cavenda||[]).find(x=>x.id===cavNum(v));return m&&m.fora?m:null};
@@ -4105,6 +4109,29 @@ function cavLista(){const L=(ui.cav&&ui.cav.L)||[];const u=usuarioAtual(),eu=u&&
   const sem=L.filter(v=>v.numero!=null&&!cavPedidos(v).length);
   const abertas=sem.filter(v=>!cavFora(v)).sort((a,b)=>(minha(b)-minha(a))||String(a.data).localeCompare(String(b.data))||(a.numero-b.numero));
   return {abertas,fora:sem.filter(v=>cavFora(v)),minha}}
+/* Venda faturada vira pedido sozinha (Cadastros › Ajustes › Partes do app; params.cavAuto, desligado por padrão).
+   Só a FATURADA, com itens, sem pedido e sem "não vai para a produção". Usa a mesma conferência do botão (grupoCA) e a mesma criação (criaPedidoGrupo).
+   O Conta Azul não tem prazo: entra um provisório de params.cavPrazo dias úteis. O pedido espera conferência (ped.confCA): o corte não libera
+   até alguém da gestão ou do escritório tocar em "Conferido, pode produzir". Venda que o app não consegue montar sozinho (produto não achado,
+   quem vendeu) fica na lista como hoje, com o motivo. Vários aparelhos abertos: a trava cavauto/<nº> (criaSe) deixa só um criar. */
+const cavAutoOn=()=>cavPode()&&!!(state.params&&+state.params.cavAuto);
+const cavAutoCand=v=>/^faturado$/i.test(v.situacao||'')&&v.numero!=null&&Array.isArray(v.itens)&&v.itens.some(x=>!/servi/i.test(x.tipo||'')&&(!SERV_CA.test(x.nome||'')||PECA_CA.test(x.nome||'')))&&!cavPedidos(v).length&&!cavFora(v);
+function cavAutoGrupo(v){const g=grupoCA(cavFicha(v));g.venda=cavNum(v);
+  if(!g.entrega){const p=Math.max(0,Math.round(+((state.params||{}).cavPrazo??3)||0));g.entrega=addWD(g.chegada||now(),p);g.entProv=true}
+  return {g,pend:impPend(g)}}
+async function cavAuto(){if(!cavAutoOn()||NV.cavAutoRoda)return;const L=((ui.cav&&ui.cav.L)||[]).filter(cavAutoCand);if(!L.length)return;
+  NV.cavAutoRoda=true;const criados=[];ui.cavAutoPend=ui.cavAutoPend||{};
+  try{for(const v of L){const n=cavNum(v);if(cavPedidos(v).length||pedById(n))continue;
+      const {g,pend}=cavAutoGrupo(v);if(pend.length){ui.cavAutoPend[n]=pend;continue}delete ui.cavAutoPend[n];
+      const tv=NV.db&&NV.db.doc?NV.db.doc('cavauto/'+n):null;
+      if(tv&&tv.criaSe){let r;try{r=await tv.criaSe({venda:n,em:now(),por:quemNome()||usuarioAtual()?.nome||''})}catch(e){continue}if(r===false)continue}
+      if(cavPedidos(v).length||pedById(n))continue;
+      if(!criados.length)snap();const num=criaPedidoGrupo(g);const ped=pedById(num);if(!ped)continue;
+      ped.confCA={venda:n,em:now(),prov:!!g.entProv};ev('venda.ligada',{ped:num,dados:{venda:n,auto:1}});criados.push(num)}
+  }finally{NV.cavAutoRoda=false}
+  if(criados.length){commit();toast(criados.length===1?`Pedido ${criados[0]} criado da venda faturada. Falta conferir.`:`${criados.length} pedidos criados das vendas faturadas. Falta conferir.`,false)}
+  render()}
+const podeConfCA=()=>{const u=usuarioAtual();return !u||['gestao','escritorio'].includes(u.perfil)};
 const cavVenda=n=>(((ui.cav&&ui.cav.L)||[]).find(v=>cavNum(v)===String(n)))||null;
 /* A venda no formato da leitura do PDF do Conta Azul (lerContaAzul), para usar a mesma conferência (grupoCA). */
 function cavFicha(v){const d=v.detalhe||{},cv=d.composicao_valor||{},[yy,mm,dd]=String(v.data||'').split('-').map(Number);
@@ -4120,7 +4147,7 @@ function cavCandidatos(v){const w=nCli(v.cliente).split(' ').filter(x=>x.length>
     .sort((a,b)=>b.s-a.s||(b.p.chegada||0)-(a.p.chegada||0)).slice(0,8).map(x=>x.p)}
 function cavItensTxt(v){if(!v.itens)return '<p class="dica cav-d">As peças desta venda chegam do Conta Azul na próxima madrugada.</p>';const L=v.itens.filter(x=>!SERV_CA.test(x.nome||'')||PECA_CA.test(x.nome||''));
   if(!L.length)return '<p class="dica cav-d">Sem peças nesta venda (só serviços).</p>';
-  return `<ul class="cav-it">${L.slice(0,4).map(x=>`<li>${esc(String(+x.quantidade||0))} ${esc(String(x.nome||'').replace(/^\S+\s+-\s+/,''))}</li>`).join('')}${L.length>4?`<li>e mais ${L.length-4}</li>`:''}</ul>`}
+  return `<ul class="cav-it">${L.slice(0,4).map(x=>`<li>${esc(String(+x.quantidade||0))} ${esc(String(x.nome||'').replace(/^\S+\s+-\s+/,''))}</li>`).join('')}${L.length>4?`<li>e mais ${L.length-4}</li>`:''}</ul>${cavAutoOn()&&(ui.cavAutoPend||{})[cavNum(v)]?`<p class="dica cav-d">${ic('i-alerta')}Não deu para criar sozinho. Falta: ${esc(ui.cavAutoPend[cavNum(v)].slice(0,3).join(', '))}. Toque em Criar pedido.</p>`:''}`}
 function cavBotao(){if(!cavPode())return '';cavCarrega();const C=ui.cav;if(!C||!C.L)return '';const {abertas}=cavLista();if(!abertas.length)return '';
   return `<button class="comp-bt" data-a="cavAbrir">${ic('i-lista')}<span><b>Vendas do Conta Azul sem pedido</b><small>${abertas.length} ${abertas.length>1?'vendas para criar o pedido':'venda para criar o pedido'}</small></span>${ic('i-seta')}</button>`}
 const cavDia=d=>d?String(d).slice(8,10)+'/'+String(d).slice(5,7):'';
@@ -4507,14 +4534,15 @@ function impAprende(g){const Ap=state.apelidos;
     if(it.corNova){if(!state.cores[it.cor])state.cores[it.cor]='#9AA3AD'}else if(it.corTxt&&semAc(it.corTxt)!==semAc(it.cor)&&palavras(it.corTxt).length<=3&&!(it.cores2||[]).length)Ap.cor[semAc(it.corTxt)]=it.cor;
     if(it.chaveP&&!it.prodAp)Ap.prod[it.chaveP]=it.prod;
     it.pers.forEach(x=>{if(x.rot&&x.parte&&(!x.conf||x.ap===false))Ap.local[semAc(x.rot)]={parte:x.parte,lado:x.parte==='Mangas'?x.lado:null,pos:x.pos||null};if(x.tipo&&x.tipoTxt&&!state.tipos.some(t=>semAc(t.nome)===semAc(x.tipoTxt)))Ap.serv[semAc(x.tipoTxt)]=x.tipo})})}
-function impCria2(e,g){
+function criaPedidoGrupo(g){
   const cl=g.cliNovo?garanteCliente(g.cliente,g.cnpj.trim(),g.contato.trim(),null):garanteCliente(g.cliente,g.cnpj.trim(),g.contato.trim(),g.cliId);if(g.ca)dadosCliente(cl,g);arqsDaEmpresa(g.itens.flatMap(it=>it.pers),cl.id);
   const num=/^\d+$/.test(g.num)&&!pedById(g.num)?g.num:String(state.seq++).padStart(4,'0');if(/^\d+$/.test(num))state.seq=Math.max(state.seq,+num+1);
   garanteTam(g.itens.flatMap(it=>Object.keys(it.g)));
   const lines=g.itens.map(it=>({prod:it.prod,gen:it.gen||undefined,variacao:it.variacao||undefined,cor:it.cor,cores2:JSON.parse(JSON.stringify(it.cores2||[])),tecido:it.tecido,opcoes:[...(it.opcoes||[])],pers:it.pers.map((x,j)=>({tipo:x.tipo,parte:x.parte,lado:x.parte==='Mangas'?x.lado:undefined,pos:x.pos||undefined,desc:x.desc||undefined,tam:x.tam||undefined,rot:x.rot||undefined,arte:x.arte||undefined,bord:x.bord||undefined,arqs:(x.arqs||[]).length?[...x.arqs]:undefined,id:'pz'+j})),g:{...it.g},qtd:sum(Object.values(it.g))||(g.ca?it.qtCA||0:0),mock:it.mock,mockG:it.mockG,obs:it.obs,preco:it.preco??undefined}));
   state.pedidos.push({id:num,cli:cl.id,ficha:(g.nums||[]).length>1?g.nums.join(' / '):(g.num||undefined),cliente:cl.nome,contato:g.contato.trim(),cnpj:g.cnpj.trim()||cl.cnpj||'',vendedor:g.vend,chegada:g.chegada||now(),entrega:g.entrega,vias:false,artePrep:false,arte:false,artes:{},materiais:calcMat(lines),concluido:null,...(g.evento?{evento:true}:{}),fonte:g.ca?'contaazul':'ficha',obs:(g.obs||'').trim()||undefined,...(g.ca?{fin:JSON.parse(JSON.stringify(g.fin)),...(faltaItens(lines.map((x,i)=>({...g.itens[i],g:x.g}))).length?{pre:faltaItens(lines.map((x,i)=>({...g.itens[i],g:x.g})))}:{})}:{})});
   lines.forEach((x,i)=>state.lotes.push({id:`${num}-${i+1}`,ped:num,prod:x.prod,gen:x.gen,variacao:x.variacao,cor:x.cor,cores2:x.cores2,tecido:x.tecido,opcoes:x.opcoes,pers:x.pers,qtd:x.qtd,grade:x.g,desm:0,steps:{},rework:false,parent:null,mock:x.mock||undefined,obs:x.obs||undefined,preco:x.preco}));lines.forEach((x,i)=>{if(x.mockG)guardaMockG(`${num}-${i+1}`,x.mockG)});
-  evPedidoCriado(pedById(num));e.grupos.splice(e.gi,1);if(e.grupos.length){e.gi=0;commit();toast(`${pedById(num)&&pedById(num).pre?"Pré-pedido":"Pedido"} ${num} criado. Falta ${e.grupos.length}`)}else{ui.sheet={t:'pedido',id:num};ui.tela='pedidos';commit();toast(`${pedById(num)&&pedById(num).pre?"Pré-pedido":"Pedido"} ${num} criado`)}}
+  if(g.venda){const pn=pedById(num);if(pn&&!pn.daVenda)pn.daVenda=g.venda}evPedidoCriado(pedById(num));return num}
+function impCria2(e,g){const num=criaPedidoGrupo(g);e.grupos.splice(e.gi,1);if(e.grupos.length){e.gi=0;commit();toast(`${pedById(num)&&pedById(num).pre?"Pré-pedido":"Pedido"} ${num} criado. Falta ${e.grupos.length}`)}else{ui.sheet={t:'pedido',id:num};ui.tela='pedidos';commit();toast(`${pedById(num)&&pedById(num).pre?"Pré-pedido":"Pedido"} ${num} criado`)}}
 // mockup: tira o fundo branco e a faixa de baixo, deixa quadrado
 async function mockDeArquivo(f){let src;
   if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){const pdf=await pdfLib();const doc=await pdf.getDocument({data:new Uint8Array(await lerArq(f)),isEvalSupported:false}).promise;const pg=await doc.getPage(1);
@@ -5104,7 +5132,11 @@ async function aplicarModelo(m){if(!m||m._modelo!==1||!Array.isArray(m.tipos)||!
   state.pedidos=[];state.lotes=[];state.consertos=[];state.log=[];state.atrib={};state.reservas={};state.estoque={};state.pessoas=[];state.forn=[];state.donos={};state.clientes=[];state.exemplo=false;
   state=normalizar(state);RC={};commit()}
 function cardModulos(){if(!ehGestao())return '';return `<div class="card" id="Modulos"><h2>Partes do app</h2><p class="dica" style="margin:-4px 0 8px">Desligue o que esta fábrica não usa. Some da tela e da ajuda; nada é apagado.</p>
-  <div class="linha-dep">${MODULOS.map(([k,n,i])=>`<button class="depc" data-a="modLiga" data-v="${k}" aria-pressed="${modOn(k)}">${ic(i)}${esc(n)}</button>`).join('')}</div></div>`}
+  <div class="linha-dep">${MODULOS.map(([k,n,i])=>`<button class="depc" data-a="modLiga" data-v="${k}" aria-pressed="${modOn(k)}">${ic(i)}${esc(n)}</button>`).join('')}</div>${modOn('cav')?cardCavAuto():''}</div>`}
+/* Venda faturada vira pedido sozinha: só aparece com "Vendas do Conta Azul viram pedido" ligado. Desligado por padrão. */
+function cardCavAuto(){const on=!!+((state.params||{}).cavAuto),pr=(state.params||{}).cavPrazo??3;
+  return `<div class="rotulo" style="margin-top:14px">Vendas do Conta Azul</div><div class="linha-dep"><button class="depc" data-a="cavAutoLiga" aria-pressed="${on}">${ic('i-lista')}Venda faturada vira pedido sozinha</button></div><p class="dica" style="margin:6px 0 0">O pedido entra esperando conferência: a fábrica só começa depois que alguém da gestão ou do escritório confere.</p>
+  ${on?`<label class="aj-row"><span>Prazo provisório até conferir</span><span class="aj-in"><input class="campo" type="number" step="1" min="0" data-cfg="params.cavPrazo" value="${pr}"><small>dias úteis</small></span></label>`:''}`}
 function cardEscritorio(){if(!ehGestao())return '';
   return `<div class="card" id="Escritorio"><h2>Etapas do escritório</h2><p class="dica" style="margin:-4px 0 8px">Desligue o que esta fábrica não faz. Etapa desligada não vira tarefa e conta como feita.</p>
   ${FUNCOES.map(f=>`<div class="set-row"><button class="depc" data-a="escLiga" data-f="${f.id}" aria-pressed="${escOn(f.id)}">${ic(f.i)}${esc(fNome(f.id))}</button><button class="x azul" data-a="escEt" data-f="${f.id}">✎ Ajustar</button></div>`).join('')}
@@ -5664,6 +5696,11 @@ const A={
       .catch(e=>toast(e&&e.code==='ocupado'?'O app já está buscando no Conta Azul. Espere um pouco.':'Não consegui buscar no Conta Azul agora. Tente de novo em alguns minutos.',false))
       .finally(()=>{ui.cavBusca=false;cavCarrega(true);render()})},
   cavAbrir:()=>{cavCarrega(true);openSheet({t:'cav',lig:null})},
+  cavAutoLiga:()=>{snap();state.params.cavAuto=+state.params.cavAuto?0:1;commit();toast(`Venda faturada vira pedido sozinha: ${+state.params.cavAuto?'ligado':'desligado'}`);if(+state.params.cavAuto)cavCarrega(true)},
+  pedAbrirConf:d=>{openSheet({t:'pedido',id:d.id});setTimeout(()=>{const e=document.getElementById('confCA');if(e)e.scrollIntoView({block:'center'})},50)},
+  pedConfCA:d=>{if(!podeConfCA())return;const ped=pedById(d.id);if(!ped||!ped.confCA)return;
+    pedeConfirma(`Conferiu o pedido ${ped.id}? Prazo de entrega: ${fD(ped.entrega)}. Depois disso a fábrica pode começar.`,'Sim, pode produzir',()=>{snap();const c=ped.confCA;delete ped.confCA;
+      ev('pedido.conferido',{ped:ped.id,q:pecasPed(ped),dados:{venda:c.venda,criado:isoOu(c.em),entrega:isoOu(ped.entrega)}});commit();toast(`Pedido ${ped.id} conferido`)})},
   cavLiga:d=>{ui.sheet.lig=d.n||null;render();if(d.n)setTimeout(()=>{const e=document.getElementById('cav-'+d.n);if(e)e.scrollIntoView({block:'start'})},30)},
   cavLigaOk:d=>{const p=pedById(d.id);if(!cavLigar(d.n,d.id))return;if(ui.sheet)ui.sheet.lig=null;commit();toast(`Venda ${d.n} ligada ao pedido de ${p.cliente}`,true)},
   /* Novo pedido › "Puxar venda": o número da venda do Conta Azul abre a mesma conferência de "Criar pedido" das Vendas do Conta Azul sem pedido. Só lê. */
@@ -6355,7 +6392,7 @@ function soAquiEnviar(){const g=soAqui();if(!g)return;snap();let n=0;g.pedidos.f
   try{localStorage.removeItem('martins-so-aqui')}catch(e){}commit();toast(`${n} ${n>1?'pedidos enviados':'pedido enviado'} para a nuvem`,false)}
 function segLembra(){if(!ehGestao()||NV.modo!=='nuvem')return;const dias=state.segBaixou?Math.floor((now()-state.segBaixou)/864e5):99;if(dias<7)return;let d='';try{d=localStorage.getItem('seg-lembra')}catch(e){}if(d===hojeISO())return;try{localStorage.setItem('seg-lembra',hojeISO())}catch(e){}
   toast(state.segBaixou?`Faz ${dias} dias que ninguém baixa a cópia de segurança. Cadastros › Ajustes › Cópias de segurança.`:'Baixe a cópia de segurança da semana: Cadastros › Ajustes › Cópias de segurança.',false)}
-function nuvemAdotar(m,lix){soAquiGuardar(m,lix);NV.pronto=true;setTimeout(evEnvia,6000);setTimeout(sinGuarda,0);setTimeout(segLembra,8000);NV.erro='';NV.acked=m;NV.last={};Object.entries(m).forEach(([p,v])=>NV.last[p]=stab(v));
+function nuvemAdotar(m,lix){soAquiGuardar(m,lix);NV.pronto=true;setTimeout(()=>{try{if(cavAutoOn())cavCarrega(true)}catch(e){}},5000);setTimeout(evEnvia,6000);setTimeout(sinGuarda,0);setTimeout(segLembra,8000);NV.erro='';NV.acked=m;NV.last={};Object.entries(m).forEach(([p,v])=>NV.last[p]=stab(v));
   const st=normalizar(deDocs(m));if(!st.atrib)st.atrib={};state=st;sbSessao();if(SB_CFG&&!SESSAO){render();return}ev('app.aberto',{dados:{versao:APP_V,largura:typeof innerWidth!=='undefined'?innerWidth:undefined}});NV.modo='nuvem';syncSt(NV.soLer?'ler':'ok');
   try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}if(!NV.soLer)save();render();tick();nuvemOuvir();mockReparo();setTimeout(backupDiario,4000)}
 /* ================= Supabase (endereço próprio da Martins) =================

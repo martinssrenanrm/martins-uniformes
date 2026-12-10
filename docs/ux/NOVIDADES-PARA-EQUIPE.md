@@ -4,6 +4,25 @@ Cada bloco é uma mudança pequena. A Helena pode ler em voz alta ou mandar no g
 
 ---
 
+## Venda faturada vira pedido sozinha (precisa ligar)
+
+**O que mudou:**
+- Quando a venda é **faturada** no Conta Azul, o app pode criar o pedido sozinho: cliente, quem vendeu e as peças já vêm prontos.
+- O pedido entra **esperando conferência**. A fábrica só começa o corte depois que alguém do escritório ou da gestão tocar em **Conferido, pode produzir**.
+- O Conta Azul não tem o prazo de entrega: o pedido vem com um **prazo provisório de 3 dias úteis**. Confira e corrija antes de liberar.
+- No Escritório aparece a tarefa **Conferir o pedido da venda faturada**.
+- Se o app não reconhecer um produto, a venda continua em **Vendas do Conta Azul sem pedido**, com o motivo, para criar como sempre.
+
+**Como ligar:** Cadastros › Ajustes › Partes do app › **Venda faturada vira pedido sozinha** (só a gestão).
+
+**O que NÃO mudou:**
+- Venda só aprovada continua na lista, para criar à mão.
+- Nenhum botão mudou de lugar.
+
+**Frase para o grupo:** "Agora a venda faturada no Conta Azul já vira pedido no app sozinha. Ele chega esperando conferência: confiram o prazo e as peças e toquem em Conferido, pode produzir."
+
+---
+
 ## Onda 1: ficou mais fácil de ler e de acertar o toque
 
 **O que mudou:**
