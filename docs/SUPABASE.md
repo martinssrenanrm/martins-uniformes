@@ -112,6 +112,14 @@ Os arquivos antigos são levados sozinhos por um computador da gestão (não rod
 - **014** prepara (trava, `ca_estado`, `ca_pode_buscar`, `ca_cron_confere`), **015** liga o agendador. Desligar: `select cron.unschedule('conta-azul-rapida'); select cron.unschedule('conta-azul-noite');`.
 - **Troca (uma vez):** segredos colados → publicar a função (verify_jwt desligado) → tirar o horário de `conta-azul-vendas.yml` em martins-uniformes-copias → endereço em `ca_config` → 015 → tocar em "Buscar vendas agora" e conferir.
 
+## Cópia do Conta Azul (função conta-azul-cofre, migração 020)
+- **Para quê:** o contrato do Conta Azul acaba; tudo o que está lá fica guardado em `ca_registros` (tipo + id + resposta inteira), para o financeiro, orçamentos e relatórios do app.
+- **Função `conta-azul-cofre`** (verify_jwt desligado; mesmos segredos, mesmo token e mesma trava da `conta-azul`): `medir` (só conta, resumo em `integracoes.info.medicao`), `carga` (importação completa em pedaços de ~45 s, guarda onde parou em `info.cofre.carga`; erro que se repete 3 vezes pula aquele pedaço e anota em `pulos`), `noite` (o que mudou nos últimos 3 dias), `conferir` (contagens do Conta Azul × banco, por tipo e ano, em `info.cofre.conferencia`). `{"modo":"carga","refazer":true}` começa outra carga do zero (não duplica).
+- **Agendador (020):** `conta-azul-cofre-carga` a cada 2 min até a carga terminar (depois não chama mais), `conta-azul-cofre-noite` às 02:50 e `conta-azul-cofre-conferir` domingo às 03:10. Só liga com o endereço em `ca_config.cofre_url`.
+- **Limites do Conta Azul (medido em 12/2026):** notas fiscais e notas de serviço só de 15 em 15 dias; contas a receber e a pagar no máximo 365 dias por busca; 600 chamadas por minuto. Serviços e notas de serviço ficam de fora (só produto).
+- **Tamanho (medição de 10/12/2026):** ~6 mil pessoas, 7,4 mil contas a receber, 5,8 mil a pagar, 2,3 mil orçamentos, 1,7 mil produtos, 1 mil transferências: ~13 MB nas listas.
+- **Ainda não vem:** os pagamentos de cada parcela (baixas: data e conta onde caiu), que pedem uma busca por parcela; ficam para o fluxo de caixa.
+
 ## Página pública do QR (migração 008)
 A etiqueta vai para o prestador: a ficha pública **não leva o preço unitário nem o registro das etapas** (quem fez e quando). O mockup que já está no Storage volta como `st:<nome>` e o app baixa direto.
 

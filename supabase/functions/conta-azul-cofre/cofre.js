@@ -1,6 +1,11 @@
-// "Medir" o Conta Azul: quantos registros há de cada tipo (e por ano, onde a API exige período) e quanto ocupa cada um.
-// Serve para dimensionar o banco antes de importar tudo. NÃO grava nenhum registro: só o token (acesso.js) e o
-// resumo da medição em integracoes.info.medicao.
+// Cofre do Conta Azul: guarda no banco (tabela ca_registros, migração 020) tudo o que está no Conta Azul.
+// Modos:
+//   medir    – quantos registros há de cada tipo e quanto ocupa (não grava registros; resumo em info.medicao);
+//   carga    – importação completa em pedaços: cada chamada faz um pouco e guarda onde parou (info.cofre.carga);
+//   noite    – traz o que mudou nos últimos dias (e as listas pequenas inteiras);
+//   conferir – compara as contagens do Conta Azul com as do banco (info.cofre.conferencia).
+// Vendas ficam em ca_vendas (função "conta-azul"); serviços e notas de serviço ficam de fora (a confecção só vende produto).
+// Registro apagado no Conta Azul continua no banco: a conferência mostra a diferença.
 import { comAcesso } from './acesso.js';
 export { Falha } from './acesso.js';
 
@@ -67,5 +72,136 @@ export async function medir({ env, f = fetch, agora = () => Date.now(), espera, 
     const medicao = { em: new Date(agora()).toISOString(), desde: anoInicial, chamadas, incompleto, mb_estimado: Math.round(bytes / 1048576 * 10) / 10, tipos, erros };
     await guardaInfo({ medicao });
     return medicao;
+  });
+}
+
+// ---------- importação ----------
+// Como buscar cada tipo: endereço, tamanhos de página aceitos (tenta o maior; se o Conta Azul recusar, o seguinte),
+// e o período que a API exige (por ano ou de 15 em 15 dias).
+export const TIPOS = {
+  pessoas: { url: '/v1/pessoas', tam: [1000], alt: true },
+  produtos: { url: '/v1/produtos', tam: [1000], alt: true },
+  orcamentos: { url: '/v1/orcamentos', tam: [100, 50, 10], alt: true },
+  categorias: { url: '/v1/financeiro/categorias', tam: [1000] },
+  centros_de_custo: { url: '/v1/financeiro/centros-de-custo', tam: [1000] },
+  contas_financeiras: { url: '/v1/financeiro/contas-financeiras', tam: [1000] },
+  categorias_dre: { url: '/v1/financeiro/categorias-dre' },
+  vendedores: { url: '/v1/venda/vendedores' },
+  contas_a_receber: { url: '/v1/financeiro/contas-a-receber', tam: [500, 200, 100, 50], janela: 'ano', de: 'data_vencimento_de', ate: 'data_vencimento_ate', alt: true },
+  contas_a_pagar: { url: '/v1/financeiro/contas-a-pagar', tam: [500, 200, 100, 50], janela: 'ano', de: 'data_vencimento_de', ate: 'data_vencimento_ate', alt: true },
+  transferencias: { url: '/v1/financeiro/transferencias', tam: [500, 200, 100, 50], janela: 'ano', de: 'data_inicio', ate: 'data_fim' },
+  contratos: { url: '/v1/contratos', tam: [50, 10], janela: 'ano', de: 'data_inicio', ate: 'data_fim' },
+  notas_fiscais: { url: '/v1/notas-fiscais', tam: [100, 50, 10], janela: 15, de: 'data_inicial', ate: 'data_final', id: 'chave_acesso' },
+};
+const DIA = 86400e3;
+const dia = (ms) => new Date(ms).toISOString().slice(0, 10);
+const horaSP = (ms) => new Date(ms - 3 * 3600e3).toISOString().slice(0, 19); // ISO sem fuso, hora de São Paulo
+
+// Fatias da carga completa: listas inteiras; por ano de anoInicial até o ano que vem; notas de 15 em 15 dias até hoje.
+export function planoCarga(inicioMs, anoInicial) {
+  const hoje = brasil(inicioMs), anoFim = Number(hoje.slice(0, 4)) + 1, F = [];
+  for (const [tipo, T] of Object.entries(TIPOS)) {
+    if (!T.janela) F.push({ tipo, q: {} });
+    else if (T.janela === 'ano') for (let a = anoInicial; a <= anoFim; a++) F.push({ tipo, q: { [T.de]: `${a}-01-01`, [T.ate]: `${a}-12-31` } });
+    else for (let d = Date.parse(`${anoInicial}-01-01`); dia(d) <= hoje; d += T.janela * DIA) F.push({ tipo, q: { [T.de]: dia(d), [T.ate]: dia(Math.min(d + (T.janela - 1) * DIA, Date.parse(hoje))) } });
+  }
+  return F;
+}
+// Fatias da noite: o que mudou nos últimos 3 dias (pela data de alteração, onde a API deixa), notas e transferências
+// recentes por data, contratos do ano, e as listas pequenas inteiras.
+export function planoNoite(agoraMs) {
+  const de = horaSP(agoraMs - 3 * DIA), ate = horaSP(agoraMs + 3600e3), hoje = brasil(agoraMs), F = [];
+  for (const [tipo, T] of Object.entries(TIPOS)) {
+    if (T.alt) F.push({ tipo, q: { data_alteracao_de: de, data_alteracao_ate: ate } });
+    else if (!T.janela) F.push({ tipo, q: {} });
+    else if (tipo === 'notas_fiscais') for (const k of [1, 0]) F.push({ tipo, q: { [T.de]: brasil(agoraMs - (15 * k + 14) * DIA), [T.ate]: brasil(agoraMs - 15 * k * DIA) } });
+    else if (tipo === 'transferencias') F.push({ tipo, q: { [T.de]: brasil(agoraMs - 60 * DIA), [T.ate]: brasil(agoraMs + 30 * DIA) } });
+    else F.push({ tipo, q: { [T.de]: `${hoje.slice(0, 4)}-01-01`, [T.ate]: `${hoje.slice(0, 4)}-12-31` } });
+  }
+  return F;
+}
+
+const dataDe = (x) => { for (const k of ['data_vencimento', 'data_emissao', 'data_orcamento', 'data_inicio', 'data']) { const v = String(x?.[k] ?? ''); if (/^\d{4}-\d{2}-\d{2}/.test(v)) return v.slice(0, 10); } return null; };
+const alteradoDe = (x) => { const v = x?.data_alteracao ?? x?.ultima_atualizacao; if (!v || !Date.parse(v)) return null; return /(Z|[+-]\d{2}:?\d{2})$/.test(v) ? v : `${v}-03:00`; };
+export const linhaDe = (tipo, x, quando) => ({ tipo, id: String(x[TIPOS[tipo].id || 'id'] ?? x.uuid ?? ''), dados: x, data: dataDe(x), alterado_em: alteradoDe(x), sincronizado: quando });
+
+// Roda as fatias a partir de "c" ({i, pagina, t, erros}) até acabar ou o tempo acabar; "salva" é chamado a cada página.
+async function rodaFatias({ fatias, c, caResp, sb, agora, t0, limiteMs, salva, pulos }) {
+  let gravados = 0;
+  while (c.i < fatias.length) {
+    if (agora() - t0 > limiteMs) return { gravados, acabou: false };
+    const { tipo, q } = fatias[c.i]; const T = TIPOS[tipo];
+    const tam = T.tam ? T.tam[Math.min(c.t || 0, T.tam.length - 1)] : null;
+    const qs = new URLSearchParams({ ...(tam ? { pagina: String(c.pagina), tamanho_pagina: String(tam) } : {}), ...q });
+    const r = await caResp(`${T.url}?${qs}`);
+    if (!r.ok && r.status === 400 && T.tam && (c.t || 0) < T.tam.length - 1 && c.pagina === 1) { c.t = (c.t || 0) + 1; continue; }
+    if (!r.ok) {
+      c.erros = (c.erros || 0) + 1;
+      const msg = `${tipo} ${JSON.stringify(q)} pág. ${c.pagina}: ${r.status} ${String(r.j?.message || r.j?.error || r.txt).slice(0, 160)}`;
+      if (c.erros < 3) { await salva(); return { gravados, acabou: false, erro: msg }; }
+      pulos.push(msg); Object.assign(c, { i: c.i + 1, pagina: 1, t: 0, erros: 0 }); await salva(); continue;
+    }
+    const itens = totalDe(r.j).itens.filter((x) => x && (x[T.id || 'id'] ?? x.uuid) != null);
+    if (itens.length) {
+      const quando = new Date(agora()).toISOString();
+      await sb('/rest/v1/ca_registros', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(itens.map((x) => linhaDe(tipo, x, quando))) });
+      gravados += itens.length;
+    }
+    const fim = !tam || totalDe(r.j).itens.length < tam;
+    if (fim) Object.assign(c, { i: c.i + 1, pagina: 1, t: 0, erros: 0 }); else Object.assign(c, { pagina: c.pagina + 1, erros: 0 });
+    await salva();
+  }
+  return { gravados, acabou: true };
+}
+
+export async function carregar({ env, f = fetch, agora = () => Date.now(), espera, anoInicial = 2020, refazer = false, limiteMs = 45e3, segundos = 70 }) {
+  const t0 = agora();
+  return comAcesso({ env, f, agora, espera, dono: 'cofre-carga', segundos }, async ({ caResp, sb, info, guardaInfo }) => {
+    const cofre = { ...(info.cofre || {}) };
+    if (refazer) { delete cofre.carga; delete cofre.carga_completa; }
+    if (cofre.carga_completa && !cofre.carga) return { completa: cofre.carga_completa, nada: true };
+    const c = cofre.carga || { inicio: new Date(agora()).toISOString(), ano: anoInicial, i: 0, pagina: 1, t: 0, gravados: 0, pulos: [] };
+    const fatias = planoCarga(Date.parse(c.inicio), c.ano);
+    const salva = () => guardaInfo({ cofre: { ...cofre, carga: c } });
+    const r = await rodaFatias({ fatias, c, caResp, sb, agora, t0, limiteMs, salva, pulos: c.pulos });
+    c.gravados += r.gravados;
+    if (r.acabou) {
+      delete cofre.carga;
+      Object.assign(cofre, { carga_completa: new Date(agora()).toISOString(), ultima_carga: { inicio: c.inicio, ano: c.ano, fatias: fatias.length, gravados: c.gravados, pulos: c.pulos } });
+      await guardaInfo({ cofre });
+    } else await salva();
+    return { fatias: fatias.length, feitas: c.i, gravados_agora: r.gravados, gravados: c.gravados, completa: r.acabou, pulos: c.pulos, ...(r.erro ? { erro: r.erro } : {}) };
+  });
+}
+
+export async function noite({ env, f = fetch, agora = () => Date.now(), espera, limiteMs = 100e3 }) {
+  const t0 = agora();
+  return comAcesso({ env, f, agora, espera, dono: 'cofre-noite' }, async ({ caResp, sb, info, guardaInfo }) => {
+    const fatias = planoNoite(agora()); const c = { i: 0, pagina: 1, t: 0 }; const pulos = [];
+    const r = await rodaFatias({ fatias, c, caResp, sb, agora, t0, limiteMs, salva: async () => {}, pulos });
+    const res = { em: new Date(agora()).toISOString(), gravados: r.gravados, completa: r.acabou, pulos, ...(r.erro ? { erro: r.erro } : {}) };
+    await guardaInfo({ cofre: { ...(info.cofre || {}), noite: res } });
+    return res;
+  });
+}
+
+// Conferência: mede o Conta Azul (mesmos anos da carga) e compara com o que está no banco, tipo a tipo e ano a ano.
+export async function conferir({ env, f = fetch, agora = () => Date.now(), espera }) {
+  const pre = await comAcesso({ env, f, agora, espera, dono: 'cofre-conf-ler', segundos: 30 }, async ({ info }) => ({ ano: info.cofre?.ultima_carga?.ano || 2020 }));
+  if (pre.ocupado) return pre;
+  const m = await medir({ env, f, agora, espera, anoInicial: pre.ano });
+  if (m.ocupado) return m;
+  return comAcesso({ env, f, agora, espera, dono: 'cofre-conf', segundos: 30 }, async ({ rpc, info, guardaInfo }) => {
+    const banco = (await rpc('ca_registros_contagem', {})) || {};
+    const dif = [];
+    for (const [tipo, t] of Object.entries(m.tipos)) {
+      if (t.amostra || tipo === 'vendas') continue;
+      const b = banco[tipo] || { total: 0, por_ano: {} };
+      if (t.por_ano) for (const [ano, n] of Object.entries(t.por_ano)) { const nb = Number(b.por_ano?.[ano] || 0); if (nb !== n) dif.push({ tipo, ano: Number(ano), conta_azul: n, banco: nb }); }
+      else if (t.exato && b.total !== t.total) dif.push({ tipo, conta_azul: t.total, banco: b.total || 0 });
+    }
+    const res = { em: new Date(agora()).toISOString(), ok: !dif.length && !m.erros.length, diferencas: dif, erros: m.erros };
+    await guardaInfo({ cofre: { ...(info.cofre || {}), conferencia: res } });
+    return res;
   });
 }

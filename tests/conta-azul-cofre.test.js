@@ -1,8 +1,9 @@
 // Teste: função "conta-azul-cofre" do Supabase, modo "medir" (supabase/functions/conta-azul-cofre), contra Conta Azul e Supabase falsos.
 // Confere: conta cada tipo (com o nome de total de cada parte da API), por ano onde a API exige período, não grava
 // nenhum registro, usa o mesmo token e a mesma trava da função "conta-azul", e registra recusas sem parar.
+// Também: carga completa em pedaços (retoma de onde parou), noite (o que mudou), conferência, e a migração 020 (PGLITE=<pasta>).
 // Rodar: node tests/conta-azul-cofre.test.js   (não precisa de navegador nem de rede)
-const path=require('path');const {pathToFileURL}=require('url');
+const path=require('path');const fs=require('fs');const {pathToFileURL}=require('url');
 let falhas=0;const ok=(c,m,d)=>{console.log((c?'  ✔ ':'  ✘ ')+m+(!c&&d!==undefined?'\n      '+String(typeof d==='string'?d:JSON.stringify(d)).slice(0,500):''));if(!c)falhas++};
 const AGORA=Date.parse('2026-12-10T14:00:00Z');
 function falsos({recusa={},lento=0,limite=0}={}){
@@ -37,8 +38,53 @@ function falsos({recusa={},lento=0,limite=0}={}){
     if(m!=='GET')st.escritas.push(m+' '+u.pathname);
     return json(404,{erro:u.pathname})};
   return {st,f}}
+
+// Conta Azul falso com dados de verdade: paginação, períodos, tamanho de página recusado, ca_registros e a contagem.
+function falsosCarga({recusaTam={},quebra={}}={}){
+  const st={integ:{nome:'conta-azul',segredo:'rt-0',info:{}},tokens:new Set(['rt-0']),n:0,trava:{dono:null,ate:0},chamadas:[],reg:new Map(),quebra:{...quebra}};
+  const json=(s,o)=>new Response(JSON.stringify(o),{status:s,headers:{'content-type':'application/json'}});
+  const mk=(n,f)=>Array.from({length:n},(_,i)=>f(i));
+  const D={
+    '/v1/pessoas':mk(1500,i=>({id:'p'+i,nome:'Pessoa '+i,data_alteracao:i<3?'2026-12-09T10:00:00':'2025-01-01T10:00:00'})),
+    '/v1/produtos':mk(12,i=>({id:'pr'+i,nome:'Produto '+i,ultima_atualizacao:'2025-05-05T08:00:00'})),
+    '/v1/orcamentos':mk(130,i=>({id:'o'+i,numero:i,data_orcamento:'2025-03-0'+(1+i%9)})),
+    '/v1/financeiro/categorias':mk(5,i=>({id:'c'+i,nome:'Cat '+i})),
+    '/v1/financeiro/centros-de-custo':mk(2,i=>({id:'cc'+i})),
+    '/v1/financeiro/contas-financeiras':mk(3,i=>({id:'cf'+i})),
+    '/v1/financeiro/contas-a-receber':mk(700,i=>({id:'r'+i,data_vencimento:(2022+i%4)+'-06-15',total:10,data_alteracao:i<2?'2026-12-09T09:00:00':'2025-01-01T00:00:00'})),
+    '/v1/financeiro/contas-a-pagar':mk(40,i=>({id:'a'+i,data_vencimento:'2024-0'+(1+i%9)+'-10',total:5})),
+    '/v1/financeiro/transferencias':mk(4,i=>({id:'t'+i,data:'2026-11-2'+i})),
+    '/v1/contratos':[{id:'k1',data_inicio:'2025-02-01'}],
+    '/v1/notas-fiscais':mk(30,i=>({chave_acesso:'NF'+i,data_emissao:'2026-1'+(i%2)+'-'+String(5+i%20).padStart(2,'0')})),
+  };
+  const filtra=(p,q)=>{let L=D[p]||[];const r=(k,a,b)=>{const de=q.get(a),ate=q.get(b);if(de)L=L.filter(x=>String(x[k]||'').slice(0,de.length)>=de&&String(x[k]||'').slice(0,ate.length)<=ate)};
+    r('data_vencimento','data_vencimento_de','data_vencimento_ate');r('data_emissao','data_inicial','data_final');if(p==='/v1/financeiro/transferencias')r('data','data_inicio','data_fim');
+    if(p==='/v1/contratos')L=L.filter(x=>x.data_inicio>=q.get('data_inicio')&&x.data_inicio<=q.get('data_fim'));
+    if(q.get('data_alteracao_de'))L=L.filter(x=>(x.data_alteracao||x.ultima_atualizacao||'')>=q.get('data_alteracao_de'));return L};
+  const f=async(url,o={})=>{const u=new URL(url);const m=(o.method||'GET').toUpperCase();const b=o.body?String(o.body):'';const q=u.searchParams;
+    if(u.pathname==='/oauth/token'){const p=new URLSearchParams(b);if(!st.tokens.has(p.get('refresh_token')))return json(400,{error:'invalid_grant'});st.tokens.clear();const novo='rt-'+(++st.n);st.tokens.add(novo);return json(200,{access_token:'at-'+st.n,refresh_token:novo,expires_in:3600})}
+    if(u.hostname==='ca.test'){st.chamadas.push(u.pathname+u.search);const p=u.pathname;
+      if(st.quebra[p]>0){st.quebra[p]--;return json(404,{message:'quebrou'})}
+      if(p==='/v1/notas-fiscais'&&(Date.parse(q.get('data_final'))-Date.parse(q.get('data_inicial')))/864e5>15)return json(400,{message:'15 dias'});
+      if(p==='/v1/financeiro/contas-a-receber'&&!q.get('data_vencimento_de')&&!q.get('data_alteracao_de'))return json(400,{message:'período obrigatório'});
+      const tam=+q.get('tamanho_pagina')||10,pag=+q.get('pagina')||1;if(recusaTam[p]&&tam>recusaTam[p])return json(400,{message:'tamanho_pagina inválido'});
+      if(p==='/v1/venda/vendedores')return json(200,[{id:'v1',nome:'Ana'},{id:'v2',nome:'Bia'}]);
+      if(p==='/v1/financeiro/categorias-dre')return json(200,{itens:[{id:'d1',descricao:'Receita'}]});
+      if(p==='/v1/venda/busca')return json(200,{itens:[],total_itens:0});
+      const L=filtra(p,q),pg=L.slice((pag-1)*tam,pag*tam);
+      if(p==='/v1/pessoas'||p==='/v1/produtos')return json(200,{items:pg,totalItems:L.length});
+      if(p==='/v1/orcamentos')return json(200,{itens:pg,total_itens:L.length});
+      if(p==='/v1/notas-fiscais')return json(200,{itens:pg,paginacao:{total_itens:L.length}});
+      if(D[p])return json(200,{itens:pg,itens_totais:L.length});return json(404,{})}
+    if(u.pathname==='/rest/v1/rpc/ca_trava_pega'){const a=JSON.parse(b);const t=Date.now();if(st.trava.ate<t||st.trava.dono===a.dono){st.trava={dono:a.dono,ate:t+a.segundos*1000};return json(200,true)}return json(200,false)}
+    if(u.pathname==='/rest/v1/rpc/ca_trava_solta'){const a=JSON.parse(b);if(st.trava.dono===a.dono)st.trava.ate=0;return json(200,null)}
+    if(u.pathname==='/rest/v1/rpc/ca_registros_contagem'){const o={};for(const r of st.reg.values()){const t=o[r.tipo]||(o[r.tipo]={total:0,por_ano:{}});t.total++;if(r.data){const a=r.data.slice(0,4);t.por_ano[a]=(t.por_ano[a]||0)+1}}return json(200,o)}
+    if(u.pathname==='/rest/v1/integracoes'){if(m==='GET')return json(200,[st.integ]);if(m==='PATCH'){Object.assign(st.integ,JSON.parse(b));return new Response(null,{status:204})}}
+    if(u.pathname==='/rest/v1/ca_registros'&&m==='POST'){if(!/merge-duplicates/.test(o.headers.Prefer))return json(409,{});JSON.parse(b).forEach(r=>st.reg.set(r.tipo+'|'+r.id,r));return new Response(null,{status:201})}
+    return json(404,{erro:u.pathname})};
+  return {st,f}}
 const ENV={CA_API:'https://ca.test',SUPABASE_URL:'https://sb.test',SUPABASE_SERVICE_ROLE_KEY:'srv',CA_CLIENT_ID:'cid',CA_CLIENT_SECRET:'csec'};
-(async()=>{const {medir,totalDe}=await import(pathToFileURL(path.join(__dirname,'../supabase/functions/conta-azul-cofre/cofre.js')).href);
+(async()=>{const {medir,totalDe,carregar,noite,conferir,planoCarga}=await import(pathToFileURL(path.join(__dirname,'../supabase/functions/conta-azul-cofre/cofre.js')).href);
   const roda=(F,o={})=>medir({env:ENV,f:F.f,agora:()=>AGORA,espera:()=>Promise.resolve(),...o}).then(r=>({r}),e=>({e:e.message}));
 
   console.log('1) Conta cada tipo, com o nome de total de cada parte da API');
@@ -78,6 +124,77 @@ const ENV={CA_API:'https://ca.test',SUPABASE_URL:'https://sb.test',SUPABASE_SERV
   let t=AGORA;F=falsos();x=await medir({env:ENV,f:F.f,agora:()=>(t+=5e3),espera:()=>Promise.resolve()}).then(r=>({r}));
   ok(x.r.incompleto===true&&F.st.trava.ate===0,'perto do limite de tempo da função para e marca "incompleto"',x.r.incompleto);
 
+
+  console.log('7) Carga completa em pedaços');
+  let G=falsosCarga({recusaTam:{'/v1/financeiro/contas-a-receber':200}});let relogio=AGORA;const tic=()=>(relogio+=1000);
+  const carga=(o={})=>carregar({env:ENV,f:G.f,agora:tic,espera:()=>Promise.resolve(),limiteMs:20e3,...o});
+  let r1=await carga();
+  ok(!r1.completa&&r1.feitas>0&&G.st.integ.info.cofre.carga&&G.st.integ.info.cofre.carga.i===r1.feitas,'primeira chamada faz um pedaço e guarda onde parou',r1);
+  let voltas=1,ult=r1;while(!ult.completa&&voltas<60){ult=await carga();voltas++}
+  ok(ult.completa&&voltas>2,'termina em várias chamadas ('+voltas+')',ult);
+  const conta=t=>[...G.st.reg.values()].filter(r=>r.tipo===t).length;
+  ok(conta('pessoas')===1500&&conta('contas_a_receber')===700&&conta('contas_a_pagar')===40&&conta('orcamentos')===130,'traz tudo, página por página (pessoas 1500, receber 700, pagar 40, orçamentos 130)',{p:conta('pessoas'),r:conta('contas_a_receber'),a:conta('contas_a_pagar'),o:conta('orcamentos')});
+  ok(conta('notas_fiscais')===30&&conta('transferencias')===4&&conta('contratos')===1&&conta('vendedores')===2&&conta('categorias_dre')===1,'notas (de 15 em 15 dias), transferências, contratos e listas pequenas',['notas_fiscais','transferencias','contratos','vendedores','categorias_dre'].map(conta));
+  ok(G.st.chamadas.filter(c=>c.startsWith('/v1/notas-fiscais')).every(c=>{const q=new URL('http://x'+c).searchParams;return (Date.parse(q.get('data_final'))-Date.parse(q.get('data_inicial')))/864e5<=14}),'nenhuma busca de notas passa de 15 dias');
+  ok(G.st.chamadas.some(c=>/contas-a-receber.*tamanho_pagina=500/.test(c))&&G.st.chamadas.some(c=>/contas-a-receber.*tamanho_pagina=200/.test(c))&&!G.st.chamadas.some(c=>/contas-a-receber.*tamanho_pagina=50&/.test(c)),'tamanho de página recusado: tenta o próximo menor');
+  const rr=G.st.reg.get('contas_a_receber|r5');ok(rr&&rr.data==='2023-06-15'&&rr.dados.total===10,'cada registro com a data principal (vencimento) e a resposta inteira',rr);
+  const nf=G.st.reg.get('notas_fiscais|NF3');ok(nf&&nf.data&&nf.data.startsWith('2026-1'),'notas pelo número de acesso, com a data de emissão',nf);
+  ok(G.st.reg.get('pessoas|p5').alterado_em==='2025-01-01T10:00:00-03:00','hora de alteração guardada no fuso de São Paulo',G.st.reg.get('pessoas|p5'));
+  ok(G.st.integ.info.cofre.carga_completa&&!G.st.integ.info.cofre.carga&&G.st.integ.info.cofre.ultima_carga.gravados===G.st.reg.size,'marca a carga completa e quantos gravou',G.st.integ.info.cofre.ultima_carga);
+  ok(G.st.integ.info.medicao===undefined&&G.st.integ.segredo===('rt-'+G.st.n),'o token guardado continua valendo');
+  const n1=G.st.chamadas.length;const r2=await carga();ok(r2.nada&&G.st.chamadas.length===n1,'depois de completa, não busca de novo');
+  const r3=await carga({refazer:true});ok(!r3.nada&&r3.feitas>0,'"refazer" começa outra carga do zero');
+  ok(G.st.reg.size===[...new Set([...G.st.reg.keys()])].length,'refazer não duplica (mesmo tipo e id = mesma linha)');
+
+  console.log('8) Carga com erro no meio');
+  G=falsosCarga({quebra:{'/v1/produtos':2}});relogio=AGORA;let e1=await carregar({env:ENV,f:G.f,agora:tic,espera:()=>Promise.resolve(),limiteMs:60e3});
+  ok(!e1.completa&&e1.erro&&/produtos/.test(e1.erro)&&G.st.trava.ate===0,'deu erro: para, guarda onde parou e solta a trava',e1);
+  e1=await carregar({env:ENV,f:G.f,agora:tic,espera:()=>Promise.resolve(),limiteMs:60e3});
+  ok(!e1.completa&&e1.erro,'segunda vez ainda erro');
+  e1=await carregar({env:ENV,f:G.f,agora:tic,espera:()=>Promise.resolve(),limiteMs:600e3});
+  ok([...G.st.reg.values()].some(r=>r.tipo==='produtos')&&e1.completa&&!e1.pulos.length,'o erro passou: retoma do mesmo ponto e termina sem pular nada',e1);
+  G=falsosCarga({quebra:{'/v1/produtos':9}});relogio=AGORA;for(let k=0;k<6;k++){e1=await carregar({env:ENV,f:G.f,agora:tic,espera:()=>Promise.resolve(),limiteMs:600e3});if(e1.completa)break}
+  ok(e1.completa&&e1.pulos.length===1&&/produtos/.test(e1.pulos[0])&&[...G.st.reg.values()].some(r=>r.tipo==='pessoas'),'erro que não passa: depois de 3 vezes pula aquele pedaço, anota e segue',e1.pulos);
+
+  console.log('9) Noite: o que mudou');
+  G=falsosCarga();const nt=await noite({env:ENV,f:G.f,agora:()=>AGORA,espera:()=>Promise.resolve()});
+  ok(nt.completa&&G.st.reg.get('pessoas|p0')&&!G.st.reg.get('pessoas|p500'),'traz só quem mudou nos últimos dias',{n:nt.gravados});
+  ok(G.st.reg.get('contas_a_receber|r1')&&!G.st.reg.get('contas_a_receber|r9'),'contas a receber pela data de alteração');
+  ok(G.st.chamadas.some(c=>/notas-fiscais.*data_inicial=2026-11-26&data_final=2026-12-10/.test(c))&&G.st.reg.get('transferencias|t1'),'notas dos últimos 30 dias (2 × 15) e transferências recentes');
+  ok(G.st.integ.info.cofre.noite&&G.st.integ.info.cofre.noite.gravados===nt.gravados,'guarda o resumo da noite');
+
+  console.log('10) Conferência');
+  G=falsosCarga();relogio=AGORA;let cc;do cc=await carregar({env:ENV,f:G.f,agora:tic,espera:()=>Promise.resolve(),limiteMs:600e3});while(!cc.completa);
+  let cf=await conferir({env:ENV,f:G.f,agora:()=>AGORA,espera:()=>Promise.resolve()});
+  ok(cf.ok===true&&!cf.diferencas.length,'tudo igual: conferência ok',cf);
+  G.st.reg.delete('contas_a_receber|r5');G.st.reg.delete('pessoas|p7');
+  cf=await conferir({env:ENV,f:G.f,agora:()=>AGORA,espera:()=>Promise.resolve()});
+  ok(!cf.ok&&cf.diferencas.some(d=>d.tipo==='contas_a_receber'&&d.ano===2023&&d.conta_azul===175&&d.banco===174)&&cf.diferencas.some(d=>d.tipo==='pessoas'&&d.banco===1499),'faltou registro: mostra o tipo, o ano e as duas contagens',cf.diferencas);
+  ok(G.st.integ.info.cofre.conferencia&&G.st.integ.info.cofre.conferencia.diferencas.length===cf.diferencas.length&&G.st.integ.info.cofre.carga_completa,'guarda o resultado sem apagar o resto do cofre');
+
+  console.log('11) Banco (migração 020)');
+  let PG=null;for(const d of [process.env.PGLITE,...(process.env.NODE_PATH||'').split(path.delimiter)].filter(Boolean)){try{PG=require(require.resolve('@electric-sql/pglite',{paths:[d,path.join(d,'node_modules')]}));break}catch(e){}}
+  if(!PG)console.log('  – pulado: PGlite não instalado (defina PGLITE=<pasta> para testar o SQL)');
+  else{const db=new PG.PGlite();const M=f=>fs.readFileSync(path.join(__dirname,'../supabase/migrations',f),'utf8');
+    await db.exec(`create role authenticated; create role anon; create role service_role; create schema auth;
+      create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('t.uid',true),'')::uuid $$;
+      create function auth.jwt() returns jsonb language sql stable as $$ select jsonb_build_object('email',current_setting('t.email',true)) $$;`);
+    await db.exec(M('001_base.sql').replace(/do \$\$ begin\s+alter publication[\s\S]*?end \$\$;/,''));await db.exec(M('003_permissoes.sql'));await db.exec(M('009_conta_azul.sql'));await db.exec(M('014_conta_azul_na_hora.sql'));
+    await db.exec(M('020_conta_azul_cofre.sql'));
+    await db.query(`insert into docs(path,data) values ('usuarios/g','{"email":"g@x","perfil":"gestao"}'),('usuarios/e','{"email":"e@x","perfil":"escritorio"}'),('usuarios/o','{"email":"o@x","perfil":"operacao"}')`);
+    await db.query(`insert into ca_registros(tipo,id,dados,data) values ('contas_a_receber','r1','{"total":10}','2024-03-01'),('contas_a_receber','r2','{}','2024-05-01'),('contas_a_receber','r3','{}','2025-01-01'),('pessoas','p1','{}',null)`);
+    const c=(await db.query(`select public.ca_registros_contagem() r`)).rows[0].r;
+    ok(c.contas_a_receber.total===3&&c.contas_a_receber.por_ano['2024']===2&&c.pessoas.total===1,'contagem por tipo e por ano',c);
+    const le=async email=>{await db.exec(`set role authenticated; select set_config('t.email','${email}',false)`);const n=(await db.query(`select count(*)::int n from ca_registros`)).rows[0].n;await db.exec(`reset role`);return n};
+    ok(await le('g@x')===4&&await le('e@x')===4,'gestão e escritório leem');
+    ok(await le('o@x')===0&&await le('ninguem@x')===0,'chão de fábrica e quem não tem acesso não leem');
+    let grava=true;try{await db.exec(`set role authenticated; select set_config('t.email','g@x',false); insert into ca_registros(tipo,id,dados) values ('x','y','{}')`)}catch(e){grava=false}await db.exec('reset role');
+    ok(!grava,'ninguém do app grava (só o servidor)');
+    let chama=true;try{await db.exec(`set role authenticated; select public.ca_registros_contagem()`)}catch(e){chama=false}await db.exec('reset role');
+    ok(!chama,'a contagem só o servidor chama');
+    await db.query(`select public.ca_cofre_passo()`);ok(true,'sem endereço da função, o passo do agendador não faz nada (nem quebra)');
+    await db.exec(M('020_conta_azul_cofre.sql'));ok((await db.query(`select count(*)::int n from ca_registros`)).rows[0].n===4,'a 020 roda de novo sem quebrar nem apagar nada');
+    await db.close();await new Promise(r=>setTimeout(r,300))}
   console.log('6) Total de cada formato');
   ok(totalDe({itens:[1,2],total_itens:'30'}).n===30&&totalDe({items:[1]}).exato===false&&totalDe(null).n===0,'formatos estranhos não quebram');
 

@@ -9,6 +9,7 @@
 - O histórico fica em `log/` (um documento por semana e por aparelho).
 - Imagens e arquivos grandes (mockups, artes, bordados) ficam em partes: `mock/<id>` (resumo) + `mockp/<id>~N` (conteúdo).
 - O aparelho guarda uma cópia local para funcionar sem internet.
+- **Cópia do Conta Azul (tabela `ca_registros`, migração 020):** clientes e fornecedores, produtos, orçamentos, contas a receber e a pagar, transferências, contratos, notas fiscais, categorias, centros de custo e contas, um registro por linha com a resposta inteira do Conta Azul. Fica no banco do Supabase (não nos documentos do app, não sincroniza com os aparelhos). Lê só a gestão e o escritório; quem grava é a função `conta-azul-cofre`. Registro apagado no Conta Azul continua aqui (a conferência semanal mostra a diferença). As vendas continuam em `ca_vendas`.
 
 ## Proteções
 1. **Lixeira:** nada é apagado de vez. Antes de apagar um documento, o app grava uma cópia em `lixeira/` (60 dias). Dá para restaurar em Cadastros › Ajustes › Cópias de segurança.

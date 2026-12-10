@@ -1,9 +1,9 @@
 // Função "conta-azul-cofre" do Supabase: guarda no banco tudo o que está no Conta Azul (núcleo em cofre.js).
-// Por enquanto só o modo "medir": conta os registros de cada tipo, sem gravar nenhum (só o token e o resumo).
+// Modos: medir (só conta), carga (importação completa em pedaços), noite (o que mudou), conferir (contagens × banco).
 // Usa o mesmo token e a mesma trava da função "conta-azul" (acesso.js), então as duas nunca se atropelam.
 // Quem pode chamar: o agendador (cabeçalho x-agendador = segredo do Vault) ou quem é da gestão/escritório logado.
 // Publicar com verify_jwt desligado: a conferência é feita aqui. Segredos: os mesmos da função "conta-azul".
-import { medir, Falha } from './cofre.js';
+import { medir, carregar, noite, conferir, Falha } from './cofre.js';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-agendador', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const resp = (status: number, o: unknown) => new Response(JSON.stringify(o), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
@@ -17,7 +17,7 @@ async function rpc(nome: string, args: unknown, token: string, chave: string) {
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return resp(405, { erro: 'use POST' });
-  let corpo: { modo?: string; desde?: number } = {};
+  let corpo: { modo?: string; desde?: number; refazer?: boolean } = {};
   try { corpo = await req.json(); } catch { /* sem corpo */ }
   const agendador = req.headers.get('x-agendador');
   if (agendador) {
@@ -26,13 +26,20 @@ Deno.serve(async (req) => {
     const token = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
     if (!token || !(await rpc('ca_pode_buscar', {}, token, env.SUPABASE_ANON_KEY))) return resp(403, { erro: 'só a gestão e o escritório' });
   }
-  if ((corpo.modo || 'medir') !== 'medir') return resp(400, { erro: 'modo desconhecido' });
-  const ano = Number(corpo.desde);
+  const modo = corpo.modo || 'medir';
+  const ano = Number(corpo.desde), anoInicial = ano >= 2010 && ano <= 2100 ? ano : 2020;
+  const roda: Record<string, () => Promise<{ ocupado?: boolean }>> = {
+    medir: () => medir({ env, anoInicial }),
+    carga: () => carregar({ env, anoInicial, refazer: corpo.refazer === true }),
+    noite: () => noite({ env }),
+    conferir: () => conferir({ env }),
+  };
+  if (!roda[modo]) return resp(400, { erro: 'modo desconhecido' });
   try {
-    const r = await medir({ env, anoInicial: ano >= 2010 && ano <= 2100 ? ano : 2021 });
+    const r = await roda[modo]();
     return resp(r.ocupado ? 409 : 200, r);
   } catch (e) {
     console.error(e);
-    return resp(502, { erro: e instanceof Falha ? e.message : 'falha ao medir o Conta Azul' });
+    return resp(502, { erro: e instanceof Falha ? e.message : 'falha no cofre do Conta Azul' });
   }
 });
