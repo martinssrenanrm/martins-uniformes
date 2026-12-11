@@ -110,6 +110,7 @@ NODE_PATH=$(npm root -g) node tests/copia-drive-tela.test.js   # Ajustes › Có
 NODE_PATH=$(npm root -g) node tests/relatorio-vendas.test.js   # Financeiro › Vendas e orçamentos (só gestão) e Escritório › Orçamentos em aberto que viram pedido; PGLITE=<pasta> testa também a migração 029
 NODE_PATH=$(npm root -g) node tests/menu-master.test.js   # menu master no computador (só master): Início, Favoritos, Frente de caixa, Produtos no Conta Azul, Tornar master; PGLITE=<pasta> testa também a migração 030
 NODE_PATH=$(npm root -g) node tests/financeiro-proprio.test.js   # Financeiro próprio (só gestão): lançar, parcelar, pagar em parte, estornar, lote, transferência, extrato, fluxo, competência, inadimplentes, OFX e conciliação, histórico, cadastros, 360×640 e computador; PGLITE=<pasta> testa também as migrações 031, 032 e 033
+NODE_PATH=$(npm root -g) node tests/dre-categorias.test.js   # DRE › Onde cada categoria entra (só gestão): escolha do app antes da do Conta Azul, Fora da DRE fora dos totais, voltar para a do Conta Azul, histórico, 360×640; PGLITE=<pasta> testa a migração 035 com a 028 e a 031
 ```
 
 Conferência histórico × peças em produção (só lê): `tools/conferir-toques.sql`. Tem que dar zero linhas nos toques novos.

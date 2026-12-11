@@ -4,6 +4,21 @@ Cada bloco é uma mudança pequena. A Helena pode ler em voz alta ou mandar no g
 
 ---
 
+## DRE: onde cada categoria entra (só a gestão)
+
+**O que mudou:**
+- No fim da tela **Resultado (DRE)** apareceu o botão **Onde cada categoria entra**. Ele lista primeiro as categorias que estavam sem linha na DRE e, para cada uma, deixa escolher a linha.
+- Também dá para escolher **Fora da DRE**, para o que não é receita nem despesa da empresa (retirada dos sócios, antecipação de recebíveis, empréstimo). Isso aparece à parte, fora do resultado.
+- A primeira opção da lista volta para o que vem do Conta Azul.
+
+**O que NÃO mudou:**
+- O Conta Azul não muda. As linhas e os totais da DRE continuam iguais para as categorias que já tinham linha.
+- Para o escritório e a produção, nada muda.
+
+**Risco de estranhamento:** baixo (só a gestão, botão novo no fim da DRE; o resto da tela não mudou).
+
+---
+
 ## Financeiro com abas (só a gestão)
 
 **O que mudou:**

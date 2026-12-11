@@ -155,7 +155,7 @@ Itens da lista de validação pedida:
 
 ## 6. Pendências e integrações externas
 - **Pendem da sua autorização:**
-  - decisões antigas: migração 015, categorias sem linha na DRE e o horário antigo `conta-azul-cofre-parcelas`.
+  - aplicar a 035 (linha da DRE de cada categoria) e gravar a classificação aprovada em 11/12/2026.
 - **Cópia de segurança:**
   - a cópia no Google Drive nunca foi ligada; recomendo ligar antes de usar o financeiro de verdade (Ajustes › Cópias de segurança);
   - as tabelas `fin_*` ainda precisam entrar na cópia semanal (função `copia-drive`), o que é um pedido separado.
@@ -169,7 +169,7 @@ Itens da lista de validação pedida:
   - enviar cobrança ao cliente.
 
   A tela de Contas diz isso claramente, sem fingir. A estrutura está pronta: tabela `fin_dda`, multa e juros em Configurações.
-- **Decisões antigas ainda abertas:**
-  - aplicar a migração 015;
-  - classificar as categorias sem linha na DRE;
-  - desligar o horário antigo `conta-azul-cofre-parcelas`.
+- **Decisões antigas (11/12/2026):**
+  - migração 015: fica como está; as vendas novas continuam vindo pelo GitHub (decisão da gestão);
+  - categorias sem linha na DRE: 25 categorias classificadas pela gestão ("Profisisonal (Morfose)", R$ 1,14 milhão desde 2025, vai para Receita de vendas; retiradas, antecipações e empréstimos ficam "Fora da DRE"). A tela "Onde cada categoria entra" (035) deixa mudar depois;
+  - horário antigo `conta-azul-cofre-parcelas`: desligado em 11/12/2026, com autorização (o `conta-azul-cofre-parcelas-rateio` busca tudo o que ele buscava). Religar: a linha `cron.schedule` da 025.
