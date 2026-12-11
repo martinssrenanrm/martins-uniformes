@@ -157,7 +157,7 @@ Itens da lista de validação pedida:
 - **035 aplicada (11/12/2026, com autorização):** a função da DRE foi substituída e a classificação aprovada foi gravada (25 categorias, 8 delas Fora da DRE; 25 eventos `fin.dre.categoria` com a observação da aprovação). Nenhuma categoria usada desde 2025 ficou sem linha. O banco continuou com 258 MB.
 - **Cópia de segurança:**
   - a cópia no Google Drive nunca foi ligada; recomendo ligar antes de usar o financeiro de verdade (Ajustes › Cópias de segurança);
-  - as tabelas `fin_*` ainda precisam entrar na cópia semanal (função `copia-drive`), o que é um pedido separado.
+  - as tabelas `fin_*` entram na cópia semanal desde 11/12/2026 (função `copia-drive` versão 2, publicada com autorização). Só funciona depois que o Drive for ligado.
 - **Espelho automático:** ligado (034), toda noite às 03:20. Para desligar: `select cron.unschedule('financeiro-espelho-noite')`.
 - **A DRE e o Resumo** continuam lendo a cópia do Conta Azul. Passar para a base nova é uma etapa seguinte.
 - **Compras:** a Lista de compras não tem valores, então não gera conta a pagar sozinha. Isso fica documentado.
