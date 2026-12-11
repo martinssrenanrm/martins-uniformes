@@ -379,6 +379,7 @@ async function tela(){
   ok(await espera(p,/3 parcelas/),'a lista mostra as 3 parcelas no período');
   let t=await txt(p);ok(/Vencidos R\$ 300,00/.test(t)&&/parcela 1 de 3/.test(t)&&/Vencida/.test(t),'a 1ª (vencida em 25/11) aparece em vencidos, em vermelho');
   m=await medidas(p);ok(!m.fora.length&&m.larg,'lista a pagar: alvos de 48px, letra 16px, cabe em 360'+(m.fora.length?' — '+m.fora.join(', '):''));
+  const esq=await p.$eval('.fpx [data-a=fpNovo]',e=>Math.round(e.getBoundingClientRect().left));ok(esq<=30,'a tela usa a largura toda (sem margem da ficha impressa): '+esq+'px');
   await print(p,'fin-a-pagar-360.png');
   // pagamento parcial
   await clica(p,'.fp-p .fp-pl');await espera(p,/Parcelas/);
@@ -408,7 +409,7 @@ async function tela(){
   await clica(p,'[data-a=fpTransfAbre]');const op=await p.$$eval('.sheet [data-fpi=conta_destino] option',o=>o.map(x=>[x.value,x.textContent]));
   await enche(p,'conta_destino',op.find(x=>x[1]==='Caixinha')[0]);await enche(p,'valor','50');await clica(p,'[data-a=fpTransfOk]');
   ok(await espera(p,/Transferência enviada/),'extrato mostra a transferência');
-  t=await txt(p);if(!/Saiu R\$ 600,00/.test(t))console.log('     ',t.slice(0,500));ok(/Saiu R\$ 600,00/.test(t),'transferência não conta como saída (só os R$ 600 pagos)');
+  t=await txt(p);if(!/Saiu R\$ 600,00/.test(t))console.log('     ',t.slice(0,500));ok(/Saiu R\$ 600,00/.test(t)&&/Transferências[^]*R\$ 50,00/.test(t),"transferência não conta como saída (só os R$ 600 pagos) e aparece à parte");
   await print(p,'fin-extrato-360.png');
   // fluxo
   await clica(p,'[data-a=fpAba][data-v=fluxo]');ok(await espera(p,/Dezembro de 2026/)&&/Pago R\$ 600,00/.test(await txt(p)),'fluxo de caixa por mês');

@@ -21,6 +21,7 @@
 3f. **DRE (migrações 027 e 028):** a 027 traz o rateio por categoria e centro de custo junto com a parcela (`ca_registros`, só acrescentando); a 028 só lê. Nada é apagado.
 3g. **Relatório de vendas e orçamentos (migração 029):** só lê `ca_vendas`. O pedido feito de um orçamento guarda o número dele em "Nº do pedido no Conta Azul" e `deOrc`; ligar a um pedido que já existe só acrescenta o número (evento `venda.ligada`).
 3h. **Menu master (migração 030):** `master: true` e `favs` (atalhos) ficam no próprio usuário (`usuarios/<id>`). Marcar ou tirar o master registra o evento `acesso.alterado` (de `gestao` para `master` e volta). As funções `ca_produtos` e `vendas_lista` só leem a cópia do Conta Azul.
+3i. **Financeiro próprio (migração 031):** contas, categorias, centros de custo, lançamentos, parcelas, pagamentos, transferências, linhas do extrato do banco (OFX) e conciliações ficam nas tabelas `fin_*` do Supabase (não em `docs`, não sincronizam). Nada é apagado: excluir e estornar só marcam data, quem e motivo, e cada operação vira evento `fin.*`. O que veio do Conta Azul (espelho) só se lê no app enquanto o Conta Azul for o oficial.
 3d. **Financeiro do dia (migração 024):** só lê a cópia do Conta Azul (`ca_registros`); não grava nada. A baixa continua no Conta Azul até a troca.
 4. **Trava de reinicialização:** a tela "Vamos começar" nunca aparece se já existir qualquer pedido, lote, pessoa, produto ou empresa na nuvem.
 5. **Mockups e arquivos:** o envio é conferido. Se falhar, o app tenta de novo e conserta sozinho.

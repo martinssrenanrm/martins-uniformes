@@ -1389,15 +1389,15 @@ html:has(body.sem-login:not(.pub)){background:var(--mp-petroleo)}
 /* Financeiro próprio (migração 031): abas, totais, listas de parcelas, formulários. Letra 16px ou mais, alvos de 48px ou mais. */
 .fp-abas{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 0 6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .fp-abas .depc{flex:none;min-height:48px;font-size:16px;white-space:nowrap}
-.fp .ruim{color:var(--red)}.fp .boa{color:var(--go-dark)}
-.fp .campo.fp-c,.fp select.campo{font-size:18px;padding:10px 12px;min-height:48px}
-.fp textarea.campo{min-height:72px}
-.fp .rotulo{font-size:17px;margin:16px 0 6px}
+.fpx .ruim{color:var(--red)}.fpx .boa{color:var(--go-dark)}
+.fpx .campo.fp-c,.fpx select.campo{font-size:18px;padding:10px 12px;min-height:48px}
+.fpx textarea.campo{min-height:72px}
+.fpx .rotulo{font-size:17px;margin:16px 0 6px}
 .fp-g2,.fp-g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 12px}
 .fp-g2>label,.fp-g3>label{display:block;font-size:16px;color:var(--ink2);font-weight:700}
 .fp-g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
 .fp-topo{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
-.fp-topo .mbtn,.fp-mini,.fp .mbtn{min-height:48px;font-size:16px;display:inline-flex;align-items:center;gap:8px}
+.fp-topo .mbtn,.fp-mini,.fpx .mbtn{min-height:48px;font-size:16px;display:inline-flex;align-items:center;gap:8px}
 .fp-novo{font-size:17px}
 .fp-link{background:none;border:0;padding:12px 2px;min-height:48px;color:var(--blue);font:inherit;font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .fp-busca{margin:4px 0 8px}
@@ -1416,7 +1416,7 @@ button.fp-tot[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 2px v
 .fp-pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:none;border:0;padding:10px 2px;min-height:64px;font:inherit;font-size:17px;color:var(--ink)}
 .fp-pt small,.fp-pv small,.fp-el small{display:block;font-size:16px;color:var(--ink2)}
 .fp-pv{display:grid;justify-items:end;gap:4px;text-align:right}.fp-pv b{font-variant-numeric:tabular-nums;font-size:18px}
-.fp .pill{font-size:16px;padding:3px 11px}.fp-ruim{background:#FDECEA;color:var(--red)}.fp-cinza{background:var(--grey-soft);color:var(--ink2)}
+.fpx .pill{font-size:16px;padding:3px 11px}.fp-ruim{background:#FDECEA;color:var(--red)}.fp-cinza{background:var(--grey-soft);color:var(--ink2)}
 .fp-lote{position:sticky;bottom:8px;z-index:5;display:grid;gap:8px;background:var(--card);border:2px solid var(--blue);border-radius:16px;padding:12px;margin-top:12px;box-shadow:0 8px 24px rgba(22,32,44,.18)}
 .fp-lote b{font-size:17px}
 .fp-h2{font-size:19px;margin:18px 0 8px}
@@ -3894,7 +3894,7 @@ const FAQ=[
 {c:'gestor',q:'Quanto vendemos para cada tipo de cliente?',k:'tipo de cliente tipos escola empresa segmento categoria faturamento por tipo dividido quanto vendemos para',r:['Toque em Gestor, aba Resultados, e desça até Faturamento.','Em Por tipo de cliente aparece quanto cada tipo comprou no mês, em reais e em vendas.','Sem tipo são os clientes que ainda não foram marcados. A soma de todas as linhas é o total do mês.','Os tipos são cadastrados em Cadastros › Ajustes › Tipos de cliente. Sem nenhum tipo, essa divisão não aparece.'],g:1},
 {c:'gestor',q:'Quanto temos a receber e a pagar? Quem está atrasado?',k:'financeiro receber pagar contas vencido vencida atrasado atrasados inadimplente devendo boleto parcela dinheiro caixa conta azul quem deve fornecedor',r:['Menu › Financeiro (só a gestão).','A receber e A pagar: vencido (em vermelho), vence hoje, até o fim do mês e depois. Toque numa linha para ver as contas.','Atrasados por cliente: quem deve, quanto e desde quando.','O Resumo vem do Conta Azul e é atualizado toda madrugada. Para lançar e informar pagamento no app, use as abas A pagar e A receber (perguntas abaixo).'],g:1},
 {c:'gestor',q:'Como lanço uma despesa ou uma receita no app?',k:'lançar lancar despesa receita conta a pagar conta a receber nova despesa nova receita parcelado parcela recorrente repete todo mês competência vencimento categoria centro de custo',r:['Menu › Financeiro › A pagar (ou A receber) › Nova despesa (ou Nova receita). Só a gestão.','Escreva a descrição, o fornecedor ou cliente, o valor, a competência (quando aconteceu) e a categoria.','Escolha À vista, Parcelado (dá para mudar data e valor de cada parcela) ou Repete todo mês ou ano.','Se já foi pago, marque Já foi pago. Se tiver um lançamento parecido, o app avisa antes de salvar.'],g:1},
-{c:'gestor',q:'Como informo que uma conta foi paga ou recebida? E pagamento parcial?',k:'baixa dar baixa informar pagamento recebimento pago recebido parcial juros multa desconto tarifa estornar estorno desfazer pagamento agendado',r:['Financeiro › A pagar (ou A receber), toque na conta › Informar pagamento.','Escreva quanto da parcela foi pago (menos que o total vira pagamento parcial e o resto continua em aberto), a data e a conta. Juros, multa, desconto e tarifa têm campos próprios.','Para várias de uma vez, marque o quadradinho de cada uma e toque em Informar pagamento embaixo.','Errou? Abra a conta e toque em Estornar no pagamento: ele fica guardado como estornado. Agendado não é pago: só marca.','O app não paga nem recebe nada no banco: só registra o que já aconteceu.'],g:1},
+{c:'gestor',q:'Como informo que uma conta foi paga ou recebida? E pagamento parcial?',k:'baixa dar baixa informar pagamento recebimento pago recebido paguei pagou recebi só uma parte parcial juros multa desconto tarifa estornar estorno desfazer pagamento agendado',r:['Financeiro › A pagar (ou A receber), toque na conta › Informar pagamento.','Escreva quanto da parcela foi pago (menos que o total vira pagamento parcial e o resto continua em aberto), a data e a conta. Juros, multa, desconto e tarifa têm campos próprios.','Para várias de uma vez, marque o quadradinho de cada uma e toque em Informar pagamento embaixo.','Errou? Abra a conta e toque em Estornar no pagamento: ele fica guardado como estornado. Agendado não é pago: só marca.','O app não paga nem recebe nada no banco: só registra o que já aconteceu.'],g:1},
 {c:'gestor',q:'Como faço transferência entre contas? Onde vejo o extrato e o fluxo de caixa?',k:'transferencia transferência entre contas caixinha extrato movimentações fluxo de caixa saldo previsto realizado competência visão',r:['Financeiro › Extrato › Transferência entre contas: escolha de onde sai, para onde vai, o valor e a data. Não conta como receita nem despesa.','Extrato: tudo o que entrou e saiu, dia a dia, com o saldo; o que está em aberto aparece como previsto.','Fluxo de caixa: por mês ou por dia, realizado e previsto.','Competência: cada lançamento no mês em que aconteceu, com o valor total.'],g:1},
 {c:'gestor',q:'Como importo o extrato do banco e concilio?',k:'ofx extrato do banco importar conciliar conciliação conciliacao bater extrato banco conta bancária arquivo',r:['No site ou app do banco, baixe o extrato em arquivo OFX.','Financeiro › Contas e conciliação › Importar extrato (OFX) na conta certa. Linhas repetidas não entram de novo.','O que bate exato (mesmo valor e data) é conciliado sozinho. Nas outras, toque na sugestão, em Criar lançamento, em É transferência ou em Ignorar.','Errou? Abra Conciliadas e toque em Desfazer.'],g:1},
 {c:'gestor',q:'Como vejo e cobro os clientes atrasados (inadimplentes)?',k:'inadimplentes inadimplente atrasado devendo cobrança cobrar renegociar renegociação perda mensagem whatsapp multa juros',r:['Financeiro › Inadimplentes: quem está com conta vencida, quanto e há quantos dias, com multa e juros (configure em Cadastros › Configurações).','Registrar contato passa o cliente para Em andamento. Copiar mensagem copia um texto: quem manda é você (o app não manda nada).','Renegociar junta as vencidas num lançamento novo com as parcelas combinadas. Dar como perda tira de a receber.'],g:1},
@@ -5543,7 +5543,7 @@ const finQtd=n=>n+' '+(n===1?'conta':'contas');
 function finLinha(qual,faixa,rot,x,cls){const n=(x&&x.n)||0,v=(x&&+x.v)||0;
   return `<button class="fin-l${cls&&n?' '+cls:''}" data-a="finAbre" data-q="${qual}" data-f="${faixa}"${n?'':' disabled'}><span><b>${rot}</b><small>${finQtd(n)}</small></span><b>${n?brl(v):'—'}</b>${n?ic('i-seta'):'<i></i>'}</button>`}
 function vFin(){if(!ehGestao())return '';finCarrega();if(fpTem())fpPega('fin2_cadastros',{});const F=ui.fin,d=F&&F.d,topo='<h1 class="tela-h">Financeiro</h1>'+(fpTem()?fpAbas():'');
-  if(fpTem()&&fpEst().aba!=='resumo')return topo+'<div class="fp">'+vFp()+'</div>';
+  if(fpTem()&&fpEst().aba!=='resumo')return topo+'<div class="fpx">'+vFp()+'</div>';
   if(F&&F.sem)return topo+`<div class="vazio-box">${ic('i-lista')}<b>O financeiro ainda não está ligado</b><span>Ele usa a cópia do Conta Azul no banco do app.</span></div>`;
   if(!d)return topo+`<p class="dica">${F&&F.err?'Não consegui buscar agora. Confira a internet e tente de novo.':'Buscando…'}</p>`;
   const at=d.atualizado?new Date(d.atualizado).getTime():null;
@@ -5816,7 +5816,7 @@ function renderTela(){RC={};aplicaCor();driveVolta();if(LINK_PED&&NV.pronto&&sta
   const sh=document.getElementById('sheet');const s=ui.sheet;
   if(!s){sh.innerHTML='';document.body.style.overflow='';return}
   const old=sh.querySelector('.sheet'),keep=old&&old.dataset.id===sheetId(s)?{top:old.scrollTop,x:[...old.querySelectorAll('.fx-wrap')].map(e=>[e.dataset.k,e.scrollLeft])}:null;
-  const html=({trello:sTrello,tipo:sTipoEd,troca:sTroca,maq:sMaq,pedido:()=>sPedido(s.id),prob:sProblema,novo:sNovo,ajuda:sAjuda,produto:()=>sProduto(s.p),etapa:sEtapa,nprod:sNovoProd,pes:sPesEd,forn:sFornEd,quem:sQuem,he:sHE,setor:sSetor,escEt:sEscEt,pausa:sPausa,div:sDiv,menu:sMenu,imp:sImp,cav:sCav,compras:sCompras,entregas:sEntregas,terc:sTerc,etEd:sEtEd,hora:sHora,impCli:sImpCli,mock:sMock,cli:sCli,doc:sDoc,ins:sIns,arqPick:sArqPick,seg:sSegLista,tipoCli:sTipoCli,fp:()=>'<div class="fp">'+sFp()+'</div>',fin:sFin,finCx:sFinCx,finDre:sFinDre,finVd:sFinVd,orc:sOrc}[s.t]||(()=>''))();
+  const html=({trello:sTrello,tipo:sTipoEd,troca:sTroca,maq:sMaq,pedido:()=>sPedido(s.id),prob:sProblema,novo:sNovo,ajuda:sAjuda,produto:()=>sProduto(s.p),etapa:sEtapa,nprod:sNovoProd,pes:sPesEd,forn:sFornEd,quem:sQuem,he:sHE,setor:sSetor,escEt:sEscEt,pausa:sPausa,div:sDiv,menu:sMenu,imp:sImp,cav:sCav,compras:sCompras,entregas:sEntregas,terc:sTerc,etEd:sEtEd,hora:sHora,impCli:sImpCli,mock:sMock,cli:sCli,doc:sDoc,ins:sIns,arqPick:sArqPick,seg:sSegLista,tipoCli:sTipoCli,fp:()=>'<div class="fpx">'+sFp()+'</div>',fin:sFin,finCx:sFinCx,finDre:sFinDre,finVd:sFinVd,orc:sOrc}[s.t]||(()=>''))();
   sh.innerHTML=`<div class="sheet ${['pedido','produto'].includes(s.t)?'largo':''}" data-id="${esc(sheetId(s))}" role="dialog" aria-modal="true"><div class="wrap">${html}</div></div>`;document.body.style.overflow='hidden';
   if(keep){const n=sh.querySelector('.sheet');n.scrollTop=keep.top;keep.x.forEach(([k,x])=>{const e=n.querySelector(`.fx-wrap[data-k="${k}"]`);if(e)e.scrollLeft=x})}
   document.querySelectorAll('[aria-label]:not([title])').forEach(el=>el.title=el.getAttribute('aria-label'));
@@ -6053,7 +6053,7 @@ function fpContasChips(f){const c=fpCad(),cs=(c&&c.contas||[]).filter(x=>x.ativo
 function vFpExtrato(){const f=fpF(),[de,ate]=fpFaixa(f),c=fpPega('fin2_extrato',{p:{de,ate,contas:f.contas||[]}}),d=c.d;
   let h=`<div class="fp-topo"><button class="mbtn neutro2" data-a="fpTransfAbre">${ic('i-vias')}Transferência entre contas</button></div>`+fpPeriodo(f)+fpContasChips(f);
   if(!d)return h+fpCarregando(c);
-  h+=`<div class="fp-tots"><div class="fp-tot"><small>Saldo antes</small><b>${fpBrl(d.saldo_anterior)}</b></div><div class="fp-tot boa"><small>Entrou</small><b>${brl(d.receitas_realizadas)}</b></div><div class="fp-tot ruim"><small>Saiu</small><b>${brl(d.despesas_realizadas)}</b></div>
+  h+=`<div class="fp-tots"><div class="fp-tot"><small>Saldo antes</small><b>${fpBrl(d.saldo_anterior)}</b></div><div class="fp-tot boa"><small>Entrou</small><b>${brl(d.receitas_realizadas)}</b></div><div class="fp-tot ruim"><small>Saiu</small><b>${brl(d.despesas_realizadas)}</b></div>${(+d.transf_entrada||+d.transf_saida)?`<div class="fp-tot"><small>Transferências (não é receita nem despesa)</small><b>+${brl(d.transf_entrada)} / −${brl(d.transf_saida)}</b></div>`:''}
     <div class="fp-tot"><small>A receber</small><b>${brl(d.receitas_aberto)}</b></div><div class="fp-tot"><small>A pagar</small><b>${brl(d.despesas_aberto)}</b></div><div class="fp-tot"><small>Saldo no fim (previsto)</small><b>${fpBrl(d.saldo_final)}</b></div></div>`;
   const L=d.lista||[];if(!L.length)return h+`<div class="vazio-box">${ic('i-lista')}<b>Nenhuma movimentação neste período</b></div>`;
   let dia='';h+='<div class="card fp-ext">'+L.map(x=>{const cab=x.data!==dia?(dia=x.data,`<h3 class="fin-h3">${fD(new Date(x.data+'T12:00:00').getTime())}</h3>`):'';

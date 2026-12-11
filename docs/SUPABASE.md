@@ -151,6 +151,15 @@ Os arquivos antigos são levados sozinhos por um computador da gestão (não rod
 - **O master é do app, não do banco:** quem é gestão já lê tudo isso no banco; o master só decide quem vê o menu. Só quem é master marca ou tira (se ninguém é master, a gestão marca o primeiro).
 - **A 030 só cria essas duas funções** (sem tabela, sem apagar nada).
 
+## Financeiro próprio (migração 031)
+- **O que é:** menu › Financeiro ganha abas (só gestão): A pagar, A receber, Extrato, Fluxo de caixa, Competência, Inadimplentes, Contas e conciliação, Histórico e Cadastros. Resumo continua como era (lê a cópia do Conta Azul). Desenho e regras em `docs/FINANCEIRO.md`.
+- **Tabelas novas (todas `fin_*`, RLS ligada sem política: só as funções leem e gravam):** `fin_config`, `fin_contas`, `fin_categorias`, `fin_centros`, `fin_lancamentos`, `fin_rateio`, `fin_parcelas`, `fin_baixas`, `fin_transferencias`, `fin_banco` (linhas do OFX), `fin_conc` (conciliação), `fin_dda`, `fin_cobranca`. Nada é apagado: excluir lançamento marca `excluido_em`; estorno marca `estornada_em` com o motivo.
+- **Funções:** leituras `fin2_*` devolvem nada para quem não é gestão; gravações recusam (42501) e cada uma registra um evento `fin.*` (catálogo `EV_TIPOS`). Só `authenticated` executa; `anon` e `public` não.
+- **Quem é o oficial (`fin_config.fonte`):** `app` (padrão para cliente novo) ou `conta_azul`. Com `conta_azul`, `fin2_espelho_ca()` copia contas, categorias, centros, lançamentos, parcelas, pagamentos e transferências de `ca_registros` (só grava o que mudou) e o que veio do Conta Azul fica só para ler no app. Rodar de novo não duplica.
+- **Para não estourar o plano grátis:** o espelho e a importação de OFX param se o banco passar de 420 MB (`fin_cabe()`, mudar com `set fin.limite_mb`); OFX no máximo 5000 linhas por arquivo; o app só busca com a aba aberta (sem consulta em intervalo). Estimativa com os dados de hoje: 12 a 20 MB.
+- **O que o app não faz (precisa de um banco ou provedor de verdade):** pagar no banco, emitir boleto ou Pix, DDA e mandar cobrança. "Informar pagamento" só registra o que já aconteceu; "agendado" não é pago.
+- **A 031 só acrescenta** (tabelas, views e funções novas; nenhum `drop`, nenhuma troca de função existente).
+
 ## Cópia no Google Drive (função copia-drive, migração 023)
 - **O que faz:** todo dia às 23:07 (Brasília) pega a última cópia diária do app (`backup/` + `backupp/`), confere (todas as partes, tamanho, abre e tem pedidos e produtos), comprime em gzip e sobe para a pasta "Cópias de segurança do app" no Google Drive de quem ligou. Se a cópia do dia já foi, não sobe de novo (economiza tráfego). Uma vez por semana sobe também `eventos`, `ca_vendas` e `ca_registros` (se existir) em JSON Lines comprimido, página por página.
 - **Nada é apagado:** nem no banco, nem no Drive. ~1 MB por dia + ~3 MB por semana ≈ 0,5 GB por ano no Drive. Diminuir as cópias de dentro do banco (hoje 14 dias) é outra decisão, só com autorização.

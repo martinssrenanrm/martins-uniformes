@@ -486,8 +486,11 @@ begin
     s as (select o.*, v_ini + sum(case when vencido then 0 else valor end) over (order by i) saldo from o)
     select jsonb_build_object(
       'saldo_anterior', v_ini,
-      'receitas_realizadas', coalesce((select sum(valor) from linhas where realizado and valor > 0), 0),
-      'despesas_realizadas', coalesce((select -sum(valor) from linhas where realizado and valor < 0), 0),
+      -- transferência entre contas nunca é receita nem despesa: fica em totais próprios
+      'receitas_realizadas', coalesce((select sum(valor) from linhas where realizado and k = 'baixa' and valor > 0), 0),
+      'despesas_realizadas', coalesce((select -sum(valor) from linhas where realizado and k = 'baixa' and valor < 0), 0),
+      'transf_entrada', coalesce((select sum(valor) from linhas where k = 'transf_entrada'), 0),
+      'transf_saida', coalesce((select -sum(valor) from linhas where k = 'transf_saida'), 0),
       'receitas_aberto', coalesce((select sum(valor) from linhas where not realizado and valor > 0), 0),
       'despesas_aberto', coalesce((select -sum(valor) from linhas where not realizado and valor < 0), 0),
       'n', (select count(*) from linhas),

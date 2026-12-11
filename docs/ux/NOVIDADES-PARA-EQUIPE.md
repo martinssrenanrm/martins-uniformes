@@ -4,6 +4,23 @@ Cada bloco é uma mudança pequena. A Helena pode ler em voz alta ou mandar no g
 
 ---
 
+## Financeiro com abas (só a gestão)
+
+**O que mudou:**
+- Em menu › Financeiro apareceram abas embaixo do título: **Resumo** (o de sempre), **A pagar**, **A receber**, **Extrato**, **Fluxo de caixa**, **Competência**, **Inadimplentes**, **Contas e conciliação**, **Histórico** e **Cadastros**.
+- Dá para lançar uma conta (à vista, parcelada ou que repete todo mês), **informar um pagamento** (inteiro ou só uma parte, com juros, multa e desconto separados), desfazer um pagamento (fica guardado com o motivo), passar dinheiro de uma conta para outra e marcar várias contas para pagar de uma vez.
+- Em **Contas e conciliação**, dá para trazer o arquivo do banco (OFX) e ligar cada linha a uma conta lançada. Trazer o mesmo arquivo duas vezes não duplica nada.
+- **Histórico** mostra quem fez cada coisa e quando.
+
+**O que NÃO mudou:**
+- O Resumo continua igual. Enquanto o Conta Azul for o oficial, o que veio de lá só aparece para ler.
+- O app **não paga no banco, não emite boleto nem Pix e não manda cobrança**. "Informar pagamento" só anota o que já foi pago. "Agendado" não é pago.
+- Para o escritório e a produção, nada muda.
+
+**Risco de estranhamento:** baixo (só a gestão, as abas ficam embaixo do Resumo, que não mudou).
+
+---
+
 ## Menu master no computador (só quem é master)
 
 **O que mudou:**
