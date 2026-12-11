@@ -1386,6 +1386,64 @@ html:has(body.sem-login:not(.pub)){background:var(--mp-petroleo)}
 .mm-pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;font-size:17px;border-top:1px solid var(--grey-soft)}
 .mm-pr small{display:block;color:var(--ink2);font-size:16px}.mm-pr .ruim{color:var(--red,#B42318)}
 .mm-aviso{background:var(--blue-soft);border-radius:14px;padding:12px 16px;font-size:17px;margin:0 0 14px}
+/* Financeiro próprio (migração 031): abas, totais, listas de parcelas, formulários. Letra 16px ou mais, alvos de 48px ou mais. */
+.fp-abas{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 0 6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.fp-abas .depc{flex:none;min-height:48px;font-size:16px;white-space:nowrap}
+.fp .ruim{color:var(--red)}.fp .boa{color:var(--go-dark)}
+.fp .campo.fp-c,.fp select.campo{font-size:18px;padding:10px 12px;min-height:48px}
+.fp textarea.campo{min-height:72px}
+.fp .rotulo{font-size:17px;margin:16px 0 6px}
+.fp-g2,.fp-g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 12px}
+.fp-g2>label,.fp-g3>label{display:block;font-size:16px;color:var(--ink2);font-weight:700}
+.fp-g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.fp-topo{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.fp-topo .mbtn,.fp-mini,.fp .mbtn{min-height:48px;font-size:16px;display:inline-flex;align-items:center;gap:8px}
+.fp-novo{font-size:17px}
+.fp-link{background:none;border:0;padding:12px 2px;min-height:48px;color:var(--blue);font:inherit;font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.fp-busca{margin:4px 0 8px}
+.fp-per{display:flex;flex-wrap:wrap;align-items:end;gap:8px;margin:2px 0 8px}.fp-per label{display:grid;gap:4px;font-size:16px;font-weight:700;color:var(--ink2);flex:1 1 150px}
+.fp-filtros{margin:4px 0 10px}.fp-filtros>summary{min-height:48px;display:flex;align-items:center;font-size:16px;font-weight:700;color:var(--blue);cursor:pointer}
+.fp-tots{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0 10px}
+.fp-tot{display:grid;gap:2px;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;min-height:64px;font:inherit;color:var(--ink)}
+.fp-tot small{font-size:16px;color:var(--ink2)}.fp-tot b{font-size:19px;font-variant-numeric:tabular-nums}
+button.fp-tot[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue) inset}
+.fp-tot.ruim b{color:var(--red)}.fp-tot.boa b{color:var(--go-dark)}.fp-tot.ruim small,.fp-tot.boa small{color:var(--ink2)}
+.fp-sits{margin:4px 0 10px}.fp-sits .depc{min-height:48px;font-size:16px}
+.fp-p{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:stretch;border-top:1px solid var(--grey-soft)}
+.fp-ck,.fp-ck0{display:grid;place-items:center;width:48px;min-height:48px;margin:6px 4px 6px 0;border:2px solid var(--line);border-radius:12px;background:var(--card);color:transparent}
+.fp-ck0{border:0;background:none}
+.fp-ck[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}.fp-ck svg{width:24px;height:24px}
+.fp-pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:none;border:0;padding:10px 2px;min-height:64px;font:inherit;font-size:17px;color:var(--ink)}
+.fp-pt small,.fp-pv small,.fp-el small{display:block;font-size:16px;color:var(--ink2)}
+.fp-pv{display:grid;justify-items:end;gap:4px;text-align:right}.fp-pv b{font-variant-numeric:tabular-nums;font-size:18px}
+.fp .pill{font-size:16px;padding:3px 11px}.fp-ruim{background:#FDECEA;color:var(--red)}.fp-cinza{background:var(--grey-soft);color:var(--ink2)}
+.fp-lote{position:sticky;bottom:8px;z-index:5;display:grid;gap:8px;background:var(--card);border:2px solid var(--blue);border-radius:16px;padding:12px;margin-top:12px;box-shadow:0 8px 24px rgba(22,32,44,.18)}
+.fp-lote b{font-size:17px}
+.fp-h2{font-size:19px;margin:18px 0 8px}
+.fp-parc{padding:12px 14px}.fp-ph{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}.fp-ph small{display:block;font-size:16px;color:var(--ink2)}.fp-ph b{font-size:18px}
+.fp-parc .linha-dep,.fp-cc .linha-dep,.fp-bl .linha-dep,.fp-inp .linha-dep{margin-top:10px;flex-wrap:wrap;overflow:visible}
+.fp-est{opacity:.6}.fp-est b{text-decoration:line-through}
+.fp-acoes{margin:14px 0}.fp-perigo{color:var(--red)!important}
+.fp-hl{margin:2px 0}
+.fp-fonte{display:flex;gap:8px;align-items:flex-start;background:var(--atn-soft);border-radius:12px;padding:10px 12px;color:var(--ink);font-size:16px}.fp-fonte svg{flex:none;width:22px;height:22px}
+.fp-rat{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(90px,.7fr) 48px;gap:6px;margin:0 0 6px}
+.fp-parcl{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(90px,.8fr);gap:6px;align-items:center;margin:0 0 6px;font-size:17px;font-weight:700}
+.fp-pago{min-height:48px;margin:14px 0 4px;font-size:17px}.fp-pago svg{width:22px;height:22px;opacity:.25}.fp-pago[aria-pressed=true] svg{opacity:1}
+.fp-dup{border-color:var(--atn);background:var(--atn-soft)}.fp-dup>b{display:flex;gap:8px;align-items:center;font-size:17px}
+.fp-conta{margin-top:12px}
+.fp-ext{padding:8px 14px}.fp-el{min-height:60px}.fp-prev{opacity:.75;font-style:italic}
+.fp-tab{width:100%;border-collapse:collapse;font-size:16px;min-width:560px}.fp-tab th,.fp-tab td{text-align:right;padding:8px;border-bottom:1px solid var(--grey-soft);vertical-align:top;font-variant-numeric:tabular-nums}
+.fp-tab th:first-child{text-align:left}.fp-tab thead th{color:var(--ink2);border-bottom:2px solid var(--line)}.fp-tab td small{display:block;color:var(--ink2);font-size:16px}
+.fp-tab tr.fp-hoje{background:#EEF4FF}.fp-bar{display:block;height:6px;border-radius:3px;margin:4px 0 0 auto;max-width:100%}.fp-bar.boa{background:var(--go)}.fp-bar.ruim{background:var(--red)}
+.fp-inad>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:56px;cursor:pointer;list-style:none;font-size:17px}.fp-inad>summary small{display:block;font-size:16px;color:var(--ink2)}
+.fp-inad>summary::-webkit-details-marker{display:none}.fp-inp{border-top:1px solid var(--grey-soft);padding:6px 0 10px}.fp-bt{width:100%;min-height:52px;justify-content:center;margin-top:10px}
+.fp-cc{padding:12px 14px}.fp-inat{opacity:.65}
+.fp-arq{cursor:pointer}.fp-arq input{display:none}
+.fp-bl{padding:12px 14px}.fp-r{margin:10px 0 4px;font-size:16px}.fp-sug{display:block;width:100%;text-align:left;margin:0 0 6px;min-height:52px;font-size:16px;line-height:1.3}
+.fp-fim{display:flex;align-items:end;padding-bottom:2px}
+.fp-cat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--grey-soft);font-size:17px}.fp-cat.fil{padding-left:22px}
+.fp-cat small{display:block;font-size:16px;color:var(--ink2)}.fp-cat .linha-dep{flex-wrap:wrap;justify-content:flex-end;overflow:visible}
+@media (max-width:640px){.fp-rat{grid-template-columns:1fr 1fr}.fp-rat input{grid-column:1}.fp-cat{grid-template-columns:1fr}.fp-cat .linha-dep{justify-content:flex-start}.fp-tots{grid-template-columns:1fr 1fr}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1510,7 +1568,15 @@ const EV_TIPOS={
   'cliente.tipo_marcado':'Tipo do cliente marcado','custo.informado':'Custo do produto informado','venda.ligada':'Venda do Conta Azul ligada a um pedido','pedido.conferido':'Pedido da venda faturada conferido','venda.dispensada':'Venda do Conta Azul não vai para a produção','venda.dispensa_desfeita':'Venda do Conta Azul voltou para a lista','pedido.etiqueta_alterada':'Etiqueta do pedido mudou','pedido.responsavel_alterado':'Responsável pelo pedido mudou','pedido.capa_alterada':'Capa do cartão mudou',
   'checklist.marcado':'Item do checklist marcado','checklist.desmarcado':'Item do checklist desmarcado','checklist.item_criado':'Item do checklist criado','checklist.item_removido':'Item do checklist removido','checklist.item_editado':'Item do checklist mudou de nome','quadro.configurado':'Colunas, etiquetas ou checklist do quadro mudaram',
   'arquivo.enviado':'Arquivo posto no pedido','arquivo.editado':'Arquivo mudou de nome ou de tipo','arquivo.nova_versao':'Arquivo trocado por versão nova','arquivo.tirado':'Arquivo tirado do pedido','comentario.criado':'Comentário no pedido','comentario.editado':'Comentário mudado','pedido.lembrete_alterado':'Aviso antes da entrega mudou','nota.criada':'Anotação na Caixa de entrada','nota.virou_pedido':'Anotação virou pedido','nota.tirada':'Anotação tirada da Caixa de entrada','quadro.trello_importado':'Dados importados do Trello',
-  'app.aberto':'App aberto','acao.desfeita':'Ação desfeita','acao.refeita':'Ação refeita'};
+  'app.aberto':'App aberto','acao.desfeita':'Ação desfeita','acao.refeita':'Ação refeita',
+  /* Financeiro próprio (migração 031): registrados no banco, na mesma transação da mudança (função fin_ev) */
+  'fin.config.alterada':'Configuração do financeiro mudou','fin.conta.criada':'Conta financeira criada','fin.conta.alterada':'Conta financeira mudou','fin.conta.ativada':'Conta financeira reativada','fin.conta.inativada':'Conta financeira inativada',
+  'fin.categoria.criada':'Categoria criada','fin.categoria.alterada':'Categoria mudou','fin.categoria.ativada':'Categoria reativada','fin.categoria.inativada':'Categoria inativada','fin.categoria.apagada':'Categoria apagada',
+  'fin.centro.criado':'Centro de custo criado','fin.centro.alterado':'Centro de custo mudou','fin.centro.ativado':'Centro de custo reativado','fin.centro.inativado':'Centro de custo inativado','fin.centro.apagado':'Centro de custo apagado',
+  'fin.lancamento.criado':'Lançamento criado','fin.lancamento.editado':'Lançamento corrigido','fin.lancamento.excluido':'Lançamento excluído','fin.parcela.editada':'Parcela mudou',
+  'fin.baixa':'Pagamento informado','fin.baixa.estornada':'Pagamento estornado','fin.perda':'Parcela dada como perda','fin.renegociada':'Parcela renegociada','fin.cobranca.contato':'Contato de cobrança registrado',
+  'fin.transferencia.criada':'Transferência entre contas','fin.transferencia.excluida':'Transferência excluída','fin.conciliada':'Extrato conciliado','fin.conciliacao.desfeita':'Conciliação desfeita',
+  'fin.banco.arquivado':'Linha do extrato ignorada','fin.banco.desarquivado':'Linha do extrato de volta','fin.ofx.importado':'Extrato do banco importado','fin.dda.ocultado':'Boleto do DDA escondido','fin.espelho':'Financeiro trazido do Conta Azul'};
 const isoOu=t=>t&&t>0?new Date(t).toISOString():null;
 /* Fotografia da etapa no momento do evento: o roteiro e os tempos padrão podem mudar depois, as métricas não. padrao = segundos por peça. */
 function evEtapa(tipo,l,s,x,o){o=o||{};let p=null,u=null;try{p=prod(l.prod);u=x&&x.maq?unidade(x.maq):null}catch(e){}
@@ -3826,7 +3892,13 @@ const FAQ=[
 {c:'gestor',q:'Quanto tempo cada pessoa levou em cada processo?',k:'tempo pessoa processo relatório performance desempenho quanto tempo levou demorou por peça',r:['Gestor › Equipe, escolha o período (Hoje, 7 dias, 30 dias).','No quadro "Tempo de cada pessoa em cada processo", toque na pessoa.','Cada processo mostra o tempo total, as peças, o tempo por peça e se foi mais rápido ou mais devagar que o previsto.'],ir:'gest:equipe',g:1},
 {c:'gestor',q:'Quanto a fábrica faturou no mês? Está acima ou abaixo da média?',k:'faturamento faturou faturado vendas vendeu venda valor dinheiro mês média conta azul quanto vendemos cliente clientes que mais compraram',r:['Toque em Gestor, aba Resultados, e desça até o bloco Faturamento.','Escolha Este mês ou Mês passado. Aparece o total, quantas vendas e se ficou acima ou abaixo da média dos 12 meses anteriores.','Embaixo: os últimos 13 meses e quem mais comprou no mês.','Os números vêm do Conta Azul (vendas aprovadas e faturadas) e são atualizados toda madrugada. Só a gestão vê.']},
 {c:'gestor',q:'Quanto vendemos para cada tipo de cliente?',k:'tipo de cliente tipos escola empresa segmento categoria faturamento por tipo dividido quanto vendemos para',r:['Toque em Gestor, aba Resultados, e desça até Faturamento.','Em Por tipo de cliente aparece quanto cada tipo comprou no mês, em reais e em vendas.','Sem tipo são os clientes que ainda não foram marcados. A soma de todas as linhas é o total do mês.','Os tipos são cadastrados em Cadastros › Ajustes › Tipos de cliente. Sem nenhum tipo, essa divisão não aparece.'],g:1},
-{c:'gestor',q:'Quanto temos a receber e a pagar? Quem está atrasado?',k:'financeiro receber pagar contas vencido vencida atrasado atrasados inadimplente devendo boleto parcela dinheiro caixa conta azul quem deve fornecedor',r:['Menu › Financeiro (só a gestão).','A receber e A pagar: vencido (em vermelho), vence hoje, até o fim do mês e depois. Toque numa linha para ver as contas.','Atrasados por cliente: quem deve, quanto e desde quando.','É só para ver: a baixa continua no Conta Azul. Os números vêm do Conta Azul e são atualizados toda madrugada.'],g:1},
+{c:'gestor',q:'Quanto temos a receber e a pagar? Quem está atrasado?',k:'financeiro receber pagar contas vencido vencida atrasado atrasados inadimplente devendo boleto parcela dinheiro caixa conta azul quem deve fornecedor',r:['Menu › Financeiro (só a gestão).','A receber e A pagar: vencido (em vermelho), vence hoje, até o fim do mês e depois. Toque numa linha para ver as contas.','Atrasados por cliente: quem deve, quanto e desde quando.','O Resumo vem do Conta Azul e é atualizado toda madrugada. Para lançar e informar pagamento no app, use as abas A pagar e A receber (perguntas abaixo).'],g:1},
+{c:'gestor',q:'Como lanço uma despesa ou uma receita no app?',k:'lançar lancar despesa receita conta a pagar conta a receber nova despesa nova receita parcelado parcela recorrente repete todo mês competência vencimento categoria centro de custo',r:['Menu › Financeiro › A pagar (ou A receber) › Nova despesa (ou Nova receita). Só a gestão.','Escreva a descrição, o fornecedor ou cliente, o valor, a competência (quando aconteceu) e a categoria.','Escolha À vista, Parcelado (dá para mudar data e valor de cada parcela) ou Repete todo mês ou ano.','Se já foi pago, marque Já foi pago. Se tiver um lançamento parecido, o app avisa antes de salvar.'],g:1},
+{c:'gestor',q:'Como informo que uma conta foi paga ou recebida? E pagamento parcial?',k:'baixa dar baixa informar pagamento recebimento pago recebido parcial juros multa desconto tarifa estornar estorno desfazer pagamento agendado',r:['Financeiro › A pagar (ou A receber), toque na conta › Informar pagamento.','Escreva quanto da parcela foi pago (menos que o total vira pagamento parcial e o resto continua em aberto), a data e a conta. Juros, multa, desconto e tarifa têm campos próprios.','Para várias de uma vez, marque o quadradinho de cada uma e toque em Informar pagamento embaixo.','Errou? Abra a conta e toque em Estornar no pagamento: ele fica guardado como estornado. Agendado não é pago: só marca.','O app não paga nem recebe nada no banco: só registra o que já aconteceu.'],g:1},
+{c:'gestor',q:'Como faço transferência entre contas? Onde vejo o extrato e o fluxo de caixa?',k:'transferencia transferência entre contas caixinha extrato movimentações fluxo de caixa saldo previsto realizado competência visão',r:['Financeiro › Extrato › Transferência entre contas: escolha de onde sai, para onde vai, o valor e a data. Não conta como receita nem despesa.','Extrato: tudo o que entrou e saiu, dia a dia, com o saldo; o que está em aberto aparece como previsto.','Fluxo de caixa: por mês ou por dia, realizado e previsto.','Competência: cada lançamento no mês em que aconteceu, com o valor total.'],g:1},
+{c:'gestor',q:'Como importo o extrato do banco e concilio?',k:'ofx extrato do banco importar conciliar conciliação conciliacao bater extrato banco conta bancária arquivo',r:['No site ou app do banco, baixe o extrato em arquivo OFX.','Financeiro › Contas e conciliação › Importar extrato (OFX) na conta certa. Linhas repetidas não entram de novo.','O que bate exato (mesmo valor e data) é conciliado sozinho. Nas outras, toque na sugestão, em Criar lançamento, em É transferência ou em Ignorar.','Errou? Abra Conciliadas e toque em Desfazer.'],g:1},
+{c:'gestor',q:'Como vejo e cobro os clientes atrasados (inadimplentes)?',k:'inadimplentes inadimplente atrasado devendo cobrança cobrar renegociar renegociação perda mensagem whatsapp multa juros',r:['Financeiro › Inadimplentes: quem está com conta vencida, quanto e há quantos dias, com multa e juros (configure em Cadastros › Configurações).','Registrar contato passa o cliente para Em andamento. Copiar mensagem copia um texto: quem manda é você (o app não manda nada).','Renegociar junta as vencidas num lançamento novo com as parcelas combinadas. Dar como perda tira de a receber.'],g:1},
+{c:'gestor',q:'Onde cadastro contas, categorias e centros de custo do financeiro?',k:'conta bancária conta financeira cadastrar conta saldo inicial conta padrão categoria categorias centro de custo centros inativar apagar configurações conta azul oficial dda boleto',r:['Contas: Financeiro › Contas e conciliação › Nova conta (banco, caixinha, cartão), com saldo inicial e conta padrão.','Categorias e centros de custo: Financeiro › Cadastros. Categoria usada não se apaga: inative.','Em Cadastros › Configurações você escolhe se o oficial é o Conta Azul ou o app, a multa e os juros dos atrasados e a conciliação automática.','DDA, boleto e Pix ainda não estão ligados: precisam de um banco ou serviço com contrato.'],g:1},
 {c:'gestor',q:'Quanto dinheiro entrou e saiu no mês? E em cada banco?',k:'entrou saiu entrada saida saída caixa fluxo de caixa extrato banco conta bancaria bancária recebido recebimento pago pagamento resultado lucro mes mês transferencia transferência saldo',r:['Menu › Financeiro › Entrou e saiu (só a gestão).','Mostra o que entrou, o que saiu e o resultado do mês, pela data em que o dinheiro caiu, já sem a tarifa do banco. Use ‹ e › para trocar de mês.','Por conta: quanto entrou e saiu em cada banco, com as transferências entre as contas. Toque numa conta para ver o extrato do mês.','Toque em Entrou ou Saiu para ver cada pagamento: quem, o quê, o dia e o banco.','É só para ver: os pagamentos vêm do Conta Azul e são atualizados toda madrugada.'],g:1},
 {c:'gestor',q:'O que é o menu master no computador?',k:'master menu completo computador barra lateral inicio início favoritos importações importacoes frente de caixa produtos compras financeiro estoque relatorios relatórios conta azul',r:['No computador, quem é master vê embaixo dos botões de sempre o menu Master: Início, Favoritos, Importações, Frente de caixa, Produtos, Compras, Financeiro, Estoque e Relatórios.','Início mostra o resumo do dia: contas de hoje, caixa do mês, vendas do mês, produção e estoque. Toque num grupo (como Financeiro) para abrir os itens dele; toque de novo para fechar.','Os números do Conta Azul são só para ver. Lançar, dar baixa e mudar preço continuam no Conta Azul.','No celular o menu master não aparece. Quem não é master não vê.'],g:1},
 {c:'cad',q:'Como faço alguém virar master (ou deixar de ser)?',k:'master tornar master tirar o master nível master menu completo acesso',r:['Cadastros › Ajustes › Acessos ao sistema.','Ao lado de cada pessoa da gestão, toque em Tornar master ou Tirar o master. Só quem já é master vê esses botões.','Precisa ficar pelo menos uma pessoa master. Fica registrado quem mudou.'],ir:'cad:ajustes#Acessos ao sistema',g:1},
@@ -5470,7 +5542,8 @@ const finData=s=>s?String(s).slice(8,10)+'/'+String(s).slice(5,7)+'/'+String(s).
 const finQtd=n=>n+' '+(n===1?'conta':'contas');
 function finLinha(qual,faixa,rot,x,cls){const n=(x&&x.n)||0,v=(x&&+x.v)||0;
   return `<button class="fin-l${cls&&n?' '+cls:''}" data-a="finAbre" data-q="${qual}" data-f="${faixa}"${n?'':' disabled'}><span><b>${rot}</b><small>${finQtd(n)}</small></span><b>${n?brl(v):'—'}</b>${n?ic('i-seta'):'<i></i>'}</button>`}
-function vFin(){if(!ehGestao())return '';finCarrega();const F=ui.fin,d=F&&F.d,topo='<h1 class="tela-h">Financeiro</h1>';
+function vFin(){if(!ehGestao())return '';finCarrega();if(fpTem())fpPega('fin2_cadastros',{});const F=ui.fin,d=F&&F.d,topo='<h1 class="tela-h">Financeiro</h1>'+(fpTem()?fpAbas():'');
+  if(fpTem()&&fpEst().aba!=='resumo')return topo+'<div class="fp">'+vFp()+'</div>';
   if(F&&F.sem)return topo+`<div class="vazio-box">${ic('i-lista')}<b>O financeiro ainda não está ligado</b><span>Ele usa a cópia do Conta Azul no banco do app.</span></div>`;
   if(!d)return topo+`<p class="dica">${F&&F.err?'Não consegui buscar agora. Confira a internet e tente de novo.':'Buscando…'}</p>`;
   const at=d.atualizado?new Date(d.atualizado).getTime():null;
@@ -5600,9 +5673,18 @@ const MM_ITENS=()=>[
   ['prod:fab','prod','Produtos da fábrica','i-camisa',()=>true,()=>mmCad('produtos')],
   ['prod:ca','prod','Produtos no Conta Azul','i-caixa',()=>mmTem('caProdutos'),()=>mmTela('prodca',{f:'todos'})],
   ['compras:lista','compras','Lista de compras','i-carrinho',()=>true,()=>A.compras()],
-  ['compras:pagar','compras','Contas a pagar','i-dinheiro',()=>finPode(),()=>mmFin('A pagar')],
+  ['compras:pagar','compras','Contas a pagar','i-dinheiro',()=>finPode(),()=>fpTem()?fpIr('pagar'):mmFin('A pagar')],
   ['compras:terc','compras','Terceirizados','i-caminhao',()=>true,()=>mmCad('forn')],
-  ['fin:resumo','fin','A receber e a pagar','i-dinheiro',()=>finPode(),()=>mmFin()],
+  ['fin:resumo','fin','A receber e a pagar','i-dinheiro',()=>finPode(),()=>{if(fpTem())fpEst().aba='resumo';mmFin()}],
+  ['fin:pagar','fin','Contas a pagar','i-dinheiro',()=>fpTem(),()=>fpIr('pagar')],
+  ['fin:receber','fin','Contas a receber','i-dinheiro',()=>fpTem(),()=>fpIr('receber')],
+  ['fin:extrato','fin','Extrato de movimentações','i-lista',()=>fpTem(),()=>fpIr('extrato')],
+  ['fin:fluxo','fin','Fluxo de caixa','i-grafico',()=>fpTem(),()=>fpIr('fluxo')],
+  ['fin:comp','fin','Visão de competência','i-hoje',()=>fpTem(),()=>fpIr('comp')],
+  ['fin:inad','fin','Inadimplentes','i-pessoas',()=>fpTem(),()=>fpIr('inad')],
+  ['fin:contas','fin','Contas e conciliação','i-caixareg',()=>fpTem(),()=>fpIr('contas')],
+  ['fin:hist','fin','Histórico do financeiro','i-relogio',()=>fpTem(),()=>fpIr('hist')],
+  ['fin:cad','fin','Categorias, centros e configurações','i-engr',()=>fpTem(),()=>fpIr('cad')],
   ['fin:caixa','fin','Entrou e saiu (caixa)','i-grafico',()=>finPode()&&mmTem('finCaixa'),()=>mmFin('Entrou e saiu')],
   ['fin:dre','fin','Resultado (DRE)','i-grafico',()=>finPode()&&mmTem('finDre'),()=>A.finDreAbre()],
   ['est:ins','est','Tecidos e aviamentos','i-rolo',()=>true,()=>mmCad('estoque')],
@@ -5734,7 +5816,7 @@ function renderTela(){RC={};aplicaCor();driveVolta();if(LINK_PED&&NV.pronto&&sta
   const sh=document.getElementById('sheet');const s=ui.sheet;
   if(!s){sh.innerHTML='';document.body.style.overflow='';return}
   const old=sh.querySelector('.sheet'),keep=old&&old.dataset.id===sheetId(s)?{top:old.scrollTop,x:[...old.querySelectorAll('.fx-wrap')].map(e=>[e.dataset.k,e.scrollLeft])}:null;
-  const html=({trello:sTrello,tipo:sTipoEd,troca:sTroca,maq:sMaq,pedido:()=>sPedido(s.id),prob:sProblema,novo:sNovo,ajuda:sAjuda,produto:()=>sProduto(s.p),etapa:sEtapa,nprod:sNovoProd,pes:sPesEd,forn:sFornEd,quem:sQuem,he:sHE,setor:sSetor,escEt:sEscEt,pausa:sPausa,div:sDiv,menu:sMenu,imp:sImp,cav:sCav,compras:sCompras,entregas:sEntregas,terc:sTerc,etEd:sEtEd,hora:sHora,impCli:sImpCli,mock:sMock,cli:sCli,doc:sDoc,ins:sIns,arqPick:sArqPick,seg:sSegLista,tipoCli:sTipoCli,fin:sFin,finCx:sFinCx,finDre:sFinDre,finVd:sFinVd,orc:sOrc}[s.t]||(()=>''))();
+  const html=({trello:sTrello,tipo:sTipoEd,troca:sTroca,maq:sMaq,pedido:()=>sPedido(s.id),prob:sProblema,novo:sNovo,ajuda:sAjuda,produto:()=>sProduto(s.p),etapa:sEtapa,nprod:sNovoProd,pes:sPesEd,forn:sFornEd,quem:sQuem,he:sHE,setor:sSetor,escEt:sEscEt,pausa:sPausa,div:sDiv,menu:sMenu,imp:sImp,cav:sCav,compras:sCompras,entregas:sEntregas,terc:sTerc,etEd:sEtEd,hora:sHora,impCli:sImpCli,mock:sMock,cli:sCli,doc:sDoc,ins:sIns,arqPick:sArqPick,seg:sSegLista,tipoCli:sTipoCli,fp:()=>'<div class="fp">'+sFp()+'</div>',fin:sFin,finCx:sFinCx,finDre:sFinDre,finVd:sFinVd,orc:sOrc}[s.t]||(()=>''))();
   sh.innerHTML=`<div class="sheet ${['pedido','produto'].includes(s.t)?'largo':''}" data-id="${esc(sheetId(s))}" role="dialog" aria-modal="true"><div class="wrap">${html}</div></div>`;document.body.style.overflow='hidden';
   if(keep){const n=sh.querySelector('.sheet');n.scrollTop=keep.top;keep.x.forEach(([k,x])=>{const e=n.querySelector(`.fx-wrap[data-k="${k}"]`);if(e)e.scrollLeft=x})}
   document.querySelectorAll('[aria-label]:not([title])').forEach(el=>el.title=el.getAttribute('aria-label'));
@@ -5768,7 +5850,496 @@ function wRead(){const w=ui.sheet?.w;if(!w)return;const fi=document.getElementBy
   document.querySelectorAll('[data-ptam]').forEach(i=>{const [k,j]=i.dataset.ptam.split('|').map(Number),x=w.itens[k]?.pers[j];if(x)x.tam=i.value.trim()||undefined});document.querySelectorAll('[data-pobs]').forEach(i=>{const [k,j]=i.dataset.pobs.split('|').map(Number),x=w.itens[k]?.pers[j];if(x)x.desc=i.value.trim()||undefined});
   const ob=document.getElementById('wObs');if(ob)w.obs=ob.value;const d=document.getElementById('wDt');if(d&&d.value){const[y,m,dd]=d.value.split('-').map(Number);w.entrega=new Date(y,m-1,dd,17).getTime()}}
 const togl=(a,v)=>{const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1)};
+/* (Financeiro próprio: ver o bloco acima de const A) */
+/* Financeiro próprio (migração 031; desenho e regras em docs/FINANCEIRO.md): contas a pagar e a receber, pagamentos (baixas), transferências,
+   extrato, fluxo de caixa, competência, inadimplentes, contas e conciliação com o extrato do banco (OFX), histórico e cadastros. Só gestão.
+   Cada gravação é uma função fin2_* no banco, que confere a gestão e registra o evento (fin.*) na mesma transação.
+   O app não paga, não recebe, não cobra e não manda mensagem a ninguém: "Informar pagamento" só registra o que já aconteceu.
+   Sem a migração 031 no banco (ou no modo sem Supabase), as abas não aparecem e o Financeiro continua como era. */
+const fpTem=()=>finPode()&&!!NV.db.ev.fin2&&!(ui.fp&&ui.fp.sem);
+const fpEst=()=>ui.fp||(ui.fp={aba:'resumo',L:{},f:{},sel:[]});
+const fpRpc=(fn,args)=>NV.db.ev.fin2(fn,args||{});
+const fpErr=e=>String((e&&e.message)||'Não consegui gravar agora. Confira a internet e tente de novo.').replace(/^.*?ERROR:\s*/,'');
+function fpPega(fn,args){const F=fpEst(),k=fn+'|'+JSON.stringify(args||{}),c=F.L[k];if(c&&!(c.velho&&!c.busy))return c;if(!c&&Object.keys(F.L).length>60)F.L={};
+  const n=c||(F.L[k]={});n.busy=true;n.velho=false;n.err=false;Promise.resolve().then(()=>fpRpc(fn,args)).then(d=>{n.d=d;if(d==null&&fn==='fin2_cadastros')F.sem=true})
+    .catch(e=>{if(e&&e.code==='sem-fin2')F.sem=true;n.err=true}).finally(()=>{n.busy=false;render()});return n}
+const fpInvalida=()=>{const F=fpEst();Object.values(F.L).forEach(c=>{c.velho=true})};
+const fpCad=()=>{const c=fpPega('fin2_cadastros',{});return c.d||null};
+const fpNum=v=>{if(typeof v==='number')return v;let s=String(v==null?'':v).trim().replace(/[R$\s]/g,'');if(!s)return 0;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=Number(s);return isFinite(n)?Math.round(n*100)/100:NaN};
+const fpVal=v=>v==null||v===''?'':String((+v).toFixed(2)).replace('.',',');
+const fpBrl=v=>{const n=+v||0;return (n<0?'− ':'')+brl(Math.abs(n))};
+const fpConta=id=>{const c=fpCad();return c&&(c.contas||[]).find(x=>x.id===id)||null};
+const fpSel=(id,rot,ops,val,vazio)=>`<select class="campo fp-c" data-fpi="${id}"${rot?` aria-label="${esc(rot)}"`:''}>${vazio!=null?`<option value="">${esc(vazio)}</option>`:''}${ops.map(([v,t])=>`<option value="${esc(v)}"${String(val||'')===String(v)?' selected':''}>${esc(t)}</option>`).join('')}</select>`;
+const fpIn=(id,val,tipo,extra)=>`<input class="campo fp-c" data-fpi="${id}" type="${tipo||'text'}" value="${esc(val==null?'':val)}"${tipo==='text'||!tipo?' autocomplete="off"':''}${extra||''}>`;
+const fpCats=(tipo,so)=>{const c=fpCad();if(!c)return [];const C=(c.categorias||[]).filter(x=>x.tipo===tipo&&(!so||x.ativo));const pais=C.filter(x=>!x.pai);
+  const out=[];pais.sort((a,b)=>a.nome.localeCompare(b.nome)).forEach(p=>{const fil=C.filter(x=>x.pai===p.id).sort((a,b)=>a.nome.localeCompare(b.nome));out.push([p.id,p.nome]);fil.forEach(x=>out.push([x.id,'   '+x.nome]))});
+  C.filter(x=>x.pai&&!pais.some(p=>p.id===x.pai)).forEach(x=>out.push([x.id,x.nome]));return out};
+const fpCcs=()=>{const c=fpCad();return c?(c.centros||[]).filter(x=>x.ativo).map(x=>[x.id,(x.codigo?x.codigo+' · ':'')+x.nome]):[]};
+const fpContasOp=(todas)=>{const c=fpCad();return c?(c.contas||[]).filter(x=>todas||x.ativo).map(x=>[x.id,x.nome+(x.ativo?'':' (inativa)')]):[]};
+const FP_TIPOS_CONTA=[['corrente','Conta corrente'],['poupanca','Poupança'],['caixinha','Caixinha'],['dinheiro','Dinheiro em espécie'],['cartao','Cartão de crédito'],['investimento','Investimento'],['recebimento','Maquininha ou meio de recebimento'],['outra','Outra']];
+const FP_FORMAS=['Pix','Dinheiro','Boleto bancário','Transferência','Cartão de crédito','Cartão de débito','Cheque','Débito automático','Outra'];
+const fpSit=(x,rec)=>x.situacao==='quitada'?[rec?'Recebido':'Pago','u-ok']:x.situacao==='perda'?['Perda','fp-cinza']:x.situacao==='renegociada'?['Renegociada','fp-cinza']
+  :x.vencida?[x.situacao==='parcial'?'Parcial, vencida':'Vencida','fp-ruim']:x.agendado?['Agendado','u-warn']:x.situacao==='parcial'?['Parcial','u-warn']:['Em aberto','fp-cinza'];
+const fpPill=(x,rec)=>{const [t,c]=fpSit(x,rec);return `<span class="pill ${c}">${t}</span>`};
+const fpMesNav=(mes,acao,extra)=>`<div class="fin-mes"><button class="mbtn neutro2" data-a="${acao}" data-v="-1"${extra||''} aria-label="Anterior">‹</button><b>${finMesRot(mes)}</b><button class="mbtn neutro2" data-a="${acao}" data-v="1"${extra||''} aria-label="Seguinte">›</button></div>`;
+const fpFaixa=f=>f.de&&f.ate?[f.de,f.ate]:finMesFaixa(f.mes||finMesHoje());
+const fpF=aba=>{const F=fpEst();aba=aba||F.aba;return F.f[aba]||(F.f[aba]={mes:finMesHoje(),q:'',sit:'',contas:[]})};
+const fpBusca=(f,ph)=>`<input class="campo fp-c fp-busca" data-fpf="q" type="search" placeholder="${esc(ph)}" value="${esc(f.q||'')}" aria-label="${esc(ph)}">`;
+const fpPeriodo=f=>`${f.de?`<div class="fp-per"><label>De <input class="campo fp-c" type="date" data-fpf="de" value="${esc(f.de)}"></label><label>Até <input class="campo fp-c" type="date" data-fpf="ate" value="${esc(f.ate)}"></label><button class="mbtn neutro2" data-a="fpPerMes">Voltar ao mês</button></div>`
+  :fpMesNav(f.mes,'fpMes')+'<button class="fp-link" data-a="fpPerDatas">Escolher outras datas</button>'}`;
+const fpCarregando=c=>`<p class="dica">${c&&c.err?'Não consegui buscar agora. Confira a internet e tente de novo.':'Buscando…'}</p>`;
+const FP_ABAS=[['resumo','Resumo'],['pagar','A pagar'],['receber','A receber'],['extrato','Extrato'],['fluxo','Fluxo de caixa'],['comp','Competência'],['inad','Inadimplentes'],['contas','Contas e conciliação'],['hist','Histórico'],['cad','Cadastros']];
+function fpAbas(){const F=fpEst();return `<nav class="fp-abas" aria-label="Partes do financeiro">${FP_ABAS.map(([k,t])=>`<button class="depc" data-a="fpAba" data-v="${k}" aria-pressed="${F.aba===k}">${t}</button>`).join('')}</nav>`}
+function fpAviso(){const c=fpCad();if(!c||!c.config||c.config.fonte!=='conta_azul')return '';
+  return `<p class="sub-l fp-fonte">${ic('i-alerta')}<span>O Conta Azul ainda é o oficial: o que veio de lá só muda lá (o app traz a mudança). O que você lança aqui é do app.</span></p>`}
+function vFp(){const F=fpEst(),c=fpPega('fin2_cadastros',{});if(!c.d)return fpCarregando(c);
+  return fpAviso()+({pagar:()=>vFpParc('despesa'),receber:()=>vFpParc('receita'),extrato:vFpExtrato,fluxo:vFpFluxo,comp:vFpComp,inad:vFpInad,contas:vFpContas,hist:vFpHist,cad:vFpCad}[F.aba]||(()=>''))()}
+
+/* ---- A pagar / A receber ---- */
+function vFpParc(tipo){const rec=tipo==='receita',f=fpF(),[de,ate]=fpFaixa(f),F=fpEst();
+  const args=F.ultArgs={p:{tipo,de,ate,q:f.q||'',situacao:f.sit||'',contas:f.contas||[],categoria:f.cat||'',centro:f.cc||''}},c=fpPega('fin2_parcelas',args),d=c.d;
+  const sits=[['','Todas'],['vencidos','Vencidas'],['hoje','Vencem hoje'],['avencer','A vencer'],['pagos',rec?'Recebidas':'Pagas'],['agendados','Agendadas']];
+  let h=`<div class="fp-topo"><button class="mbtn fp-novo" data-a="fpNovo" data-v="${tipo}">${ic('i-mais')}${rec?'Nova receita':'Nova despesa'}</button></div>`+fpPeriodo(f)+fpBusca(f,'Buscar por nome, descrição, código ou valor');
+  h+=`<details class="fp-filtros"${f.cat||f.cc||(f.contas||[]).length?' open':''}><summary>Mais filtros</summary><div class="fp-g2">
+    <label>Conta ${fpSel('','Conta',fpContasOp(true),(f.contas||[])[0],'Todas as contas').replace('data-fpi=""','data-fpf="conta"')}</label>
+    <label>Categoria ${fpSel('','Categoria',fpCats(tipo),f.cat,'Todas').replace('data-fpi=""','data-fpf="cat"')}</label>
+    <label>Centro de custo ${fpSel('','Centro de custo',fpCcs(),f.cc,'Todos').replace('data-fpi=""','data-fpf="cc"')}</label></div></details>`;
+  if(!d)return h+fpCarregando(c);
+  const t=d.totais||{},card=(k,rot,v,cls)=>`<button class="fp-tot${cls?' '+cls:''}" data-a="fpSit" data-v="${k}" aria-pressed="${f.sit===k}"><small>${rot}</small><b>${brl(+v||0)}</b></button>`;
+  h+=`<div class="fp-tots">${card('vencidos','Vencidos',t.vencidos,+t.vencidos?'ruim':'')}${card('hoje','Vencem hoje',t.hoje)}${card('avencer','A vencer',t.avencer)}${card('pagos',rec?'Recebidos':'Pagos',t.pagos,'boa')}${card('','Total do período',t.total)}</div>`;
+  h+=`<div class="linha-dep fp-sits">${sits.map(([k,r])=>`<button class="depc" data-a="fpSit" data-v="${k}" aria-pressed="${(f.sit||'')===k}">${r}</button>`).join('')}</div>`;
+  const L=d.lista||[];F.sel=(F.sel||[]).filter(id=>L.some(x=>x.id===id&&x.livre));
+  if(!L.length)return h+`<div class="vazio-box">${ic('i-lista')}<b>Nada aqui</b><span>${f.q||f.sit?'Mude a busca ou os filtros.':'Nenhuma conta '+(rec?'a receber':'a pagar')+' neste período.'}</span></div>`;
+  const livres=L.filter(x=>x.livre&&+x.saldo>0);
+  h+=`<p class="sub-l">${d.achados>L.length?`Mostrando ${L.length} de ${d.achados}. `:''}${L.length} ${L.length===1?'parcela':'parcelas'}${livres.length?` · <button class="fp-link" data-a="fpSelTodas">${F.sel.length===livres.length?'Desmarcar todas':'Marcar todas em aberto'}</button>`:''}</p>`;
+  h+=L.map(x=>fpLinhaP(x,rec,F.sel.includes(x.id))).join('');
+  if(F.sel.length){const tot=L.filter(x=>F.sel.includes(x.id)).reduce((a,x)=>a+(+x.saldo||0),0);
+    h+=`<div class="fp-lote" role="region" aria-label="Ações com as escolhidas"><b>${F.sel.length} ${F.sel.length===1?'escolhida':'escolhidas'} · ${brl(tot)}</b><div class="linha-dep">
+      <button class="mbtn" data-a="fpLote" data-v="pagar">${ic('i-check')}${rec?'Informar recebimento':'Informar pagamento'}</button>
+      <button class="mbtn neutro2" data-a="fpLote" data-v="agendar">Agendar</button><button class="mbtn neutro2" data-a="fpLote" data-v="desagendar">Tirar agendamento</button>
+      <button class="mbtn neutro2" data-a="fpLote" data-v="datas">Mudar vencimento</button><button class="mbtn neutro2" data-a="fpLote" data-v="conta">Mudar conta</button>
+      <button class="mbtn neutro2" data-a="fpSelLimpa">Desmarcar</button></div></div>`}
+  return h}
+function fpLinhaP(x,rec,sel){const pode=x.livre&&+x.saldo>0;
+  return `<div class="fp-p">${pode?`<button class="fp-ck" data-a="fpSel" data-v="${x.id}" aria-pressed="${sel}" aria-label="Escolher ${esc(x.descricao)}">${ic('i-check')}</button>`:'<span class="fp-ck0"></span>'}
+    <button class="fp-pl" data-a="fpLancAbre" data-v="${x.lancamento_id}"><span class="fp-pt"><b>${esc(x.pessoa||x.descricao||'Sem nome')}</b><small>${esc(x.pessoa?x.descricao:'')}${x.de_n>1?` · parcela ${x.n} de ${x.de_n}`:''}${x.rec_total?` · ${x.rec_n} de ${x.rec_total}`:''}${(x.categorias||[]).length?' · '+esc(x.categorias.join(', ')):''}</small>
+      <small>Vence ${finData(x.vencimento)}${x.conta?' · '+esc(x.conta):''}${x.origem==='conta_azul'?' · Conta Azul':''}${x.dda?' · DDA':''}</small></span>
+      <span class="fp-pv"><b>${brl(+x.saldo>0?x.saldo:x.valor)}</b>${+x.pago>0&&+x.saldo>0?`<small>de ${brl(x.valor)}</small>`:''}${fpPill(x,rec)}</span></button></div>`}
+
+/* ---- detalhe do lançamento (folha) ---- */
+function sFp(){const s=ui.sheet;return ({lanc:sFpLanc,novo:sFpNovo,baixa:sFpBaixa,transf:sFpTransf,conta:sFpConta,banco:sFpBanco,cat:sFpCat,cc:sFpCc,parc:sFpParcEd,edit:sFpEdit,reneg:sFpReneg,lote:sFpLote,estorno:sFpEstorno,contato:sFpContato}[s.k]||(()=>voltar()))()}
+const fpErroBox=s=>s.err?`<div class="aviso" role="alert">${ic('i-alerta')}${esc(s.err)}</div>`:'';
+function sFpLanc(){const s=ui.sheet,c=fpPega('fin2_lancamento',{p_id:s.id}),d=c.d;
+  if(!d)return voltar()+fpCarregando(c);const l=d.lancamento,rec=l.tipo==='receita',livre=l.livre;
+  const ativas=(d.baixas||[]).filter(b=>!b.estornada_em);
+  let h=voltar()+`<h1>${esc(l.descricao||'Sem descrição')}</h1><p class="sub-l">${rec?'Receita':'Despesa'}${l.pessoa_nome?' · '+esc(l.pessoa_nome):''} · competência ${finData(l.competencia)}${l.ref_codigo?' · '+esc(l.ref_codigo):''}${l.recorrencia_id?` · repete (${l.rec_n} de ${l.rec_total})`:''}</p>`;
+  if(!livre)h+=`<p class="sub-l fp-fonte">${ic('i-alerta')}<span>Lançado no Conta Azul. Para mudar, use o Conta Azul: o app traz a mudança.</span></p>`;
+  if(l.excluido_em)h+=`<p class="aviso">${ic('i-alerta')}Excluído em ${finData(String(l.excluido_em).slice(0,10))}${l.excluido_motivo?': '+esc(l.excluido_motivo):''}</p>`;
+  h+=`<div class="card"><div class="fat-c"><span>Valor total</span><b>${brl(l.valor)}</b></div>${(d.rateio||[]).map(r=>`<div class="fat-c"><span>${esc(r.categoria||'Sem categoria')}<small>${esc(r.centro||'sem centro de custo')}</small></span><b>${brl(r.valor)}</b></div>`).join('')}${l.obs?`<p class="dica">${esc(l.obs)}</p>`:''}</div>`;
+  h+='<h2 class="fp-h2">Parcelas</h2>'+(d.parcelas||[]).map(p=>`<div class="card fp-parc"><div class="fp-ph"><span><b>${p.de_n>1?`Parcela ${p.n} de ${p.de_n}`:'Parcela única'}</b><small>Vence ${finData(p.vencimento)}${p.previsao&&p.previsao!==p.vencimento?` · previsão ${finData(p.previsao)}`:''}${p.conta?' · '+esc(p.conta):''}${p.forma?' · '+esc(p.forma):''}</small></span>${fpPill(p,rec)}</div>
+      <div class="fat-c"><span>Valor</span><b>${brl(p.valor)}</b></div>${+p.pago>0?`<div class="fat-c"><span>${rec?'Já recebido':'Já pago'} (sem juros e multa)</span><b>${brl(p.pago)}</b></div><div class="fat-c"><span>Falta</span><b>${brl(p.saldo)}</b></div>`:''}
+      ${livre&&!l.excluido_em?`<div class="linha-dep">${+p.saldo>0?`<button class="mbtn" data-a="fpBaixaAbre" data-v="${p.id}">${ic('i-check')}${rec?'Informar recebimento':'Informar pagamento'}</button>`:''}
+        <button class="mbtn neutro2" data-a="fpParcEd" data-v="${p.id}">Mudar vencimento, valor ou conta</button>
+        ${+p.saldo>0?`<button class="mbtn neutro2" data-a="fpAgendar" data-v="${p.id}" data-on="${p.agendado?0:1}">${p.agendado?'Tirar agendamento':'Marcar como agendado'}</button>`:''}
+        ${rec&&+p.saldo>0&&p.vencida?`<button class="mbtn neutro2" data-a="fpPerda" data-v="${p.id}">Dar como perda</button>`:''}</div>`:''}</div>`).join('');
+  if((d.baixas||[]).length)h+='<h2 class="fp-h2">Pagamentos informados</h2><div class="card">'+d.baixas.map(b=>{const extra=[+b.juros?'juros '+brl(b.juros):'',+b.multa?'multa '+brl(b.multa):'',+b.desconto?'desconto '+brl(b.desconto):'',+b.taxa?'tarifa '+brl(b.taxa):''].filter(Boolean).join(' · ');
+    const tipoB=b.tipo==='perda'?'Perda (sem dinheiro)':b.tipo==='renegociacao'?'Renegociada (sem dinheiro)':(rec?'Recebido':'Pago');
+    return `<div class="fat-c${b.estornada_em?' fp-est':''}"><span>${tipoB} em ${finData(b.data)}${b.de_n>1||d.parcelas.length>1?` · parcela ${b.n}`:''}<small>${esc(b.conta||'')}${b.forma?' · '+esc(b.forma):''}${b.origem==='conciliacao'?' · pela conciliação':''}${b.conciliada?' · conciliado com o banco':''}</small>${extra?`<small>${extra}</small>`:''}${b.estornada_em?`<small><b>Estornado</b>${b.estorno_motivo?': '+esc(b.estorno_motivo):''}</small>`:''}</span>
+      <b>${b.tipo==='pagamento'?brl(b.total):brl(b.valor)}</b></div>${livre&&!b.estornada_em?`<button class="mbtn neutro2 fp-mini" data-a="fpEstornoAbre" data-v="${b.id}">Estornar</button>`:''}`}).join('')+'</div>';
+  if(livre&&!l.excluido_em){h+=`<div class="linha-dep fp-acoes"><button class="mbtn neutro2" data-a="fpEditAbre" data-v="${l.id}">Corrigir lançamento</button>`;
+    const venc=(d.parcelas||[]).filter(p=>+p.saldo>0&&p.vencida);if(rec&&venc.length)h+=`<button class="mbtn neutro2" data-a="fpRenegAbre" data-v="${venc.map(p=>p.id).join(',')}">Renegociar as vencidas</button>`;
+    if(!ativas.length&&l.ref_origem!=='VENDA')h+=`<button class="mbtn neutro2 fp-perigo" data-a="fpExcluir" data-v="${l.id}" data-rec="${l.recorrencia_id?1:0}">Excluir</button>`;h+='</div>';
+    if(ativas.length)h+='<p class="dica">Para excluir, estorne antes os pagamentos informados.</p>'}
+  if((d.historico||[]).length)h+='<h2 class="fp-h2">Histórico</h2>'+d.historico.slice(0,30).map(e=>`<p class="dica fp-hl">${fpQuando(e.ts)} · ${esc(fpQuem(e.usuario))} · ${esc(EV_TIPOS[e.tipo]||e.tipo)}${e.q!=null?' · '+brl(e.q):''}${e.dados&&e.dados.motivo?' · '+esc(e.dados.motivo):''}</p>`).join('');
+  return h}
+const fpQuem=id=>{const u=(state.usuarios||[]).find(x=>x.id===id);return u?u.nome:id==='banco'?'automático':(id||'')};
+const fpQuando=ts=>{const t=new Date(ts).getTime();return isFinite(t)?fD(t)+' '+tsHm(t):''};
+
+/* ---- novo lançamento ---- */
+function fpNovoParcs(f){const v=fpNum(f.valor),n=Math.max(1,Math.min(120,parseInt(f.n)||1));if(!(v>0)||!f.vencimento)return [];const parte=Math.floor(v/n*100)/100;let acum=0;const out=[];
+  for(let i=0;i<n;i++){let dt=new Date(f.vencimento+'T12:00:00');if(f.intervalo==='mensal'){const d0=dt.getDate();dt.setDate(1);dt.setMonth(dt.getMonth()+i);const ult=new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate();dt.setDate(Math.min(d0,ult))}else dt.setDate(dt.getDate()+i*Math.max(1,parseInt(f.intervalo)||30));
+    const val=i===n-1?Math.round((v-acum)*100)/100:Math.round(v/n*100)/100;acum=Math.round((acum+val)*100)/100;out.push({vencimento:dt.toISOString().slice(0,10),valor:val})}return out}
+function fpParcsHtml(f){if(!f.parcs)f.parcsAuto=fpNovoParcs(f);const P=f.parcs||f.parcsAuto||[];if(!P.length)return '';
+  return `<div class="rotulo">Parcelas (dá para mudar data e valor)</div>${P.map((p,i)=>`<div class="fp-parcl"><span>${i+1}ª</span><input class="campo fp-c" type="date" data-fpparc="${i}|vencimento" value="${p.vencimento}" aria-label="Vencimento da parcela ${i+1}"><input class="campo fp-c" inputmode="decimal" data-fpparc="${i}|valor" value="${fpVal(p.valor)}" aria-label="Valor da parcela ${i+1}"></div>`).join('')}
+    ${f.parcs?'<button class="fp-link" data-a="fpParcsRefaz">Refazer as parcelas iguais</button>':''}`}
+function fpRatSomaHtml(f){if(!f.rat)return '';const soma=f.rat.reduce((a,r)=>a+(fpNum(r.valor)||0),0),v=fpNum(f.valor)||0;
+  return `Soma: <b>${brl(soma)}</b> de ${brl(v)}${Math.abs(soma-v)>0.004?' · <b class="ruim">tem que fechar o valor total</b>':''}`}
+function sFpNovo(){const s=ui.sheet,f=s.f,rec=f.tipo==='receita',cad=fpCad();if(!cad)return voltar('Cancelar')+'<p class="dica">Buscando…</p>';
+  let h=voltar('Cancelar')+`<h1>${rec?'Nova receita':'Nova despesa'}</h1>`;
+  if(s.banco)h+=`<p class="sub-l">Do extrato do banco: ${finData(s.banco.data)} · ${esc(s.banco.descricao||'')} · <b>${fpBrl(s.banco.valor)}</b></p>`;
+  h+=`<div class="rotulo">Descrição</div>${fpIn('descricao',f.descricao)}
+    <div class="rotulo">${rec?'Cliente':'Fornecedor'} (se tiver)</div>${fpIn('pessoa_nome',f.pessoa_nome)}`;
+  if(!s.banco)h+=`<div class="fp-g2"><label><span class="rotulo">Valor total</span>${fpIn('valor',f.valor,'text',' inputmode="decimal" placeholder="0,00"')}</label><label><span class="rotulo">Competência</span>${fpIn('competencia',f.competencia,'date')}</label></div>`;
+  else h+=`<div class="rotulo">Competência</div>${fpIn('competencia',f.competencia,'date')}`;
+  h+=`<p class="dica">Competência é quando a ${rec?'venda':'despesa'} aconteceu (entra no resultado do mês). O vencimento é quando o dinheiro deve entrar ou sair.</p>`;
+  const cats=fpCats(f.tipo,true),ccs=fpCcs();
+  if(!f.rat){h+=`<div class="fp-g2"><label><span class="rotulo">Categoria</span>${fpSel('categoria_id','Categoria',cats,f.categoria_id,'Escolha')}</label><label><span class="rotulo">Centro de custo</span>${fpSel('centro_id','Centro de custo',ccs,f.centro_id,'Nenhum')}</label></div>
+    ${s.banco?'':'<button class="fp-link" data-a="fpRat" data-v="1">Dividir em mais de uma categoria</button>'}`}
+  else{h+='<div class="rotulo">Divisão por categoria e centro de custo</div>'+f.rat.map((r,i)=>`<div class="fp-rat">${fpSel('','Categoria',cats,r.categoria_id,'Categoria').replace('data-fpi=""',`data-fprat="${i}|categoria_id"`)}${fpSel('','Centro de custo',ccs,r.centro_id,'Sem centro').replace('data-fpi=""',`data-fprat="${i}|centro_id"`)}<input class="campo fp-c" data-fprat="${i}|valor" inputmode="decimal" value="${esc(r.valor||'')}" placeholder="0,00" aria-label="Valor"><button class="mbtn neutro2" data-a="fpRatTira" data-v="${i}" aria-label="Tirar esta linha">×</button></div>`).join('')
+    +`<p class="dica" id="fpRatSoma">${fpRatSomaHtml(f)}</p><div class="linha-dep"><button class="mbtn neutro2" data-a="fpRat" data-v="mais">${ic('i-mais')}Mais uma linha</button><button class="mbtn neutro2" data-a="fpRat" data-v="0">Uma categoria só</button></div>`}
+  if(!s.banco){const modos=[['avista','À vista'],['parcelado','Parcelado'],['recorrente','Repete todo mês ou ano']];
+    h+=`<div class="rotulo">Como vai ${rec?'receber':'pagar'}</div><div class="linha-dep">${modos.map(([k,t])=>`<button class="depc" data-a="fpModo" data-v="${k}" aria-pressed="${f.modo===k}">${t}</button>`).join('')}</div>`;
+    h+=`<div class="fp-g2"><label><span class="rotulo">${f.modo==='avista'?'Vencimento':'1º vencimento'}</span>${fpIn('vencimento',f.vencimento,'date')}</label><label><span class="rotulo">Conta</span>${fpSel('conta_id','Conta',fpContasOp(),f.conta_id,'Escolha')}</label></div>
+      <div class="rotulo">Forma de pagamento</div>${fpSel('forma','Forma de pagamento',FP_FORMAS.map(x=>[x,x]),f.forma,'Não informar')}`;
+    if(f.modo==='parcelado'){h+=`<div class="fp-g2"><label><span class="rotulo">Quantas parcelas</span>${fpIn('n',f.n,'number',' min="2" max="120" data-fpr="1"')}</label><label><span class="rotulo">Intervalo</span>${fpSel('intervalo','Intervalo',[['30','A cada 30 dias'],['mensal','Todo mês no mesmo dia'],['15','A cada 15 dias'],['7','Toda semana']],f.intervalo)}</label></div>`;
+      h+=`<div id="fpParcsBox">${fpParcsHtml(f)}</div>`}
+    if(f.modo==='recorrente')h+=`<div class="fp-g2"><label><span class="rotulo">Quantas vezes</span>${fpIn('vezes',f.vezes,'number',' min="2" max="120"')}</label><label><span class="rotulo">Repete</span>${fpSel('periodo','Repete',[['mensal','Todo mês'],['anual','Todo ano']],f.periodo)}</label></div><p class="dica">O app cria todas as vezes agora (cada uma com sua competência). Dá para corrigir ou excluir "esta e as próximas" depois.</p>`;
+    if(f.modo==='avista')h+=`<button class="depc fp-pago" data-a="fpPagoTog" aria-pressed="${!!f.pago}">${ic('i-check')}Já foi ${rec?'recebido':'pago'}</button>${f.pago?`<div class="rotulo">Data do ${rec?'recebimento':'pagamento'}</div>${fpIn('data_pagamento',f.data_pagamento,'date')}`:''}`}
+  h+=`<details class="fp-filtros"${f.ref_codigo||f.obs?' open':''}><summary>Código e observação</summary><div class="rotulo">Código (nota, pedido, contrato)</div>${fpIn('ref_codigo',f.ref_codigo)}<div class="rotulo">Observação</div><textarea class="campo fp-c" data-fpi="obs" rows="2">${esc(f.obs||'')}</textarea></details>`;
+  if(s.dup&&s.dup.length)h+=`<div class="card fp-dup"><b>${ic('i-alerta')}Já tem lançamento parecido</b>${s.dup.map(x=>`<p class="dica">${esc(x.descricao)}${x.pessoa?' · '+esc(x.pessoa):''} · vence ${finData(x.vencimento)} · ${brl(x.valor)}${x.origem==='conta_azul'?' · Conta Azul':''}</p>`).join('')}<p class="dica">Confira para não lançar duas vezes.</p></div>`;
+  h+=fpErroBox(s)+`<div class="acoes"><button class="big go" data-a="fpNovoOk"${ui.fpBusy?' disabled':''}>${ic('i-check')}${s.dup&&s.dup.length?'Lançar mesmo assim':'Salvar'}</button></div>`;
+  return h}
+
+/* ---- informar pagamento (baixa) ---- */
+function fpBxHtml(s){const f=s.f,p=s.p,rec=p.tipo==='receita',v=fpNum(f.valor)||0,j=fpNum(f.juros)||0,m=fpNum(f.multa)||0,dsc=fpNum(f.desconto)||0,tx=fpNum(f.taxa)||0,tot=v+j+m-dsc,liq=rec?tot-tx:tot+tx;
+  return `${v>0&&v<+p.saldo?`<p class="dica">Pagamento parcial: depois dele ainda faltam <b>${brl(+p.saldo-v)}</b>.</p>`:''}<div class="card fp-conta"><div class="fat-c"><span>Total ${rec?'recebido':'pago'}<small>parcela + juros + multa − desconto</small></span><b>${brl(tot)}</b></div>${tx?`<div class="fat-c"><span>${rec?'Entra':'Sai'} na conta<small>${rec?'menos':'mais'} a tarifa</small></span><b>${brl(liq)}</b></div>`:''}</div>`}
+function sFpBaixa(){const s=ui.sheet,f=s.f,p=s.p,rec=p.tipo==='receita',j=fpNum(f.juros)||0,m=fpNum(f.multa)||0,dsc=fpNum(f.desconto)||0,tx=fpNum(f.taxa)||0;
+  return voltar('Cancelar')+`<h1>${rec?'Informar recebimento':'Informar pagamento'}</h1><p class="sub-l">${esc(p.descricao||'')}${p.pessoa?' · '+esc(p.pessoa):''}${p.de_n>1?` · parcela ${p.n} de ${p.de_n}`:''} · vence ${finData(p.vencimento)} · falta <b>${brl(p.saldo)}</b></p>
+    <div class="fp-g2"><label><span class="rotulo">Quanto da parcela</span>${fpIn('valor',f.valor,'text',' inputmode="decimal" data-fpr="1"')}</label><label><span class="rotulo">Data</span>${fpIn('data',f.data,'date')}</label></div>
+    <div class="fp-g2"><label><span class="rotulo">Conta</span>${fpSel('conta_id','Conta',fpContasOp(),f.conta_id,'Escolha')}</label><label><span class="rotulo">Forma</span>${fpSel('forma','Forma',FP_FORMAS.map(x=>[x,x]),f.forma,'Não informar')}</label></div>
+    <details class="fp-filtros"${j||m||dsc||tx?' open':''}><summary>Juros, multa, desconto e tarifa</summary><div class="fp-g2">
+      <label><span class="rotulo">Juros</span>${fpIn('juros',f.juros,'text',' inputmode="decimal" data-fpr="1" placeholder="0,00"')}</label><label><span class="rotulo">Multa</span>${fpIn('multa',f.multa,'text',' inputmode="decimal" data-fpr="1" placeholder="0,00"')}</label>
+      <label><span class="rotulo">Desconto</span>${fpIn('desconto',f.desconto,'text',' inputmode="decimal" data-fpr="1" placeholder="0,00"')}</label><label><span class="rotulo">Tarifa do banco</span>${fpIn('taxa',f.taxa,'text',' inputmode="decimal" data-fpr="1" placeholder="0,00"')}</label></div></details>
+    <div id="fpBxBox">${fpBxHtml(s)}</div>
+    <div class="rotulo">Observação</div>${fpIn('obs',f.obs)}
+    <p class="dica">Isto só registra no app o que já aconteceu. O app não paga nem recebe nada no banco.</p>
+    ${fpErroBox(s)}<div class="acoes"><button class="big go" data-a="fpBaixaOk"${ui.fpBusy?' disabled':''}>${ic('i-check')}Salvar</button></div>`}
+function sFpEstorno(){const s=ui.sheet;return voltar('Cancelar')+`<h1>Estornar pagamento</h1><p class="sub-l">O pagamento fica guardado, marcado como estornado, e a parcela volta a ficar em aberto. Se ele estava conciliado com o banco, a conciliação é desfeita.</p>
+  <div class="rotulo">Motivo</div>${fpIn('motivo',s.f.motivo)}${fpErroBox(s)}<div class="acoes"><button class="big go" data-a="fpEstornoOk"${ui.fpBusy?' disabled':''}>${ic('i-check')}Estornar</button></div>`}
+function sFpContato(){const s=ui.sheet,p=s.p;return voltar('Cancelar')+`<h1>Registrar contato</h1><p class="sub-l">${esc(p.pessoa||'')}${p.descricao?' · '+esc(p.descricao):''}${p.saldo?' · '+brl(p.saldo):''}</p>
+  <p class="dica">Anote que você falou com o cliente. A conta passa para "em andamento". O app não manda nada ao cliente.</p>
+  <div class="rotulo">O que foi combinado (se quiser)</div><textarea class="campo fp-c" data-fpi="obs" rows="3">${esc(s.f.obs||'')}</textarea>
+  ${fpErroBox(s)}<div class="acoes"><button class="big go" data-a="fpContatoOk"${ui.fpBusy?' disabled':''}>${ic('i-check')}Salvar</button></div>`}
+function sFpParcEd(){const s=ui.sheet,f=s.f,p=s.p;
+  return voltar('Cancelar')+`<h1>Mudar parcela</h1><p class="sub-l">${esc(p.descricao||'')}${p.de_n>1?` · parcela ${p.n} de ${p.de_n}`:''}</p>
+    <div class="fp-g2"><label><span class="rotulo">Vencimento</span>${fpIn('vencimento',f.vencimento,'date')}</label><label><span class="rotulo">Previsão de ${p.tipo==='receita'?'receber':'pagar'}</span>${fpIn('previsao',f.previsao,'date')}</label></div>
+    <div class="fp-g2"><label><span class="rotulo">Valor</span>${fpIn('valor',f.valor,'text',' inputmode="decimal"'+(p.dda?' disabled':''))}</label><label><span class="rotulo">Conta</span>${fpSel('conta_id','Conta',fpContasOp(),f.conta_id,'Escolha')}</label></div>
+    <div class="rotulo">Forma</div>${fpSel('forma','Forma',FP_FORMAS.map(x=>[x,x]),f.forma,'Não informar')}
+    ${+p.pago>0?`<p class="dica">Já foi ${p.tipo==='receita'?'recebido':'pago'} ${brl(p.pago)}: o valor não pode ficar menor que isso.</p>`:''}
+    <p class="dica">Mudar o valor muda o total do lançamento; a divisão por categoria acompanha na mesma proporção.</p>
+    ${fpErroBox(s)}<div class="acoes"><button class="big go" data-a="fpParcOk"${ui.fpBusy?' disabled':''}>${ic('i-check')}Salvar</button></div>`}
+function sFpEdit(){const s=ui.sheet,f=s.f,cats=fpCats(f.tipo,true);
+  return voltar('Cancelar')+`<h1>Corrigir lançamento</h1>
+    <div class="rotulo">Descrição</div>${fpIn('descricao',f.descricao)}<div class="rotulo">${f.tipo==='receita'?'Cliente':'Fornecedor'}</div>${fpIn('pessoa_nome',f.pessoa_nome)}
+    <div class="fp-g2"><label><span class="rotulo">Competência</span>${fpIn('competencia',f.competencia,'date')}</label><label><span class="rotulo">Código</span>${fpIn('ref_codigo',f.ref_codigo)}</label></div>
+    ${f.umaCat?`<div class="fp-g2"><label><span class="rotulo">Categoria</span>${fpSel('categoria_id','Categoria',cats,f.categoria_id,'Escolha')}</label><label><span class="rotulo">Centro de custo</span>${fpSel('centro_id','Centro de custo',fpCcs(),f.centro_id,'Nenhum')}</label></div>`:'<p class="dica">Este lançamento está dividido em várias categorias: a divisão continua como está.</p>'}
+    <div class="rotulo">Observação</div><textarea class="campo fp-c" data-fpi="obs" rows="2">${esc(f.obs||'')}</textarea>
+    ${f.rec?`<div class="rotulo">Repete: aplicar em</div><div class="linha-dep"><button class="depc" data-a="fpProx" data-v="0" aria-pressed="${!f.proximas}">Só neste</button><button class="depc" data-a="fpProx" data-v="1" aria-pressed="${!!f.proximas}">Neste e nos próximos</button></div>`:''}
+    ${fpErroBox(s)}<div class="acoes"><button class="big go" data-a="fpEditOk"${ui.fpBusy?' disabled':''}>${ic('i-check')}Salvar</button></div>`}
+function sFpReneg(){const s=ui.sheet,f=s.f;
+  return voltar('Cancelar')+`<h1>Renegociar</h1><p class="sub-l">${s.ids.length} ${s.ids.length===1?'parcela vencida':'parcelas vencidas'} · total <b>${brl(s.total)}</b>. As originais ficam "renegociadas" (sem dinheiro) e nasce um lançamento novo com as parcelas combinadas, fora da competência para não contar duas vezes.</p>
+    <div class="fp-g2"><label><span class="rotulo">Em quantas parcelas</span>${fpIn('n',f.n,'number',' min="1" max="60"')}</label><label><span class="rotulo">1º vencimento</span>${fpIn('vencimento',f.vencimento,'date')}</label></div>
+    <div class="fp-g2"><label><span class="rotulo">Intervalo</span>${fpSel('intervalo','Intervalo',[['mensal','Todo mês'],['30','A cada 30 dias'],['15','A cada 15 dias'],['7','Toda semana']],f.intervalo)}</label><label><span class="rotulo">Conta</span>${fpSel('conta_id','Conta',fpContasOp(),f.conta_id,'Escolha')}</label></div>
+    <div class="rotulo">Descrição</div>${fpIn('descricao',f.descricao)}
+    <p class="dica">Juros e multa da renegociação: informe no recebimento de cada parcela.</p>
+    ${fpErroBox(s)}<div class="acoes"><button class="big go" data-a="fpRenegOk"${ui.fpBusy?' disabled':''}>${ic('i-check')}Renegociar</button></div>`}
+function sFpLote(){const s=ui.sheet,f=s.f,rec=s.tipo==='receita';
+  const tit={pagar:rec?'Informar recebimento':'Informar pagamento',datas:'Mudar vencimento',conta:'Mudar conta'}[s.acao];
+  return voltar('Cancelar')+`<h1>${tit}</h1><p class="sub-l">${s.ids.length} ${s.ids.length===1?'parcela':'parcelas'} · ${brl(s.total)}</p>
+    ${s.acao==='pagar'?`<div class="fp-g2"><label><span class="rotulo">Data</span>${fpIn('data',f.data,'date')}</label><label><span class="rotulo">Conta</span>${fpSel('conta_id','Conta',fpContasOp(),f.conta_id,'Escolha')}</label></div><p class="dica">Cada parcela é ${rec?'recebida':'paga'} inteira, sem juros, multa ou desconto (para isso, informe uma a uma). O app não paga nada no banco.</p>`:''}
+    ${s.acao==='datas'?`<div class="fp-g2"><label><span class="rotulo">Novo vencimento</span>${fpIn('vencimento',f.vencimento,'date')}</label><label><span class="rotulo">Nova previsão</span>${fpIn('previsao',f.previsao,'date')}</label></div>`:''}
+    ${s.acao==='conta'?`<div class="rotulo">Conta</div>${fpSel('conta_id','Conta',fpContasOp(),f.conta_id,'Escolha')}`:''}
+    ${fpErroBox(s)}<div class="acoes"><button class="big go" data-a="fpLoteOk"${ui.fpBusy?' disabled':''}>${ic('i-check')}Salvar</button></div>`}
+function sFpTransf(){const s=ui.sheet,f=s.f;
+  return voltar('Cancelar')+`<h1>Transferência entre contas</h1><p class="sub-l">Sai de uma conta e entra na outra no mesmo dia. Não é receita nem despesa: o total de todas as contas não muda.</p>
+    <div class="fp-g2"><label><span class="rotulo">Sai da conta</span>${fpSel('conta_origem','Sai da conta',fpContasOp(),f.conta_origem,'Escolha')}</label><label><span class="rotulo">Entra na conta</span>${fpSel('conta_destino','Entra na conta',fpContasOp(),f.conta_destino,'Escolha')}</label></div>
+    <div class="fp-g2"><label><span class="rotulo">Valor</span>${fpIn('valor',f.valor,'text',' inputmode="decimal" placeholder="0,00"')}</label><label><span class="rotulo">Data</span>${fpIn('data',f.data,'date')}</label></div>
+    <div class="rotulo">Descrição</div>${fpIn('descricao',f.descricao)}
+    ${fpErroBox(s)}<div class="acoes"><button class="big go" data-a="fpTransfOk"${ui.fpBusy?' disabled':''}>${ic('i-check')}Salvar</button></div>`}
+
+/* ---- Extrato ---- */
+function fpContasChips(f){const c=fpCad(),cs=(c&&c.contas||[]).filter(x=>x.ativo);if(cs.length<2)return '';
+  return `<div class="linha-dep fp-sits"><button class="depc" data-a="fpContaF" data-v="" aria-pressed="${!(f.contas||[]).length}">Todas as contas</button>${cs.map(x=>`<button class="depc" data-a="fpContaF" data-v="${x.id}" aria-pressed="${(f.contas||[]).includes(x.id)}">${esc(x.nome)}</button>`).join('')}</div>`}
+function vFpExtrato(){const f=fpF(),[de,ate]=fpFaixa(f),c=fpPega('fin2_extrato',{p:{de,ate,contas:f.contas||[]}}),d=c.d;
+  let h=`<div class="fp-topo"><button class="mbtn neutro2" data-a="fpTransfAbre">${ic('i-vias')}Transferência entre contas</button></div>`+fpPeriodo(f)+fpContasChips(f);
+  if(!d)return h+fpCarregando(c);
+  h+=`<div class="fp-tots"><div class="fp-tot"><small>Saldo antes</small><b>${fpBrl(d.saldo_anterior)}</b></div><div class="fp-tot boa"><small>Entrou</small><b>${brl(d.receitas_realizadas)}</b></div><div class="fp-tot ruim"><small>Saiu</small><b>${brl(d.despesas_realizadas)}</b></div>
+    <div class="fp-tot"><small>A receber</small><b>${brl(d.receitas_aberto)}</b></div><div class="fp-tot"><small>A pagar</small><b>${brl(d.despesas_aberto)}</b></div><div class="fp-tot"><small>Saldo no fim (previsto)</small><b>${fpBrl(d.saldo_final)}</b></div></div>`;
+  const L=d.lista||[];if(!L.length)return h+`<div class="vazio-box">${ic('i-lista')}<b>Nenhuma movimentação neste período</b></div>`;
+  let dia='';h+='<div class="card fp-ext">'+L.map(x=>{const cab=x.data!==dia?(dia=x.data,`<h3 class="fin-h3">${fD(new Date(x.data+'T12:00:00').getTime())}</h3>`):'';
+    const tr=x.k&&x.k.startsWith('transf'),rot=tr?(x.k==='transf_saida'?'Transferência enviada':'Transferência recebida'):x.realizado?'':x.vencido?'Vencido, em aberto':'Previsto';
+    return cab+`<${x.lancamento_id?`button class="fin-l fp-el" data-a="fpLancAbre" data-v="${x.lancamento_id}"`:'div class="fin-l fp-el"'}><span><b>${esc(x.pessoa||x.descricao||'')}</b><small>${esc(x.pessoa?x.descricao:'')}${x.de_n>1?` · ${x.n}/${x.de_n}`:''}${x.conta?' · '+esc(x.conta):''}</small>${rot?`<small class="${x.vencido?'ruim':''}">${rot}</small>`:''}</span>
+      <span class="fp-pv"><b class="${+x.valor<0?'ruim':'boa'}${x.realizado?'':' fp-prev'}">${fpBrl(x.valor)}</b><small>saldo ${fpBrl(x.saldo)}</small></span>${x.lancamento_id?ic('i-seta'):'<i></i>'}</${x.lancamento_id?'button':'div'}>`}).join('')+'</div>';
+  return h+'<p class="dica">Pago e recebido: na data do pagamento, com juros, multa, desconto e tarifa. Em aberto: na data prevista. O que venceu e não foi pago fica marcado e não entra no saldo.</p>'}
+
+/* ---- Fluxo de caixa ---- */
+function vFpFluxo(){const f=fpF(),modo=f.modo||'mes',ano=(f.ano||hojeISO().slice(0,4));
+  const [de,ate]=modo==='mes'?[ano+'-01-01',ano+'-12-31']:finMesFaixa(f.mes||finMesHoje());
+  const c=fpPega('fin2_fluxo',{p:{de,ate,modo,contas:f.contas||[]}}),d=c.d;
+  let h=`<div class="linha-dep fp-sits"><button class="depc" data-a="fpFluxoModo" data-v="mes" aria-pressed="${modo==='mes'}">Por mês</button><button class="depc" data-a="fpFluxoModo" data-v="dia" aria-pressed="${modo==='dia'}">Por dia</button></div>`;
+  h+=modo==='mes'?`<div class="fin-mes"><button class="mbtn neutro2" data-a="fpAno" data-v="-1" aria-label="Ano anterior">‹</button><b>${ano}</b><button class="mbtn neutro2" data-a="fpAno" data-v="1" aria-label="Ano seguinte">›</button></div>`:fpMesNav(f.mes||finMesHoje(),'fpMes');
+  h+=fpContasChips(f);if(!d)return h+fpCarregando(c);
+  const L=d.linhas||[],t=d.totais||{},hoje=d.hoje,mx=Math.max(1,...L.map(x=>Math.max(+x.rec_previsto||0,+x.pag_previsto||0)));
+  h+=`<div class="fp-tots"><div class="fp-tot"><small>Saldo antes</small><b>${fpBrl(d.saldo_anterior)}</b></div><div class="fp-tot boa"><small>Recebido</small><b>${brl(t.recebimentos)}</b></div><div class="fp-tot ruim"><small>Pago</small><b>${brl(t.pagamentos)}</b></div>
+    <div class="fp-tot"><small>Recebimentos previstos</small><b>${brl(t.rec_previsto)}</b></div><div class="fp-tot"><small>Pagamentos previstos</small><b>${brl(t.pag_previsto)}</b></div></div>`;
+  const rot=x=>modo==='mes'?finMesRot(x.ini.slice(0,7)):fD(new Date(x.ini+'T12:00:00').getTime());
+  const linhas=modo==='dia'?L.filter(x=>+x.rec_previsto||+x.pag_previsto||+x.entradas||+x.saidas||x.ini===hoje):L;
+  h+=`<div class="fx-wrap" data-k="fluxo"><table class="fp-tab"><thead><tr><th>${modo==='mes'?'Mês':'Dia'}</th><th>Recebimentos</th><th>Pagamentos</th><th>Saldo</th><th>Saldo previsto</th></tr></thead><tbody>${linhas.map(x=>{const fut=x.fim>=hoje;
+    return `<tr class="${x.ini<=hoje&&hoje<=x.fim?'fp-hoje':''}"><th>${rot(x)}</th><td><b class="boa">${brl(x.recebimentos)}</b>${fut&&+x.rec_previsto!==+x.recebimentos?`<small>previsto ${brl(x.rec_previsto)}</small>`:''}<i class="fp-bar boa" style="width:${Math.round((+x.rec_previsto||0)/mx*100)}%"></i></td>
+      <td><b class="ruim">${brl(x.pagamentos)}</b>${fut&&+x.pag_previsto!==+x.pagamentos?`<small>previsto ${brl(x.pag_previsto)}</small>`:''}<i class="fp-bar ruim" style="width:${Math.round((+x.pag_previsto||0)/mx*100)}%"></i></td>
+      <td>${x.ini<=hoje?fpBrl(x.saldo):'—'}</td><td><b class="${+x.saldo_previsto<0?'ruim':''}">${fpBrl(x.saldo_previsto)}</b></td></tr>`}).join('')}</tbody></table></div>`;
+  return h+'<p class="dica">Realizado: o que já entrou e saiu das contas. Previsto: o realizado mais o que está em aberto a partir de hoje (pela data prevista). Transferências entre contas não mudam o saldo.</p>'}
+
+/* ---- Competência ---- */
+function vFpComp(){const f=fpF(),[de,ate]=fpFaixa(f),c=fpPega('fin2_competencia',{p:{de,ate,q:f.q||'',tipo:f.tipo||''}}),d=c.d;
+  let h=fpPeriodo(f)+`<div class="linha-dep fp-sits">${[['','Tudo'],['receita','Receitas'],['despesa','Despesas']].map(([k,t])=>`<button class="depc" data-a="fpTipoF" data-v="${k}" aria-pressed="${(f.tipo||'')===k}">${t}</button>`).join('')}</div>`+fpBusca(f,'Buscar por nome, descrição ou código');
+  if(!d)return h+fpCarregando(c);const res=(+d.receitas||0)-(+d.despesas||0);
+  h+=`<div class="fp-tots"><div class="fp-tot boa"><small>Receitas</small><b>${brl(d.receitas)}</b></div><div class="fp-tot ruim"><small>Despesas</small><b>${brl(d.despesas)}</b></div><div class="fp-tot"><small>Resultado</small><b class="${res<0?'ruim':'boa'}">${fpBrl(res)}</b></div></div>`;
+  const L=d.lista||[];if(!L.length)return h+`<div class="vazio-box">${ic('i-lista')}<b>Nada com competência neste período</b></div>`;
+  h+=`<p class="sub-l">${d.n>L.length?`Mostrando ${L.length} de ${d.n}. `:''}Cada lançamento aparece uma vez, com o valor total, pago ou não.</p>`+L.map(x=>`<button class="fin-l fp-el" data-a="fpLancAbre" data-v="${x.id}"><span><b>${esc(x.pessoa||x.descricao||'')}</b><small>${esc(x.pessoa?x.descricao:'')}${(x.categorias||[]).length?' · '+esc(x.categorias.join(', ')):''}</small><small>${finData(x.competencia)}${x.np>1?` · ${x.np} parcelas`:''}${x.rec_total?` · ${x.rec_n} de ${x.rec_total}`:''}${x.origem==='conta_azul'?' · Conta Azul':''}</small></span><b class="${x.tipo==='despesa'?'ruim':'boa'}">${x.tipo==='despesa'?'− ':''}${brl(x.valor)}</b>${ic('i-seta')}</button>`).join('');
+  return h}
+
+/* ---- Inadimplentes ---- */
+function vFpInad(){const f=fpF(),c=fpPega('fin2_inadimplentes',{p:{q:f.q||''}}),d=c.d,F=fpEst();
+  let h=fpBusca(f,'Buscar cliente');if(!d)return h+fpCarregando(c);const vis=f.sit||'atrasadas';
+  h+=`<div class="fp-tots"><div class="fp-tot ruim"><small>Vencido em aberto</small><b>${brl(d.total)}</b></div><div class="fp-tot"><small>Com multa e juros</small><b>${brl((+d.total||0)+(+d.acrescimo||0))}</b></div><div class="fp-tot"><small>Clientes</small><b>${d.clientes}</b></div></div>`;
+  h+=`<div class="linha-dep fp-sits"><button class="depc" data-a="fpSit" data-v="atrasadas" aria-pressed="${vis==='atrasadas'}">Sem contato (${(d.atrasadas||[]).length})</button><button class="depc" data-a="fpSit" data-v="andamento" aria-pressed="${vis==='andamento'}">Em andamento (${(d.andamento||[]).length})</button><button class="depc" data-a="fpSit" data-v="resolvidas" aria-pressed="${vis==='resolvidas'}">Resolvidas (${(d.resolvidas||[]).length})</button></div>`;
+  if(vis==='resolvidas'){const R=d.resolvidas||[];return h+(R.length?R.map(x=>fpLinhaP(x,true,false)).join(''):`<div class="vazio-box">${ic('i-check')}<b>Nada resolvido nos últimos 90 dias</b></div>`)}
+  const G=d[vis]||[];if(!G.length)return h+`<div class="vazio-box">${ic('i-check')}<b>Ninguém aqui</b><span>${vis==='atrasadas'?'Nenhuma conta a receber vencida sem contato.':'Nenhuma cobrança em andamento.'}</span></div>`;
+  h+=G.map(g=>`<details class="card fp-inad"${F.inadAb===g.cliente?' open':''}><summary><span><b>${esc(g.cliente)}</b><small>${g.n} ${g.n===1?'parcela':'parcelas'} · atraso de até ${g.dias} ${g.dias===1?'dia':'dias'}</small></span><span class="fp-pv"><b class="ruim">${brl(g.total)}</b>${+g.acrescimo?`<small>+ ${brl(g.acrescimo)} de multa e juros</small>`:''}</span></summary>
+    ${(g.parcelas||[]).map(p=>`<div class="fp-inp"><button class="fin-l" data-a="fpLancAbre" data-v="${p.lancamento_id}"><span><b>${esc(p.descricao||'')}</b><small>Venceu ${finData(p.vencimento)} · ${p.dias} ${p.dias===1?'dia':'dias'}${p.de_n>1?` · parcela ${p.n} de ${p.de_n}`:''}</small>${(p.historico||[]).slice(0,2).map(k=>`<small>${fpQuando(k.ts)} · ${k.acao==='contato'?'contato':k.acao}${k.obs?': '+esc(k.obs):''}</small>`).join('')}</span><span class="fp-pv"><b>${brl(p.saldo)}</b>${+p.acrescimo?`<small>atualizado ${brl(+p.saldo+ +p.acrescimo)}</small>`:''}</span>${ic('i-seta')}</button>
+      ${p.livre?`<div class="linha-dep"><button class="mbtn" data-a="fpBaixaAbre" data-v="${p.id}">${ic('i-check')}Informar recebimento</button><button class="mbtn neutro2" data-a="fpContato" data-v="${p.id}">Registrar contato</button><button class="mbtn neutro2" data-a="fpCopiaCob" data-v="${p.id}" data-c="${esc(g.cliente)}" data-d="${esc(p.descricao||'')}" data-venc="${p.vencimento}" data-s="${p.saldo}">Copiar mensagem</button><button class="mbtn neutro2" data-a="fpPerda" data-v="${p.id}">Dar como perda</button></div>`:'<p class="dica">Do Conta Azul: o recebimento e a renegociação são lá.</p>'}</div>`).join('')}
+    ${(g.parcelas||[]).filter(p=>p.livre).length?`<button class="mbtn neutro2 fp-bt" data-a="fpRenegAbre" data-v="${g.parcelas.filter(p=>p.livre).map(p=>p.id).join(',')}">Renegociar ${g.parcelas.filter(p=>p.livre).length>1?'todas':'esta'}</button>`:''}</details>`).join('');
+  return h+`<p class="dica">Multa de ${String(d.multa_pct).replace('.',',')}% e juros de ${String(d.juros_mes).replace('.',',')}% ao mês (Cadastros › Configurações). "Copiar mensagem" só copia o texto: quem manda é você.</p>`}
+
+/* ---- Contas e conciliação ---- */
+function vFpContas(){const c=fpCad(),cs=(c&&c.contas)||[],cfg=(c&&c.config)||{};
+  let h=`<div class="fp-topo"><button class="mbtn fp-novo" data-a="fpContaAbre">${ic('i-mais')}Nova conta</button><button class="mbtn neutro2" data-a="fpTransfAbre">${ic('i-vias')}Transferência entre contas</button></div>`;
+  const tot=cs.filter(x=>x.ativo).reduce((a,x)=>a+(+x.saldo||0),0);
+  h+=`<div class="fp-tots"><div class="fp-tot"><small>Total nas contas ativas</small><b class="${tot<0?'ruim':''}">${fpBrl(tot)}</b></div></div>`;
+  if(!cs.length)h+=`<div class="vazio-box">${ic('i-dinheiro')}<b>Nenhuma conta ainda</b><span>Cadastre as contas do banco, a caixinha e os cartões.</span></div>`;
+  h+=cs.map(x=>`<div class="card fp-cc${x.ativo?'':' fp-inat'}"><div class="fp-ph"><span><b>${esc(x.nome)}${x.padrao?' <span class="pill u-ok">Padrão</span>':''}${x.ativo?'':' <span class="pill fp-cinza">Inativa</span>'}</b><small>${esc((FP_TIPOS_CONTA.find(t=>t[0]===x.tipo)||[0,x.tipo])[1])}${x.banco?' · '+esc(x.banco):''}${x.agencia?' · ag. '+esc(x.agencia):''}${x.numero?' · '+esc(x.numero):''}${x.origem==='conta_azul'?' · do Conta Azul':''}</small></span><b class="${+x.saldo<0?'ruim':''}">${fpBrl(x.saldo)}</b></div>
+    ${x.pendentes?`<p class="dica"><b>${x.pendentes}</b> ${x.pendentes===1?'linha do extrato espera':'linhas do extrato esperam'} conciliação.</p>`:''}
+    <div class="linha-dep">${x.ativo?`<button class="mbtn" data-a="fpBancoAbre" data-v="${x.id}">Conciliar extrato</button><label class="mbtn neutro2 fp-arq">${ic('i-importar')}Importar extrato (OFX)<input type="file" accept=".ofx,.OFX,application/x-ofx" data-fpofx="${x.id}" hidden></label>`:''}
+      <button class="mbtn neutro2" data-a="fpContaAbre" data-v="${x.id}">Editar</button><button class="mbtn neutro2" data-a="fpContaAtiva" data-v="${x.id}" data-on="${x.ativo?0:1}">${x.ativo?'Inativar':'Reativar'}</button></div></div>`).join('');
+  h+=`<h2 class="fp-h2">Ligações com banco</h2><div class="card"><div class="fat-c"><span><b>Extrato do banco (OFX)</b><small>Funciona: baixe o arquivo OFX no site do banco e importe na conta. Linhas repetidas não entram de novo.</small></span><span class="pill u-ok">Ligado</span></div>
+    <div class="fat-c"><span><b>DDA (boletos no CNPJ)</b><small>Não está ligado. Precisa de um banco ou serviço que entregue os boletos ao app, com contrato e chave de acesso. Sem isso o app não mostra boletos.</small></span><span class="pill fp-cinza">Não ligado</span></div>
+    <div class="fat-c"><span><b>Emitir boleto, Pix ou link de pagamento</b><small>Não está ligado. Precisa de um banco ou serviço de cobrança com contrato. O app não gera boleto de mentira.</small></span><span class="pill fp-cinza">Não ligado</span></div>
+    <div class="fat-c"><span><b>Pagar contas pelo app</b><small>Não está ligado. O app só registra o que já foi pago.</small></span><span class="pill fp-cinza">Não ligado</span></div></div>`;
+  if(cfg.fonte==='conta_azul')h+=`<p class="dica">Contas que vieram do Conta Azul: o saldo inicial e a conta padrão são do app; o resto vem de lá.</p>`;
+  return h}
+function sFpConta(){const s=ui.sheet,f=s.f,ca=s.ca;
+  return voltar('Cancelar')+`<h1>${f.id?'Editar conta':'Nova conta'}</h1>${ca?'<p class="sub-l fp-fonte">'+ic('i-alerta')+'<span>Conta do Conta Azul: aqui só mudam o saldo inicial e a conta padrão.</span></p>':''}
+    <div class="rotulo">Nome</div>${fpIn('nome',f.nome,'text',ca?' disabled':'')}
+    <div class="rotulo">Tipo</div>${fpSel('tipo','Tipo',FP_TIPOS_CONTA,f.tipo).replace('<select',ca?'<select disabled':'<select')}
+    ${f.tipo==='cartao'?`<div class="fp-g2"><label><span class="rotulo">Dia do fechamento</span>${fpIn('cartao_fechamento',f.cartao_fechamento,'number',' min="1" max="31"'+(ca?' disabled':''))}</label><label><span class="rotulo">Dia do vencimento</span>${fpIn('cartao_vencimento',f.cartao_vencimento,'number',' min="1" max="31"'+(ca?' disabled':''))}</label></div>`
+      :`<div class="fp-g3"><label><span class="rotulo">Banco</span>${fpIn('banco',f.banco,'text',ca?' disabled':'')}</label><label><span class="rotulo">Agência</span>${fpIn('agencia',f.agencia,'text',ca?' disabled':'')}</label><label><span class="rotulo">Conta</span>${fpIn('numero',f.numero,'text',ca?' disabled':'')}</label></div>`}
+    <div class="fp-g2"><label><span class="rotulo">Saldo inicial</span>${fpIn('saldo_inicial',f.saldo_inicial,'text',' inputmode="decimal" placeholder="0,00"')}</label><label><span class="rotulo">Na data</span>${fpIn('saldo_inicial_data',f.saldo_inicial_data,'date')}</label></div>
+    <p class="dica">O saldo inicial é o que tinha na conta antes do primeiro lançamento no app. Pode ser negativo (escreva com o sinal de menos).</p>
+    <button class="depc fp-pago" data-a="fpPadraoTog" aria-pressed="${!!f.padrao}">${ic('i-check')}Conta padrão (já vem escolhida nos lançamentos)</button>
+    ${fpErroBox(s)}<div class="acoes"><button class="big go" data-a="fpContaOk"${ui.fpBusy?' disabled':''}>${ic('i-check')}Salvar</button></div>`}
+function sFpBanco(){const s=ui.sheet,conta=fpConta(s.conta),[de,ate]=finMesFaixa(s.mes),c=fpPega('fin2_banco',{p:{conta_id:s.conta,de,ate}}),d=c.d,vis=s.vis||'pend';
+  let h=voltar()+`<h1>Conciliar: ${esc(conta?conta.nome:'conta')}</h1>`+fpMesNav(s.mes,'fpBancoMes')+`<label class="mbtn neutro2 fp-arq">${ic('i-importar')}Importar extrato (OFX)<input type="file" accept=".ofx,.OFX,application/x-ofx" data-fpofx="${s.conta}" hidden></label>`;
+  if(s.imp)h+=`<p class="sub-l">${esc(s.imp)}</p>`;
+  if(!d)return h+fpCarregando(c);const L=d.lista||[],pend=L.filter(x=>!x.conciliado&&!x.arquivado),conc=L.filter(x=>x.conciliado),arq=L.filter(x=>x.arquivado);
+  h+=`<div class="linha-dep fp-sits"><button class="depc" data-a="fpBancoVis" data-v="pend" aria-pressed="${vis==='pend'}">Esperando (${pend.length})</button><button class="depc" data-a="fpBancoVis" data-v="conc" aria-pressed="${vis==='conc'}">Conciliadas (${conc.length})</button><button class="depc" data-a="fpBancoVis" data-v="arq" aria-pressed="${vis==='arq'}">Ignoradas (${arq.length})</button></div>`;
+  const X=vis==='pend'?pend:vis==='conc'?conc:arq;if(!X.length)return h+`<div class="vazio-box">${ic(vis==='pend'?'i-check':'i-lista')}<b>${vis==='pend'?(L.length?'Tudo conciliado neste mês':'Nenhuma linha do extrato neste mês'):'Nada aqui'}</b>${!L.length?'<span>Importe o arquivo OFX que o banco fornece.</span>':''}</div>`;
+  return h+X.map(x=>{const cab=`<div class="fp-ph"><span><b>${esc(x.descricao||'Sem descrição')}</b><small>${finData(x.data)}${x.doc?' · doc. '+esc(x.doc):''}</small></span><b class="${+x.valor<0?'ruim':'boa'}">${fpBrl(x.valor)}</b></div>`;
+    if(x.conciliado){const l=x.ligado||{};return `<div class="card fp-bl">${cab}<p class="dica">${ic('i-check')} Ligado a: <b>${esc(l.tipo==='transferencia'?'transferência':l.pessoa||l.descricao||'')}</b>${l.descricao&&l.pessoa?' · '+esc(l.descricao):''}${l.data?' · '+finData(l.data):''}${x.automatica?' · automático':''}</p><button class="mbtn neutro2 fp-mini" data-a="fpDesconc" data-v="${x.id}">Desfazer</button></div>`}
+    if(x.arquivado)return `<div class="card fp-bl">${cab}<button class="mbtn neutro2 fp-mini" data-a="fpArquivar" data-v="${x.id}" data-on="0">Voltar para "esperando"</button></div>`;
+    const sg=(x.sugestoes||[]).map(g=>`<button class="mbtn${g.exata?'':' neutro2'} fp-sug" data-a="fpConciliar" data-v="${x.id}" data-t="${g.tipo}" data-id="${g.id}"${g.livre?'':' disabled'}>${g.tipo==='parcela'?(+x.valor>0?'Recebimento de ':'Pagamento de '):g.tipo==='baixa'?'Já informado: ':'Transferência: '}<b>${esc(g.pessoa||g.descricao||'')}</b> · ${finData(g.data)}${g.dif?` (${g.dif} ${g.dif===1?'dia':'dias'} de diferença)`:''}</button>`).join('');
+    return `<div class="card fp-bl">${cab}${sg?'<p class="rotulo fp-r">Parece ser</p>'+sg:'<p class="dica">Nenhum lançamento com o mesmo valor por perto.</p>'}
+      <div class="linha-dep"><button class="mbtn neutro2" data-a="fpConcNovo" data-v="${x.id}">Criar lançamento</button><button class="mbtn neutro2" data-a="fpConcTransf" data-v="${x.id}">É transferência</button><button class="mbtn neutro2" data-a="fpArquivar" data-v="${x.id}" data-on="1">Ignorar</button></div>
+      ${s.tr===x.id?`<div class="fp-g2"><label><span class="rotulo">${+x.valor<0?'Foi para a conta':'Veio da conta'}</span>${fpSel('outra','Outra conta',fpContasOp().filter(o=>o[0]!==s.conta),s.f.outra,'Escolha')}</label><span class="fp-fim"><button class="mbtn" data-a="fpConcTransfOk" data-v="${x.id}">${ic('i-check')}Salvar transferência</button></span></div>`:''}</div>`}).join('')+fpErroBox(s)}
+
+/* ---- Histórico ---- */
+function vFpHist(){const f=fpF(),[de,ate]=fpFaixa(f),c=fpPega('fin2_historico',{p:{de,ate,q:f.q||''}}),d=c.d;
+  let h=fpPeriodo(f)+fpBusca(f,'Buscar no histórico');if(!d)return h+fpCarregando(c);
+  if(!d.length)return h+`<div class="vazio-box">${ic('i-relogio')}<b>Nada registrado neste período</b></div>`;
+  return h+'<div class="card">'+d.map(e=>{const x=e.dados||{},txt=x.descricao||x.nome||(x.de&&x.para?x.de+' → '+x.para:'')||x.arquivo||x.banco||'';
+    return `<div class="fat-c"><span>${esc(EV_TIPOS[e.tipo]||e.tipo)}${txt?`<small>${esc(txt)}${x.motivo?' · '+esc(x.motivo):''}</small>`:''}<small>${fpQuando(e.ts)} · ${esc(fpQuem(e.usuario))}</small></span><b>${e.q!=null?brl(e.q):''}</b></div>`}).join('')+'</div>'
+    +(d.length>=500?'<p class="dica">Os 500 mais recentes. Escolha um período menor para ver o resto.</p>':'')}
+
+/* ---- Cadastros e configurações ---- */
+function vFpCad(){const c=fpCad(),F=fpEst(),vis=F.cadVis||'cat',cfg=c.config||{};
+  let h=`<div class="linha-dep fp-sits">${[['cat','Categorias'],['cc','Centros de custo'],['cfg','Configurações']].map(([k,t])=>`<button class="depc" data-a="fpCadVis" data-v="${k}" aria-pressed="${vis===k}">${t}</button>`).join('')}</div>`;
+  const bloq=x=>x.origem==='conta_azul'&&cfg.fonte==='conta_azul';
+  if(vis==='cat'){const tipo=F.catTipo||'despesa',C=(c.categorias||[]).filter(x=>x.tipo===tipo),pais=C.filter(x=>!x.pai).sort((a,b)=>a.nome.localeCompare(b.nome));
+    const linha=(x,fil)=>`<div class="fp-cat${fil?' fil':''}${x.ativo?'':' fp-inat'}"><span><b>${esc(x.nome)}</b><small>${x.usos?x.usos+' '+(x.usos===1?'uso':'usos'):'nunca usada'}${x.origem==='conta_azul'?' · do Conta Azul':''}${x.ativo?'':' · inativa'}</small></span>
+      ${bloq(x)?'':`<span class="linha-dep"><button class="mbtn neutro2 fp-mini" data-a="fpCatAbre" data-v="${x.id}">Editar</button><button class="mbtn neutro2 fp-mini" data-a="fpCatAtiva" data-v="${x.id}" data-on="${x.ativo?0:1}">${x.ativo?'Inativar':'Reativar'}</button>${!x.usos&&!C.some(y=>y.pai===x.id)?`<button class="mbtn neutro2 fp-mini fp-perigo" data-a="fpCatApaga" data-v="${x.id}">Apagar</button>`:''}</span>`}</div>`;
+    h+=`<div class="linha-dep fp-sits"><button class="depc" data-a="fpCatTipo" data-v="despesa" aria-pressed="${tipo==='despesa'}">Despesas</button><button class="depc" data-a="fpCatTipo" data-v="receita" aria-pressed="${tipo==='receita'}">Receitas</button><button class="mbtn fp-novo" data-a="fpCatAbre" data-t="${tipo}">${ic('i-mais')}Nova categoria</button></div>`;
+    h+='<div class="card">'+(pais.length?pais.map(p=>linha(p)+C.filter(x=>x.pai===p.id).sort((a,b)=>a.nome.localeCompare(b.nome)).map(x=>linha(x,1)).join('')).join(''):'<p class="dica">Nenhuma categoria ainda.</p>')+'</div>';
+    return h+'<p class="dica">Categoria usada não se apaga: inative (some das escolhas e o que já foi lançado continua). No máximo dois níveis: grupo e categoria.</p>'}
+  if(vis==='cc'){const C=c.centros||[];h+=`<div class="fp-topo"><button class="mbtn fp-novo" data-a="fpCcAbre">${ic('i-mais')}Novo centro de custo</button></div><div class="card">`
+      +(C.length?C.map(x=>`<div class="fp-cat${x.ativo?'':' fp-inat'}"><span><b>${x.codigo?esc(x.codigo)+' · ':''}${esc(x.nome)}</b><small>${x.usos?x.usos+' '+(x.usos===1?'uso':'usos'):'nunca usado'}${x.origem==='conta_azul'?' · do Conta Azul':''}${x.ativo?'':' · inativo'}</small></span>
+        ${bloq(x)?'':`<span class="linha-dep"><button class="mbtn neutro2 fp-mini" data-a="fpCcAbre" data-v="${x.id}">Editar</button><button class="mbtn neutro2 fp-mini" data-a="fpCcAtiva" data-v="${x.id}" data-on="${x.ativo?0:1}">${x.ativo?'Inativar':'Reativar'}</button>${x.usos?'':`<button class="mbtn neutro2 fp-mini fp-perigo" data-a="fpCcApaga" data-v="${x.id}">Apagar</button>`}</span>`}</div>`).join(''):'<p class="dica">Nenhum centro de custo. Use para separar, por exemplo, fábrica e loja.</p>')+'</div>';return h}
+  const f=F.cfg||(F.cfg={multa_pct:fpVal(cfg.multa_pct),juros_mes:fpVal(cfg.juros_mes),conc_dias:cfg.conc_dias,cat_d:(cfg.cat_padrao||{}).despesa||'',cat_r:(cfg.cat_padrao||{}).receita||''});
+  h+=`<div class="card"><h2>Quem é o oficial</h2><div class="linha-dep"><button class="depc" data-a="fpFonte" data-v="conta_azul" aria-pressed="${cfg.fonte==='conta_azul'}">Conta Azul</button><button class="depc" data-a="fpFonte" data-v="app" aria-pressed="${cfg.fonte==='app'}">Este app</button></div>
+    <p class="dica">${cfg.fonte==='conta_azul'?'Enquanto o Conta Azul é o oficial, o app traz de lá as contas, categorias, lançamentos e pagamentos, e eles só mudam lá. O que for lançado aqui é do app.':'O app é o oficial: tudo se lança e se muda aqui. O que veio do Conta Azul fica e pode ser corrigido.'}</p>
+    ${cfg.fonte==='conta_azul'?`<button class="mbtn neutro2 fp-bt" data-a="fpEspelho"${ui.fpBusy?' disabled':''}>Trazer do Conta Azul agora</button><p class="dica">${cfg.espelho_em?'Última vez: '+fpQuando(cfg.espelho_em)+'. ':''}Só grava o que mudou. Para não encher o banco, para sozinho se ele chegar perto do limite do plano grátis.</p>`:''}</div>
+    <div class="card"><h2>Categoria que já vem escolhida</h2><div class="fp-g2"><label><span class="rotulo">Nova despesa</span>${fpSel('cat_d','Categoria de despesa',fpCats('despesa',true),f.cat_d,'Nenhuma').replace('data-fpi=','data-fpc=')}</label><label><span class="rotulo">Nova receita</span>${fpSel('cat_r','Categoria de receita',fpCats('receita',true),f.cat_r,'Nenhuma').replace('data-fpi=','data-fpc=')}</label></div></div>
+    <div class="card"><h2>Cobrança de atrasados</h2><div class="fp-g2"><label><span class="rotulo">Multa (%)</span>${fpIn('multa_pct',f.multa_pct,'text',' inputmode="decimal"').replace('data-fpi=','data-fpc=')}</label><label><span class="rotulo">Juros ao mês (%)</span>${fpIn('juros_mes',f.juros_mes,'text',' inputmode="decimal"').replace('data-fpi=','data-fpc=')}</label></div><p class="dica">Só para mostrar o valor atualizado em Inadimplentes. O app não cobra nem manda mensagem.</p></div>
+    <div class="card"><h2>Conciliação</h2><button class="depc fp-pago" data-a="fpCfgTog" data-v="conc_exata" aria-pressed="${cfg.conc_exata!==false}">${ic('i-check')}Conciliar sozinho o que bate exato (mesmo valor e mesma data)</button>
+      <div class="rotulo">Sugerir lançamentos até quantos dias de diferença</div>${fpIn('conc_dias',f.conc_dias,'number',' min="0" max="15"').replace('data-fpi=','data-fpc=')}</div>
+    ${fpErroBox(F)}<div class="acoes"><button class="big go" data-a="fpCfgOk"${ui.fpBusy?' disabled':''}>${ic('i-check')}Salvar configurações</button></div>`;
+  return h}
+function sFpCat(){const s=ui.sheet,f=s.f,c=fpCad(),grupos=(c.categorias||[]).filter(x=>x.tipo===f.tipo&&!x.pai&&x.id!==f.id&&x.ativo).map(x=>[x.id,x.nome]);
+  return voltar('Cancelar')+`<h1>${f.id?'Editar categoria':'Nova categoria'}</h1><p class="sub-l">${f.tipo==='receita'?'Receita':'Despesa'}</p>
+    <div class="rotulo">Nome</div>${fpIn('nome',f.nome)}<div class="rotulo">Dentro do grupo</div>${fpSel('pai','Grupo',grupos,f.pai,'Nenhum (é um grupo)')}
+    ${fpErroBox(s)}<div class="acoes"><button class="big go" data-a="fpCatOk"${ui.fpBusy?' disabled':''}>${ic('i-check')}Salvar</button></div>`}
+function sFpCc(){const s=ui.sheet,f=s.f;return voltar('Cancelar')+`<h1>${f.id?'Editar centro de custo':'Novo centro de custo'}</h1>
+  <div class="rotulo">Nome</div>${fpIn('nome',f.nome)}<div class="rotulo">Código (se usar)</div>${fpIn('codigo',f.codigo)}
+  ${fpErroBox(s)}<div class="acoes"><button class="big go" data-a="fpCcOk"${ui.fpBusy?' disabled':''}>${ic('i-check')}Salvar</button></div>`}
+
+/* ---- leitura do arquivo OFX (no aparelho; só as linhas vão para o banco) ---- */
+function fpOfx(txt){const t=String(txt||'');const out=[];const blocos=t.split(/<STMTTRN>/i).slice(1);
+  const tag=(b,n)=>{const m=b.match(new RegExp('<'+n+'>([^<\\r\\n]*)','i'));return m?m[1].trim():''};
+  blocos.forEach((b0,i)=>{const b=b0.split(/<\/STMTTRN>/i)[0],dt=tag(b,'DTPOSTED'),v=tag(b,'TRNAMT').replace(',','.');if(!/^\d{8}/.test(dt)||!v||isNaN(+v))return;
+    out.push({fitid:tag(b,'FITID'),data:dt.slice(0,4)+'-'+dt.slice(4,6)+'-'+dt.slice(6,8),valor:Math.round(+v*100)/100,descricao:(tag(b,'MEMO')||tag(b,'NAME')).replace(/&amp;/g,'&').replace(/\s+/g,' ').slice(0,200),doc:tag(b,'CHECKNUM')||tag(b,'REFNUM'),seq:i})});
+  return {linhas:out,conta:tag(t,'ACCTID'),banco:tag(t,'BANKID')}}
+async function fpOfxImporta(conta,arq){const buf=await lerArq(arq,false).catch(()=>null);if(!buf){toast('Não consegui abrir o arquivo.',false);return}
+  const cab=new TextDecoder('latin1').decode(buf.slice(0,600)),txt=new TextDecoder(/CHARSET:\s*(1252|ISO|8859)|ENCODING:\s*USASCII/i.test(cab)&&!/encoding="utf-8"/i.test(cab)?'windows-1252':'utf-8').decode(buf);const r=fpOfx(txt);
+  if(!r.linhas.length){toast('Esse arquivo não tem lançamentos de extrato (OFX).',false);return}
+  const c=fpConta(conta),num=x=>String(x||'').replace(/\D/g,'');
+  if(c&&num(c.numero)&&num(r.conta)&&!num(r.conta).endsWith(num(c.numero).slice(-4)))return pedeConfirma(`O extrato é da conta ${r.conta}, e a conta escolhida é ${c.nome} (${c.numero}). Importar mesmo assim?`,'Sim, importar',()=>fpOfxEnvia(conta,arq.name,r));
+  return fpOfxEnvia(conta,arq.name,r)}
+async function fpOfxEnvia(conta,nome,r){const arq={name:nome};ui.fpBusy=true;render();
+  try{const x=await fpRpc('fin2_ofx_importar',{p:{conta_id:conta,arquivo:arq.name,linhas:r.linhas}});fpInvalida();
+    const msg=`Extrato importado: ${x.novos} ${x.novos===1?'linha nova':'linhas novas'}${x.repetidos?`, ${x.repetidos} já ${x.repetidos===1?'estava':'estavam'} no app`:''}${x.automaticas?`, ${x.automaticas} ${x.automaticas===1?'conciliada':'conciliadas'} sozinha${x.automaticas===1?'':'s'}`:''}.`;
+    toast(msg,false);const ds=r.linhas.map(l=>l.data).sort();if(ui.sheet&&ui.sheet.t==='fp'&&ui.sheet.k==='banco'){ui.sheet.imp=msg;ui.sheet.mes=ds[ds.length-1].slice(0,7)}else openSheet({t:'fp',k:'banco',id:conta,conta,mes:ds[ds.length-1].slice(0,7),f:{},imp:msg})}
+  catch(e){toast(fpErr(e),false)}finally{ui.fpBusy=false;render()}}
+
+/* ---- ler os campos da folha antes de redesenhar ---- */
+function fpLe(){const s=ui.sheet;const alvo=s&&s.t==='fp'?s.f:null;
+  document.querySelectorAll('.sheet [data-fpi]').forEach(i=>{if(alvo&&i.dataset.fpi)alvo[i.dataset.fpi]=i.value});
+  document.querySelectorAll('.sheet [data-fprat]').forEach(i=>{const [k,c]=i.dataset.fprat.split('|');if(alvo&&alvo.rat&&alvo.rat[+k])alvo.rat[+k][c]=i.value});
+  document.querySelectorAll('.sheet [data-fpparc]').forEach(i=>{const [k,c]=i.dataset.fpparc.split('|');if(!alvo)return;const P=alvo.parcs||alvo.parcsAuto;if(!P||!P[+k])return;const v=c==='valor'?fpNum(i.value):i.value;if(String(P[+k][c])!==String(v)){if(!alvo.parcs)alvo.parcs=P.map(x=>({...x}));alvo.parcs[+k][c]=v}});
+  const F=fpEst();if(F.cfg)document.querySelectorAll('#app [data-fpc]').forEach(i=>{F.cfg[i.dataset.fpc]=i.value})}
+/* Ao sair de um campo, só as caixas calculadas mudam (o botão tocado continua no lugar e o toque não se perde). */
+function fpParcial(){const s=ui.sheet;if(!s||s.t!=='fp')return;const set=(id,h)=>{const e=document.getElementById(id);if(e&&e.innerHTML!==h)e.innerHTML=h};
+  if(s.k==='novo'){set('fpParcsBox',fpParcsHtml(s.f));set('fpRatSoma',fpRatSomaHtml(s.f))}if(s.k==='baixa')set('fpBxBox',fpBxHtml(s))}
+const fpAbre=(k,o)=>{const ant=ui.sheet&&ui.sheet.t==='fp'?ui.sheet:null;if(ant)fpLe();openSheet({t:'fp',k,f:{},volta:ant,...o})};
+const fpVolta=()=>{const s=ui.sheet;ui.sheet=s&&s.volta?s.volta:null;if(ui.sheet)ui.sheet.err='';render()};
+async function fpGrava(fn,args,msg,depois){if(ui.fpBusy)return;const s=ui.sheet;ui.fpBusy=true;if(s&&s.t==='fp')s.err='';render();
+  try{const r=await fpRpc(fn,args);fpInvalida();if(msg)toast(msg,false);if(depois)depois(r)}
+  catch(e){if(s&&s.t==='fp'&&ui.sheet===s)s.err=fpErr(e);else if(ui.fp&&ui.fp.aba==='cad'&&!ui.sheet)ui.fp.err=fpErr(e);else toast(fpErr(e),false)}
+  finally{ui.fpBusy=false;render()}}
+const fpPadrao=()=>{const c=fpCad();const p=c&&(c.contas||[]).find(x=>x.padrao&&x.ativo);return p?p.id:''};
+const fpAchaParc=id=>{const F=fpEst();for(const k in F.L){const d=F.L[k].d;if(!d)continue;const L=Array.isArray(d.lista)?d.lista:Array.isArray(d.parcelas)?d.parcelas:null;
+    const x=L&&L.find(p=>p.id===id);if(x)return x;for(const g of [...(d.atrasadas||[]),...(d.andamento||[])]){const y=(g.parcelas||[]).find(p=>p.id===id);if(y)return y}}return null};
+const FP_A={
+  fpAba:d=>{const F=fpEst();F.aba=d.v;F.sel=[];F.err='';render();scrollTo(0,0)},
+  fpMes:d=>{const f=fpF();f.mes=finMesMais(f.mes||finMesHoje(),+d.v);f.de=f.ate='';render()},
+  fpAno:d=>{const f=fpF();f.ano=String(+(f.ano||hojeISO().slice(0,4))+(+d.v));render()},
+  fpPerDatas:()=>{const f=fpF(),[de,ate]=finMesFaixa(f.mes||finMesHoje());f.de=de;f.ate=ate;render()},
+  fpPerMes:()=>{const f=fpF();f.de=f.ate='';render()},
+  fpSit:d=>{const f=fpF();f.sit=f.sit===d.v&&d.v?'':d.v;fpEst().sel=[];render()},
+  fpTipoF:d=>{fpF().tipo=d.v;render()},
+  fpContaF:d=>{const f=fpF();if(!d.v)f.contas=[];else{f.contas=f.contas||[];togl(f.contas,d.v)}render()},
+  fpFluxoModo:d=>{fpF().modo=d.v;render()},
+  fpSel:d=>{const F=fpEst();togl(F.sel,d.v);render()},
+  fpSelLimpa:()=>{fpEst().sel=[];render()},
+  fpSelTodas:()=>{const F=fpEst(),c=F.ultArgs&&fpPega('fin2_parcelas',F.ultArgs);const L=(c&&c.d.lista||[]).filter(x=>x.livre&&+x.saldo>0).map(x=>x.id);F.sel=F.sel.length===L.length?[]:L;render()},
+  fpLancAbre:d=>fpAbre('lanc',{id:d.v}),
+  fpNovo:d=>{const cfg=(fpCad()||{}).config||{},cp=cfg.cat_padrao||{};fpAbre('novo',{f:{tipo:d.v,modo:'avista',competencia:hojeISO(),vencimento:hojeISO(),conta_id:fpPadrao(),n:'2',intervalo:'30',vezes:'12',periodo:'mensal',data_pagamento:hojeISO(),categoria_id:cp[d.v]||''}})},
+  fpModo:d=>{fpLe();ui.sheet.f.modo=d.v;ui.sheet.f.parcs=null;render()},
+  fpPagoTog:()=>{fpLe();ui.sheet.f.pago=!ui.sheet.f.pago;render()},
+  fpParcsRefaz:()=>{fpLe();ui.sheet.f.parcs=null;render()},
+  fpRat:d=>{fpLe();const f=ui.sheet.f;if(d.v==='0'){const r=(f.rat||[])[0]||{};f.categoria_id=r.categoria_id||'';f.centro_id=r.centro_id||'';f.rat=null}
+    else if(d.v==='1')f.rat=[{categoria_id:f.categoria_id||'',centro_id:f.centro_id||'',valor:f.valor||''},{categoria_id:'',centro_id:'',valor:''}];else f.rat.push({categoria_id:'',centro_id:'',valor:''});render()},
+  fpRatTira:d=>{fpLe();const f=ui.sheet.f;f.rat.splice(+d.v,1);if(f.rat.length<1)f.rat=null;render()},
+  fpNovoOk:async()=>{fpLe();const s=ui.sheet,f=s.f,v=s.banco?Math.abs(+s.banco.valor):fpNum(f.valor);s.err='';
+    if(!String(f.descricao||'').trim()){s.err='Escreva a descrição.';return render()}
+    if(!(v>0)){s.err='Escreva o valor (por exemplo 150,00).';return render()}
+    const p={tipo:f.tipo,descricao:f.descricao,pessoa_nome:f.pessoa_nome,valor:v,competencia:f.competencia,ref_codigo:f.ref_codigo,obs:f.obs};
+    if(f.rat){const R=f.rat.map(r=>({categoria_id:r.categoria_id,centro_id:r.centro_id||null,valor:fpNum(r.valor)}));if(R.some(r=>!r.categoria_id||!(r.valor>0))){s.err='Escolha a categoria e o valor de cada linha da divisão.';return render()}
+      if(Math.abs(R.reduce((a,r)=>a+r.valor,0)-v)>0.004){s.err='A divisão por categoria tem que somar o valor total.';return render()}p.rateio=R}
+    else{if(!f.categoria_id){s.err='Escolha a categoria.';return render()}p.categoria_id=f.categoria_id;p.centro_id=f.centro_id||null}
+    if(s.banco)return fpGrava('fin2_conciliar',{p_banco:s.banco.id,p:{tipo:'novo',lancamento:p}},'Lançado e conciliado',()=>fpVolta());
+    if(!f.conta_id){s.err='Escolha a conta.';return render()}
+    p.condicao={modo:f.modo,vencimento:f.vencimento,conta_id:f.conta_id,forma:f.forma||null};
+    if(f.modo==='parcelado'){p.condicao.n=parseInt(f.n)||2;p.condicao.intervalo=f.intervalo;if(f.parcs){if(f.parcs.some(x=>!x.vencimento||!(+x.valor>0))){s.err='Confira a data e o valor de cada parcela.';return render()}
+      if(Math.abs(f.parcs.reduce((a,x)=>a+(+x.valor),0)-v)>0.004){s.err='As parcelas têm que somar o valor total.';return render()}p.condicao.parcelas=f.parcs}}
+    if(f.modo==='recorrente'){p.condicao.vezes=parseInt(f.vezes)||12;p.condicao.periodo=f.periodo}
+    if(f.modo==='avista'&&f.pago){p.condicao.pago=true;p.condicao.data_pagamento=f.data_pagamento}
+    if(!s.dupOk){try{const dup=await fpRpc('fin2_parecidos',{p:{tipo:f.tipo,valor:v,vencimento:f.vencimento}});if(dup&&dup.length){s.dup=dup;s.dupOk=true;return render()}}catch(e){}}
+    fpGrava('fin2_lancamento_criar',{p},f.tipo==='receita'?'Receita lançada':'Despesa lançada',()=>fpVolta())},
+  fpBaixaAbre:d=>{const p=fpAchaParc(d.v);if(!p)return;
+    fpAbre('baixa',{p,f:{valor:fpVal(p.saldo),data:hojeISO(),conta_id:p.conta_id||fpPadrao(),forma:p.forma||''}})},
+  fpBaixaOk:()=>{fpLe();const s=ui.sheet,f=s.f,v=fpNum(f.valor);if(!(v>0)){s.err='Escreva quanto foi pago.';return render()}if(!f.conta_id){s.err='Escolha a conta.';return render()}
+    if([f.juros,f.multa,f.desconto,f.taxa].some(x=>isNaN(fpNum(x)))){s.err='Confira juros, multa, desconto e tarifa.';return render()}
+    fpGrava('fin2_baixar',{p_parcela:s.p.id,p:{valor:v,data:f.data,conta_id:f.conta_id,forma:f.forma||null,juros:fpNum(f.juros),multa:fpNum(f.multa),desconto:fpNum(f.desconto),taxa:fpNum(f.taxa),obs:f.obs||null}},
+      s.p.tipo==='receita'?'Recebimento informado':'Pagamento informado',()=>fpVolta())},
+  fpEstornoAbre:d=>fpAbre('estorno',{id:d.v}),
+  fpEstornoOk:()=>{fpLe();const s=ui.sheet;fpGrava('fin2_baixa_estornar',{p_id:s.id,p_motivo:s.f.motivo||''},'Pagamento estornado',()=>fpVolta())},
+  fpAgendar:d=>fpGrava('fin2_parcela_editar',{p_id:d.v,p:{agendado:d.on==='1'}},d.on==='1'?'Marcado como agendado (ainda não é pago)':'Agendamento tirado'),
+  fpPerda:d=>pedeConfirma('Dar esta parcela como perda? Ela sai de "a receber" e fica registrada como perda (dá para estornar depois).','Sim, dar como perda',()=>{const p=fpAchaParc(d.v);fpGrava('fin2_baixar',{p_parcela:d.v,p:{tipo:'perda',valor:p?+p.saldo:undefined}},'Parcela dada como perda')}),
+  fpParcEd:d=>{const p=fpAchaParc(d.v);if(!p)return;
+    fpAbre('parc',{p,f:{vencimento:p.vencimento,previsao:p.previsao||'',valor:fpVal(p.valor),conta_id:p.conta_id||'',forma:p.forma||''}})},
+  fpParcOk:()=>{fpLe();const s=ui.sheet,f=s.f,p=s.p,mud={};if(f.vencimento!==p.vencimento)mud.vencimento=f.vencimento;if((f.previsao||'')!==(p.previsao||''))mud.previsao=f.previsao||null;
+    const v=fpNum(f.valor);if(!p.dda&&v!==+p.valor){if(!(v>0)){s.err='Escreva o valor.';return render()}mud.valor=v}if((f.conta_id||'')!==(p.conta_id||''))mud.conta_id=f.conta_id||null;if((f.forma||'')!==(p.forma||''))mud.forma=f.forma||null;
+    if(!Object.keys(mud).length)return fpVolta();fpGrava('fin2_parcela_editar',{p_id:p.id,p:mud},'Parcela mudada',()=>fpVolta())},
+  fpEditAbre:d=>{const L=fpPega('fin2_lancamento',{p_id:d.v}).d;if(!L)return;const l=L.lancamento,R=L.rateio||[];
+    fpAbre('edit',{id:d.v,f:{tipo:l.tipo,descricao:l.descricao,pessoa_nome:l.pessoa_nome||'',competencia:l.competencia,ref_codigo:l.ref_codigo||'',obs:l.obs||'',umaCat:R.length<=1,categoria_id:(R[0]||{}).categoria_id||'',centro_id:(R[0]||{}).centro_id||'',rec:!!l.recorrencia_id,proximas:false,_cat0:(R[0]||{}).categoria_id||'',_cc0:(R[0]||{}).centro_id||''}})},
+  fpProx:d=>{fpLe();ui.sheet.f.proximas=d.v==='1';render()},
+  fpEditOk:()=>{fpLe();const s=ui.sheet,f=s.f;if(!String(f.descricao||'').trim()){s.err='Escreva a descrição.';return render()}
+    const p={descricao:f.descricao,pessoa_nome:f.pessoa_nome,competencia:f.competencia,ref_codigo:f.ref_codigo,obs:f.obs,proximas:!!f.proximas};
+    if(f.umaCat&&(f.categoria_id!==f._cat0||(f.centro_id||'')!==(f._cc0||''))){if(!f.categoria_id){s.err='Escolha a categoria.';return render()}p.categoria_id=f.categoria_id;p.centro_id=f.centro_id||null}
+    fpGrava('fin2_lancamento_editar',{p_id:s.id,p},'Lançamento corrigido',()=>fpVolta())},
+  fpExcluir:d=>{const faz=prox=>fpGrava('fin2_lancamento_excluir',{p_id:d.v,p:{proximas:prox,motivo:'Excluído no app'}},prox?'Excluído este e os próximos':'Lançamento excluído',r=>{ui.sheet=ui.sheet&&ui.sheet.volta||null});
+    if(d.rec==='1'){ui.conf={txt:'Excluir só este lançamento ou este e os próximos que ainda não foram pagos?',sim:'Este e os próximos',fn:()=>faz(true)};desenhaConf();
+      setTimeout(()=>{const el=document.querySelector('#confirma .acoes');if(el&&!el.querySelector('[data-a=fpExcluirSo]'))el.insertAdjacentHTML('afterbegin',`<button class="big neutro" data-a="fpExcluirSo" data-v="${d.v}">Só este</button>`)},0)}
+    else pedeConfirma('Excluir este lançamento? Ele sai das listas e fica guardado no histórico.','Sim, excluir',()=>faz(false))},
+  fpExcluirSo:d=>{ui.conf=null;desenhaConf();fpGrava('fin2_lancamento_excluir',{p_id:d.v,p:{proximas:false,motivo:'Excluído no app'}},'Lançamento excluído',()=>{ui.sheet=ui.sheet&&ui.sheet.volta||null})},
+  fpRenegAbre:d=>{const ids=d.v.split(',').filter(Boolean),P=ids.map(fpAchaParc).filter(Boolean);if(!P.length)return;
+    fpAbre('reneg',{ids,total:P.reduce((a,x)=>a+(+x.saldo||0),0),f:{n:'1',vencimento:hojeISO(),intervalo:'mensal',conta_id:P[0].conta_id||fpPadrao(),descricao:'Renegociação '+(P[0].pessoa||P[0].descricao||'')}})},
+  fpRenegOk:()=>{fpLe();const s=ui.sheet,f=s.f;if(!f.conta_id){s.err='Escolha a conta.';return render()}
+    fpGrava('fin2_renegociar',{p:{parcelas:s.ids,n:parseInt(f.n)||1,vencimento:f.vencimento,intervalo:f.intervalo,conta_id:f.conta_id,descricao:f.descricao}},'Renegociado',r=>{ui.sheet={t:'fp',k:'lanc',id:r.id,f:{}}})},
+  fpLote:d=>{const F=fpEst(),tipo=F.aba==='receber'?'receita':'despesa',P=F.sel.map(fpAchaParc).filter(Boolean),total=P.reduce((a,x)=>a+(+x.saldo||0),0);
+    if(d.v==='agendar'||d.v==='desagendar')return fpGrava('fin2_lote',{p:{acao:d.v,ids:F.sel}},null,r=>{F.sel=[];toast(`${r.feitos} ${r.feitos===1?'parcela mudada':'parcelas mudadas'}${r.erros.length?`; ${r.erros.length} não (${r.erros[0].erro})`:''}`,false)});
+    fpAbre('lote',{acao:d.v,tipo,ids:[...F.sel],total,f:{data:hojeISO(),conta_id:fpPadrao(),vencimento:'',previsao:''}})},
+  fpLoteOk:()=>{fpLe();const s=ui.sheet,f=s.f,F=fpEst();let p={acao:s.acao,ids:s.ids};
+    if(s.acao==='pagar'){if(!f.conta_id){s.err='Escolha a conta.';return render()}p.data=f.data;p.conta_id=f.conta_id}
+    if(s.acao==='datas'){const c={};if(f.vencimento)c.vencimento=f.vencimento;if(f.previsao)c.previsao=f.previsao;if(!Object.keys(c).length){s.err='Escolha a nova data.';return render()}p.campos=c}
+    if(s.acao==='conta'){if(!f.conta_id){s.err='Escolha a conta.';return render()}p.conta_id=f.conta_id}
+    fpGrava('fin2_lote',{p},null,r=>{F.sel=[];ui.sheet=null;toast(`${r.feitos} ${r.feitos===1?'parcela':'parcelas'} ${s.acao==='pagar'?(s.tipo==='receita'?'recebida':'paga')+(r.feitos===1?'':'s'):'mudada'+(r.feitos===1?'':'s')}${r.erros.length?`; ${r.erros.length} não: ${r.erros[0].descricao||''} (${r.erros[0].erro})`:''}`,false)})},
+  fpTransfAbre:()=>fpAbre('transf',{f:{data:hojeISO(),conta_origem:fpPadrao(),conta_destino:'',valor:'',descricao:''}}),
+  fpTransfOk:()=>{fpLe();const s=ui.sheet,f=s.f,v=fpNum(f.valor);if(!f.conta_origem||!f.conta_destino){s.err='Escolha as duas contas.';return render()}if(f.conta_origem===f.conta_destino){s.err='As duas contas têm que ser diferentes.';return render()}if(!(v>0)){s.err='Escreva o valor.';return render()}
+    fpGrava('fin2_transferir',{p:{conta_origem:f.conta_origem,conta_destino:f.conta_destino,valor:v,data:f.data,descricao:f.descricao}},'Transferência salva',()=>fpVolta())},
+  fpContaAbre:d=>{const c=d.v?fpConta(d.v):null,cfg=(fpCad()||{}).config||{};fpAbre('conta',{ca:!!(c&&c.origem==='conta_azul'&&cfg.fonte==='conta_azul'),f:c?{id:c.id,nome:c.nome,tipo:c.tipo,banco:c.banco||'',agencia:c.agencia||'',numero:c.numero||'',saldo_inicial:fpVal(c.saldo_inicial),saldo_inicial_data:c.saldo_inicial_data||'',padrao:c.padrao,cartao_fechamento:c.cartao_fechamento||'',cartao_vencimento:c.cartao_vencimento||''}:{tipo:'corrente',saldo_inicial:'',saldo_inicial_data:hojeISO(),padrao:false}})},
+  fpPadraoTog:()=>{fpLe();ui.sheet.f.padrao=!ui.sheet.f.padrao;render()},
+  fpContaOk:()=>{fpLe();const s=ui.sheet,f=s.f;if(!s.ca&&!String(f.nome||'').trim()){s.err='Escreva o nome da conta.';return render()}const si=fpNum(f.saldo_inicial);if(isNaN(si)){s.err='Confira o saldo inicial.';return render()}
+    const p=s.ca?{id:f.id,saldo_inicial:si,saldo_inicial_data:f.saldo_inicial_data||'',padrao:!!f.padrao}:{...f,saldo_inicial:si,padrao:!!f.padrao};
+    fpGrava('fin2_conta_salvar',{p},f.id?'Conta salva':'Conta criada',()=>fpVolta())},
+  fpContaAtiva:d=>{const c=fpConta(d.v);const faz=()=>fpGrava('fin2_conta_ativa',{p_id:d.v,p_ativo:d.on==='1'},d.on==='1'?'Conta reativada':'Conta inativada');
+    if(d.on==='1')faz();else pedeConfirma(`Inativar a conta "${c?c.nome:''}"? Ela some das escolhas; o que já foi lançado nela continua.`,'Sim, inativar',faz)},
+  fpBancoAbre:d=>fpAbre('banco',{id:d.v,conta:d.v,mes:finMesHoje()}),
+  fpBancoMes:d=>{const s=ui.sheet;s.mes=finMesMais(s.mes,+d.v);s.imp='';render()},
+  fpBancoVis:d=>{ui.sheet.vis=d.v;render()},
+  fpConciliar:d=>fpGrava('fin2_conciliar',{p_banco:d.v,p:{tipo:d.t,id:d.id}},'Conciliado'),
+  fpDesconc:d=>pedeConfirma('Desfazer esta conciliação? Se ela criou o pagamento, ele é estornado e a parcela volta a ficar em aberto.','Sim, desfazer',()=>fpGrava('fin2_desconciliar',{p_banco:d.v,p_motivo:'Conciliação desfeita no app'},'Conciliação desfeita')),
+  fpArquivar:d=>fpGrava('fin2_banco_arquivar',{p_banco:d.v,p_arquivar:d.on==='1'},d.on==='1'?'Linha ignorada':'Linha de volta'),
+  fpConcNovo:d=>{const s=ui.sheet,c=Object.values(fpEst().L).find(x=>x.d&&x.d.conta_id===s.conta&&x.d.lista),x=c&&c.d.lista.find(y=>y.id===d.v);if(!x)return;const tipo=+x.valor>0?'receita':'despesa',cp=((fpCad()||{}).config||{}).cat_padrao||{};
+    fpAbre('novo',{banco:x,f:{tipo,descricao:x.descricao||'',competencia:x.data,categoria_id:cp[tipo]||''}})},
+  fpConcTransf:d=>{const s=ui.sheet;s.tr=s.tr===d.v?null:d.v;render()},
+  fpConcTransfOk:d=>{fpLe();const s=ui.sheet;if(!s.f.outra){s.err='Escolha a outra conta.';return render()}s.tr=null;fpGrava('fin2_conciliar',{p_banco:d.v,p:{tipo:'nova_transferencia',outra_conta:s.f.outra}},'Transferência criada e conciliada')},
+  fpContato:d=>{const p=fpAchaParc(d.v);fpAbre('contato',{id:d.v,p:p||{},f:{obs:''}})},
+  fpContatoOk:()=>{fpLe();const s=ui.sheet;fpGrava('fin2_cobranca_registrar',{p_parcela:s.id,p_obs:s.f.obs||''},'Contato registrado',()=>fpVolta())},
+  fpCopiaCob:d=>{const txt=`Olá! Consta em aberto ${d.d?'"'+d.d+'"':'uma conta'}, vencida em ${finData(d.venc)}, no valor de ${brl(+d.s)}. Podemos combinar o pagamento? ${NOME_EMP()}`;
+    (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Mensagem copiada. Cole no WhatsApp ou no e-mail e mande você.',false),()=>{prompt('Copie a mensagem:',txt)})},
+  fpCadVis:d=>{fpEst().cadVis=d.v;fpEst().err='';render()},
+  fpCatTipo:d=>{fpEst().catTipo=d.v;render()},
+  fpCatAbre:d=>{const c=fpCad(),x=d.v?(c.categorias||[]).find(y=>y.id===d.v):null;fpAbre('cat',{f:x?{id:x.id,tipo:x.tipo,nome:x.nome,pai:x.pai||''}:{tipo:d.t||'despesa',nome:'',pai:''}})},
+  fpCatOk:()=>{fpLe();const s=ui.sheet,f=s.f;if(!String(f.nome||'').trim()){s.err='Escreva o nome.';return render()}fpGrava('fin2_categoria_salvar',{p:{id:f.id||null,tipo:f.tipo,nome:f.nome,pai:f.pai||null}},'Categoria salva',()=>fpVolta())},
+  fpCatAtiva:d=>fpGrava('fin2_categoria_ativa',{p_id:d.v,p_ativo:d.on==='1'},d.on==='1'?'Categoria reativada':'Categoria inativada'),
+  fpCatApaga:d=>pedeConfirma('Apagar esta categoria? Ela nunca foi usada.','Sim, apagar',()=>fpGrava('fin2_categoria_apagar',{p_id:d.v},'Categoria apagada')),
+  fpCcAbre:d=>{const c=fpCad(),x=d.v?(c.centros||[]).find(y=>y.id===d.v):null;fpAbre('cc',{f:x?{id:x.id,nome:x.nome,codigo:x.codigo||''}:{nome:'',codigo:''}})},
+  fpCcOk:()=>{fpLe();const s=ui.sheet,f=s.f;if(!String(f.nome||'').trim()){s.err='Escreva o nome.';return render()}fpGrava('fin2_centro_salvar',{p:{id:f.id||null,nome:f.nome,codigo:f.codigo}},'Centro de custo salvo',()=>fpVolta())},
+  fpCcAtiva:d=>fpGrava('fin2_centro_ativa',{p_id:d.v,p_ativo:d.on==='1'},d.on==='1'?'Centro reativado':'Centro inativado'),
+  fpCcApaga:d=>pedeConfirma('Apagar este centro de custo? Ele nunca foi usado.','Sim, apagar',()=>fpGrava('fin2_centro_apagar',{p_id:d.v},'Centro de custo apagado')),
+  fpFonte:d=>{const cfg=((fpCad()||{}).config)||{};if(cfg.fonte===d.v)return;
+    pedeConfirma(d.v==='app'?'Passar o financeiro para o app? O Conta Azul deixa de ser o oficial: o app para de trazer de lá e tudo passa a ser lançado e mudado aqui.':'Voltar o Conta Azul como oficial? O app volta a trazer de lá, e o que veio de lá só muda lá.',d.v==='app'?'Sim, o app é o oficial':'Sim, o Conta Azul',
+      ()=>fpGrava('fin2_config_salvar',{p:{fonte:d.v}},'Configuração salva'))},
+  fpCfgTog:d=>{fpLe();const cfg=((fpCad()||{}).config)||{};fpGrava('fin2_config_salvar',{p:{[d.v]:!(cfg[d.v]!==false)}},'Configuração salva')},
+  fpCfgOk:()=>{fpLe();const F=fpEst(),f=F.cfg||{},m=fpNum(f.multa_pct),j=fpNum(f.juros_mes),dias=parseInt(f.conc_dias);F.err='';
+    if(isNaN(m)||m<0||isNaN(j)||j<0){F.err='Confira a multa e os juros (números, como 2 ou 1,5).';return render()}if(isNaN(dias)||dias<0||dias>15){F.err='Os dias da conciliação vão de 0 a 15.';return render()}
+    fpGrava('fin2_config_salvar',{p:{multa_pct:m,juros_mes:j,conc_dias:dias,cat_padrao:{despesa:f.cat_d||undefined,receita:f.cat_r||undefined}}},'Configurações salvas',()=>{F.cfg=null})},
+  fpEspelho:()=>fpGrava('fin2_espelho_ca',{},null,r=>toast(r&&r.pulado?'Não trouxe: '+r.pulado:`Trazido do Conta Azul: ${(r.lancamentos||0)+(r.parcelas||0)+(r.baixas||0)+(r.transferencias||0)} mudanças.`,false)),
+};
+const fpIr=aba=>{const F=fpEst();ui.tela='fin';ui.sheet=null;F.aba=fpTem()?aba:'resumo';F.sel=[];render();scrollTo(0,0)};
+
 const A={
+  ...FP_A,
   menu:()=>openSheet({t:'menu'}),
   irEmp:()=>{ui.tela='pedidos';ui.pv='emp';ui.sheet=null;render();scrollTo(0,0)},
   avVisto:()=>{marcaVisto(avisos().map(p=>p.id));render();toast('Tudo visto',false)},
@@ -5778,7 +6349,7 @@ const A={
   filaTodas:()=>{ui.filaTodas=!ui.filaTodas;render()},
   hojeIr:d=>{const v=d.v;ui.sheet=null;if(v==='pedidos'){ui.tela='pedidos';ui.pv='ped'}else if(['esc','fora','maq'].includes(v)){ui.tela='fabrica';ui.fz=v}else if(v==='res'&&ehGestao()){ui.tela='gestor';ui.gt='res'}render();scrollTo(0,0)},
   irEquipe:()=>{ui.tela='cadastros';ui.cad='equipe';ui.sheet=null;render();window.scrollTo(0,0)},
-  fechar:()=>{const s=ui.sheet;if(s?.t==='etapa'){ui.sheet={t:'produto',p:s.p};return render()}if(s?.t==='prob'&&s.step>1){s.step--;return render()}if(s?.t==='novo'&&s.w.step>1){wRead();s.w.step--;s.w.err='';return render()}if(s?.t==='novo'&&s.w.edit){ui.sheet={t:'pedido',id:s.w.edit};return render()}ui.sheet=null;render()},
+  fechar:()=>{const s=ui.sheet;if(s?.t==='fp')return fpVolta();if(s?.t==='etapa'){ui.sheet={t:'produto',p:s.p};return render()}if(s?.t==='prob'&&s.step>1){s.step--;return render()}if(s?.t==='novo'&&s.w.step>1){wRead();s.w.step--;s.w.err='';return render()}if(s?.t==='novo'&&s.w.edit){ui.sheet={t:'pedido',id:s.w.edit};return render()}ui.sheet=null;render()},
   ajuda:()=>openSheet({t:'ajuda',q:'',ab:null}),
   ajAss:d=>{ui.sheet.ab=ui.sheet.ab===d.v?null:d.v;render()},
   ajIr:d=>{const [a,b0]=String(d.v).split(':'),[b,alvo]=(b0||'').split('#');ui.sheet=null;ui.sino=false;ui.eu=false;
@@ -6534,6 +7105,10 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.datas
   document.addEventListener('drop',e=>{const z=dz(e);if(!z)return;e.preventDefault();z.classList.remove('ax-drop-on');const fs=[...((e.dataTransfer&&e.dataTransfer.files)||[])],p=pedById(z.dataset.drop);if(!fs.length||!p)return;
     EV.acao=evUuid();arqEnviar(fs,{cli:p.cli,tipo:'auto',multi:true,alvo:{k:'pedAnx',ped:p.id}})})}
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(!state)return;EV.acao=evUuid();
+  if(d.fpf!=null){const f=fpF(),v=t.value.trim();if(d.fpf==='conta')f.contas=v?[v]:[];else f[d.fpf]=v;if((d.fpf==='de'||d.fpf==='ate')&&(!f.de||!f.ate))return;if(f.de&&f.ate&&f.de>f.ate){toast('A data inicial tem que vir antes da final',false);return}fpEst().sel=[];setTimeout(render,0);return}
+  if(d.fpofx){const fl=t.files&&t.files[0];t.value='';if(fl)fpOfxImporta(d.fpofx,fl);return}
+  if(d.fpi!=null||d.fprat!=null||d.fpparc!=null){fpLe();if(d.fpparc!=null)return;if(ui.sheet&&ui.sheet.k==='novo'&&['valor','vencimento','intervalo','n'].includes(d.fpi))ui.sheet.f.parcs=null;setTimeout(fpParcial,0);return}
+  if(d.fpc!=null){fpLe();return}
   if(t.id==='mmPq'){const P=ui.mmP=ui.mmP||{f:'todos'};if(P.q!==t.value.trim()){P.q=t.value.trim();render()}return}
   if(d.qdren){const [p,g,i]=d.qdren.split('|');qdRen(p,g,i,t.value);return}
   if(d.ckcfg){const [k,g,i]=d.ckcfg.split('|'),v=t.value.trim();if(!v){toast('O nome não pode ficar vazio');render();return}qdGrava(q=>{const G=q.ck[+g];if(!G)return;if(k==='g')G.nome=v;else if(G.itens[+i]!=null)G.itens[+i]=v});ev('quadro.configurado',{ref:'checklist',para:'nome'});save();return}
@@ -6809,6 +7384,8 @@ function sbDB(c){const T='docs';
     /* Menu master (migração 030): produtos e estoque do Conta Azul e a lista de vendas. Sem a função no banco, o item não aparece. */
     caProdutos:async(q,filtro)=>{const {data,error}=await c.rpc('ca_produtos',{q:q||null,filtro:filtro||'todos'});if(error)throw (/42883|PGRST202/.test(String(error.code))?{code:'sem-prod'}:error);return data},
     vendasLista:async(de,ate)=>{const {data,error}=await c.rpc('vendas_lista',{de,ate});if(error)throw (/42883|PGRST202/.test(String(error.code))?{code:'sem-vl'}:error);return data},
+    /* Financeiro próprio (migração 031): uma porta para as funções fin2_* (cada uma confere a gestão). Sem a 031, as abas não aparecem. */
+    fin2:async(fn,args)=>{if(!/^fin2_[a-z_]+$/.test(fn))throw {message:'função inválida'};const {data,error}=await c.rpc(fn,args||{});if(error)throw (/42883|PGRST202/.test(String(error.code))?{code:'sem-fin2'}:{code:error.code,message:error.message});return data},
     finDre:async(de,ate,cc)=>{const {data,error}=await c.rpc('fin_dre',{de,ate,cc});if(error)throw (/42883|PGRST202/.test(String(error.code))?{code:'sem-fin'}:error);return data},
     copiaEstado:async()=>{const {data,error}=await c.rpc('copia_estado');if(error)throw (/42883|PGRST202/.test(String(error.code))?{code:'sem-drive'}:error);return data},
     copiaDrive:async body=>{const {data,error}=await c.functions.invoke('copia-drive',{body});if(error){let o={};try{o=await error.context.json()}catch(e){}throw {code:'erro',message:o.erro||error.message}}return data},

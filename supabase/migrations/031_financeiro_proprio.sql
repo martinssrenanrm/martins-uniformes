@@ -354,7 +354,7 @@ end $$;
 
 -- linha de parcela para as listas
 create function public.fin_parc_json(p_id uuid) returns jsonb language sql stable security definer set search_path = public as $$
-  select jsonb_build_object('id', v.id, 'lancamento_id', v.lancamento_id, 'n', v.n, 'de_n', v.de_n, 'vencimento', v.vencimento,
+  select jsonb_build_object('id', v.id, 'lancamento_id', v.lancamento_id, 'tipo', v.tipo, 'n', v.n, 'de_n', v.de_n, 'vencimento', v.vencimento,
     'previsao', v.previsao, 'valor', v.valor, 'pago', v.pago, 'saldo', v.saldo, 'situacao', v.situacao, 'vencida', v.vencida,
     'agendado', v.agendado, 'conta_id', v.conta_id, 'conta', (select nome from fin_contas where id = v.conta_id), 'forma', v.forma,
     'descricao', v.descricao, 'pessoa', v.pessoa_nome, 'origem', v.origem, 'ref_codigo', v.ref_codigo, 'ref_origem', v.ref_origem,

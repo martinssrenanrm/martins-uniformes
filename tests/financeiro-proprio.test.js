@@ -292,5 +292,199 @@ async function banco(){
   await db.close();
 }
 
-module.exports={banco};
-if(require.main===module)(async()=>{await banco();console.log(falhas?`\n${falhas} falha(s)`:'\nTudo certo');process.exit(falhas?1:0)})().catch(e=>{console.error(e);process.exit(1)});
+
+async function novoBanco(PG){const db=new PG.PGlite();
+  await db.exec(`create role anon; create role authenticated; create schema auth;
+    create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
+    create function auth.uid() returns uuid language sql stable as $$ select case when auth.jwt()->>'email' is null then null else '00000000-0000-0000-0000-000000000001'::uuid end $$;
+    create table public.docs (path text primary key, col text generated always as (split_part(path, '/', 1)) stored, data jsonb not null);
+    create function public.eh_gestao() returns boolean language sql stable security definer set search_path = public as $$
+      select exists (select 1 from public.docs where col = 'usuarios' and data->>'perfil' = 'gestao' and lower(data->>'email') = lower(coalesce(auth.jwt()->>'email', ''))) $$;
+    create table public.eventos (id uuid primary key, ts timestamptz not null, reg timestamptz, rec timestamptz not null default now(), acao uuid, tipo text not null,
+      usuario text, pessoa text, dv text, tela text, ped text, lote text, ref text, de text, para text, q numeric, dur integer, retro boolean not null default false, dados jsonb, v smallint not null default 1, app text);
+    create table public.ca_registros(tipo text not null, id text not null, dados jsonb not null, data date, primary key(tipo,id));
+    insert into public.docs(path, data) values ('usuarios/ug', '{"perfil":"gestao","email":"gestao@teste.local"}');`);
+  await db.exec(MIG);
+  await db.exec(`select set_config('request.jwt.claims', '{"email":"gestao@teste.local"}', false), set_config('fin.hoje', '2026-12-10', false)`);
+  return db}
+
+async function tela(){
+  console.log('2) Telas (o app falando com o banco de teste)');
+  let PG=null;for(const d of [process.env.PGLITE,...(process.env.NODE_PATH||'').split(path.delimiter)].filter(Boolean)){try{PG=require(require.resolve('@electric-sql/pglite',{paths:[d,path.join(d,'node_modules')]}));break}catch(e){}}
+  if(!PG){console.log('  – pulado: PGlite não instalado');return}
+  const {chromium}=require('playwright');const db=await novoBanco(PG);const PR=process.env.PRINTS;
+  const b=await chromium.launch();const er=[];const app=fs.readFileSync(path.join(R,'app.html'),'utf8');
+  const html=`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>window.MARTINS_SB={url:'https://teste.supabase.co',key:'anon'}</script></head><body>${app}</body></html>`;
+  const RESUMO={hoje:'2026-12-10',receber:{vencido:{n:0,v:0},hoje:{n:0,v:0},mes:{n:0,v:0},depois:{n:0,v:0}},pagar:{vencido:{n:0,v:0},hoje:{n:0,v:0},mes:{n:0,v:0},depois:{n:0,v:0}}};
+  const CHAM=[];
+  const abrePag=async(w,h,mobile)=>{const ctx=await b.newContext({viewport:{width:w,height:h},timezoneId:'America/Sao_Paulo',isMobile:!!mobile,hasTouch:!!mobile});
+    await ctx.route('https://app.martins.test/**',r=>r.fulfill({contentType:'text/html',body:html}));
+    await ctx.route('https://cdn.jsdelivr.net/**',r=>r.fulfill({contentType:'application/javascript',body:'window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange(){}}})}'}));
+    const p=await ctx.newPage();p.on('pageerror',e=>er.push(e.message));
+    await p.exposeFunction('pgRpc',async(fn,args)=>{CHAM.push(fn);const ks=Object.keys(args||{});
+      try{const r=await db.query(`select public.${fn}(${ks.map((k,i)=>`${k} => $${i+1}`).join(',')}) r`,ks.map(k=>{const v=args[k];return v!==null&&typeof v==='object'?JSON.stringify(v):v}));return {d:r.rows[0].r}}
+      catch(e){return {erro:e.message}}});
+    await p.clock.setFixedTime(new Date('2026-12-10T10:00:00-03:00'));
+    await p.goto('https://app.martins.test/');await p.waitForFunction(()=>typeof seed==='function',null,{timeout:20000});await p.waitForTimeout(500);
+    return p};
+  const entra=async(p,perfil,o={})=>{await p.evaluate(([perfil,o,RES])=>{seed();state=normalizar(state);const u=state.usuarios.find(u=>u.perfil==='gestao');u.perfil=perfil;SESSAO={id:u.id,email:u.email};NV.pronto=true;NV.erro='';ui.inicio=null;ui.sheet=null;ui.fin=null;ui.fp=null;
+      NV.db=o.claude?null:{ev:{metricas:async()=>({}),finResumo:async()=>RES,finLista:async()=>[],...(o.sem031?{}:{fin2:async(fn,args)=>{const r=await window.pgRpc(fn,args||{});if(r.erro)throw {message:r.erro};return r.d}})}};
+      ui.tela='fin';render()},[perfil,o,RESUMO]);await p.waitForTimeout(400)};
+  const txt=p=>p.evaluate(()=>(document.querySelector('.sheet')||document.getElementById('app')).innerText.replace(/\s+/g,' '));
+  const espera=async(p,t,ms)=>{try{await p.waitForFunction(t=>{const e=document.querySelector('.sheet')||document.getElementById('app');return new RegExp(t,'i').test((e.innerText+' '+document.getElementById('toast').innerText).replace(/\s+/g,' '))},t.source||t,{timeout:ms||6000});return true}catch(e){return false}};
+  const clica=async(p,sel)=>{await p.click(sel);await p.waitForTimeout(250)};
+  const enche=async(p,campo,v)=>{const sel=`.sheet [data-fpi="${campo}"]`;const tag=await p.$eval(sel,e=>e.tagName);if(tag==='SELECT')await p.selectOption(sel,v);else await p.fill(sel,v);await p.dispatchEvent(sel,'change');await p.waitForTimeout(120)};
+  const medidas=p=>p.evaluate(()=>{const fora=[];document.querySelectorAll('#app button:not(:disabled), .sheet button:not(:disabled), .sheet .campo, #app .campo, .fp-arq').forEach(e=>{const r=e.getBoundingClientRect();if(!r.width)return;
+      const fs=parseFloat(getComputedStyle(e).fontSize);if(r.height<47.5||fs<16)fora.push((e.dataset.a||e.className)+' '+Math.round(r.height)+'px/'+fs)});
+    return {fora:[...new Set(fora)].slice(0,8),larg:document.documentElement.scrollWidth<=innerWidth+1}});
+  const print=async(p,nome)=>{if(PR){await p.evaluate(()=>{document.getElementById('toast').innerHTML=''});await p.screenshot({path:path.join(PR,nome)})}};
+
+  // celular 360×640
+  const p=await abrePag(360,640,true);
+  await entra(p,'gestao');
+  ok(await espera(p,/Resumo.*A pagar.*A receber.*Extrato.*Fluxo de caixa.*Competência.*Inadimplentes.*Contas e conciliação.*Histórico.*Cadastros/),'gestão vê as abas do financeiro, com o Resumo de antes na primeira');
+  ok(/Do Conta Azul/.test(await txt(p)),'o Resumo continua o mesmo (cartões do Conta Azul)');
+  // contas
+  await clica(p,'[data-a=fpAba][data-v=contas]');
+  ok(await espera(p,/Nenhuma conta ainda/)&&/DDA.*Não ligado/.test(await txt(p))&&/boleto.*Não ligado/i.test(await txt(p)),'Contas: vazio e mostra o que não está ligado (DDA, boleto, pagar pelo app), sem fingir');
+  await clica(p,'[data-a=fpContaAbre]:not([data-v])');
+  await enche(p,'nome','Banco Principal');await enche(p,'banco','Banco Teste');await enche(p,'numero','12345-6');await enche(p,'saldo_inicial','1.000,00');
+  await clica(p,'[data-a=fpPadraoTog]');
+  let m=await medidas(p);ok(!m.fora.length&&m.larg,'formulário de conta: alvos de 48px, letra 16px, cabe em 360'+(m.fora.length?' — '+m.fora.join(', '):''));
+  await print(p,'fin-conta-nova-360.png');
+  await clica(p,'[data-a=fpContaOk]');
+  ok(await espera(p,/Banco Principal Padrão/),'conta criada, marcada como padrão');
+  await clica(p,'[data-a=fpContaAbre]:not([data-v])');await enche(p,'nome','Caixinha');await enche(p,'tipo','caixinha');await clica(p,'[data-a=fpContaOk]');
+  ok(await espera(p,/Total nas contas ativas R\$ 1\.000,00/),'total das contas: R$ 1.000,00');
+  // categorias
+  await clica(p,'[data-a=fpAba][data-v=cad]');await espera(p,/Nova categoria/);
+  await clica(p,'[data-a=fpCatAbre][data-t=despesa]');await enche(p,'nome','Tecidos');await clica(p,'[data-a=fpCatOk]');
+  ok(await espera(p,/Tecidos nunca usada/),'categoria de despesa criada');
+  await clica(p,'[data-a=fpCatTipo][data-v=receita]');await clica(p,'[data-a=fpCatAbre][data-t=receita]');await enche(p,'nome','Vendas');await clica(p,'[data-a=fpCatOk]');
+  await espera(p,/Vendas nunca usada/);
+  await clica(p,'[data-a=fpCadVis][data-v=cc]');await clica(p,'[data-a=fpCcAbre]');await enche(p,'nome','Fábrica');await clica(p,'[data-a=fpCcOk]');
+  ok(await espera(p,/Fábrica nunca usado/),'centro de custo criado');
+  // nova despesa parcelada
+  await clica(p,'[data-a=fpAba][data-v=pagar]');await espera(p,/Nova despesa/);
+  await clica(p,'[data-a=fpNovo][data-v=despesa]');
+  await enche(p,'descricao','Malha piquet');await enche(p,'pessoa_nome','Fornecedor Teste');await enche(p,'valor','900,00');await enche(p,'competencia','2026-11-20');
+  await enche(p,'categoria_id',await p.$eval('.sheet [data-fpi=categoria_id] option:nth-child(2)',o=>o.value));
+  await clica(p,'[data-a=fpModo][data-v=parcelado]');await enche(p,'n','3');await enche(p,'vencimento','2026-11-25');
+  ok(/1ª.*2ª.*3ª/.test(await txt(p))&&await p.$eval('.sheet [data-fpparc="2|valor"]',e=>e.value)==='300,00','parcelado: mostra as 3 parcelas para conferir');
+  m=await medidas(p);ok(!m.fora.length&&m.larg,'formulário de despesa: alvos de 48px, letra 16px, cabe em 360'+(m.fora.length?' — '+m.fora.join(', '):''));
+  await print(p,'fin-nova-despesa-360.png');
+  await clica(p,'[data-a=fpNovoOk]');
+  ok(await espera(p,/Despesa lançada/,4000)||await espera(p,/Malha piquet/),'despesa salva');
+  await clica(p,'[data-a=fpPerDatas]');await p.fill('[data-fpf=de]','2026-11-01');await p.dispatchEvent('[data-fpf=de]','change');await p.fill('[data-fpf=ate]','2027-01-31');await p.dispatchEvent('[data-fpf=ate]','change');
+  ok(await espera(p,/3 parcelas/),'a lista mostra as 3 parcelas no período');
+  let t=await txt(p);ok(/Vencidos R\$ 300,00/.test(t)&&/parcela 1 de 3/.test(t)&&/Vencida/.test(t),'a 1ª (vencida em 25/11) aparece em vencidos, em vermelho');
+  m=await medidas(p);ok(!m.fora.length&&m.larg,'lista a pagar: alvos de 48px, letra 16px, cabe em 360'+(m.fora.length?' — '+m.fora.join(', '):''));
+  await print(p,'fin-a-pagar-360.png');
+  // pagamento parcial
+  await clica(p,'.fp-p .fp-pl');await espera(p,/Parcelas/);
+  await clica(p,'[data-a=fpBaixaAbre]');await espera(p,/Informar pagamento/);
+  await enche(p,'valor','100,00');
+  ok(/Pagamento parcial: depois dele ainda faltam R\$ 200,00/.test(await txt(p)),'pagamento parcial: mostra quanto vai faltar');
+  await p.click('.sheet .fp-filtros summary');await enche(p,'juros','5,00');
+  ok(/Total pago parcela \+ juros \+ multa − desconto R\$ 105,00/.test(await txt(p)),'total pago com juros separado do principal');
+  m=await medidas(p);ok(!m.fora.length&&m.larg,'informar pagamento: alvos de 48px, letra 16px'+(m.fora.length?' — '+m.fora.join(', '):''));
+  await print(p,'fin-informar-pagamento-360.png');
+  await clica(p,'[data-a=fpBaixaOk]');
+  ok(await espera(p,/Parcial, vencida/)&&/Já pago \(sem juros e multa\) R\$ 100,00 Falta R\$ 200,00/.test(await txt(p)),'volta para o lançamento: parcela parcial, falta R$ 200');
+  ok(/Pago em 10\/12\/2026.*juros R\$ 5,00/.test(await txt(p)),'o pagamento aparece com os juros');
+  await print(p,'fin-lancamento-360.png');
+  // estornar
+  await clica(p,'[data-a=fpEstornoAbre]');await enche(p,'motivo','teste de estorno');await clica(p,'[data-a=fpEstornoOk]');
+  ok(await espera(p,/Estornado: teste de estorno/),'estorno fica guardado, com o motivo');
+  await clica(p,'.sheet [data-a=fechar]');await p.waitForTimeout(300);
+  // lote
+  await p.waitForSelector('.fp-ck');const cks=await p.$$('.fp-ck');await cks[1].click();await p.waitForTimeout(120);await (await p.$$('.fp-ck'))[2].click();await p.waitForTimeout(200);
+  ok(/2 escolhidas · R\$ 600,00/.test(await txt(p)),'marcar duas: barra com o total');
+  await clica(p,'[data-a=fpLote][data-v=pagar]');await clica(p,'[data-a=fpLoteOk]');
+  ok(await espera(p,/2 parcelas pagas/),'pagar em lote');
+  ok(await espera(p,/Pagos R\$ 600,00/),'totais atualizados');
+  // transferência
+  await clica(p,'[data-a=fpAba][data-v=extrato]');await espera(p,/Transferência entre contas/);
+  await clica(p,'[data-a=fpTransfAbre]');const op=await p.$$eval('.sheet [data-fpi=conta_destino] option',o=>o.map(x=>[x.value,x.textContent]));
+  await enche(p,'conta_destino',op.find(x=>x[1]==='Caixinha')[0]);await enche(p,'valor','50');await clica(p,'[data-a=fpTransfOk]');
+  ok(await espera(p,/Transferência enviada/),'extrato mostra a transferência');
+  t=await txt(p);if(!/Saiu R\$ 600,00/.test(t))console.log('     ',t.slice(0,500));ok(/Saiu R\$ 600,00/.test(t),'transferência não conta como saída (só os R$ 600 pagos)');
+  await print(p,'fin-extrato-360.png');
+  // fluxo
+  await clica(p,'[data-a=fpAba][data-v=fluxo]');ok(await espera(p,/Dezembro de 2026/)&&/Pago R\$ 600,00/.test(await txt(p)),'fluxo de caixa por mês');
+  ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'a tabela do fluxo rola dentro dela, a tela não passa de 360');
+  await print(p,'fin-fluxo-360.png');
+  // competência
+  await clica(p,'[data-a=fpAba][data-v=comp]');await clica(p,'[data-a=fpMes][data-v="-1"]');
+  ok(await espera(p,/Malha piquet.*3 parcelas/),'competência: a despesa em novembro (mês em que aconteceu), uma vez, com 3 parcelas');
+  // receita vencida → inadimplentes
+  await clica(p,'[data-a=fpAba][data-v=receber]');await clica(p,'[data-a=fpNovo][data-v=receita]');
+  await enche(p,'descricao','Uniformes');await enche(p,'pessoa_nome','Escola Teste');await enche(p,'valor','400');await enche(p,'vencimento','2026-11-30');
+  await enche(p,'categoria_id',await p.$eval('.sheet [data-fpi=categoria_id] option:nth-child(2)',o=>o.value));await clica(p,'[data-a=fpNovoOk]');
+  await espera(p,/Receita lançada/,3000);
+  await clica(p,'[data-a=fpAba][data-v=inad]');
+  ok(await espera(p,/Escola Teste.*R\$ 400,00/),'a receita vencida aparece em inadimplentes');
+  await p.click('.fp-inad summary');await p.waitForTimeout(200);
+  m=await medidas(p);ok(!m.fora.length&&m.larg,'inadimplentes: alvos de 48px, letra 16px'+(m.fora.length?' — '+m.fora.join(', '):''));
+  await print(p,'fin-inadimplentes-360.png');
+  await clica(p,'[data-a=fpContato]');await enche(p,'obs','paga sexta');await clica(p,'[data-a=fpContatoOk]');
+  ok(await espera(p,/Em andamento \(1\)/),'contato registrado: vai para "em andamento"');
+  // OFX duas vezes
+  await clica(p,'[data-a=fpAba][data-v=contas]');await espera(p,/Conciliar extrato/);
+  const ofx=path.join(require('os').tmpdir(),'fp-teste.ofx');
+  fs.writeFileSync(ofx,'OFXHEADER:100\nDATA:OFXSGML\nCHARSET:1252\n\n<OFX><BANKACCTFROM><BANKID>001<ACCTID>12345-6</BANKACCTFROM><BANKTRANLIST>'
+    +'<STMTTRN><TRNTYPE>DEBIT<DTPOSTED>20261210120000<TRNAMT>-50.00<FITID>A1<MEMO>TRANSF CAIXINHA</STMTTRN>'
+    +'<STMTTRN><TRNTYPE>CREDIT<DTPOSTED>20261209<TRNAMT>123.45<FITID>A2<MEMO>PIX RECEBIDO JOS\xC9</STMTTRN></BANKTRANLIST></OFX>','latin1');
+  await p.setInputFiles('.fp-cc input[data-fpofx]',ofx);
+  ok(await espera(p,/Extrato importado: 2 linhas novas/),'importar OFX: 2 linhas novas');
+  await espera(p,/Conciliar:/);
+  await p.setInputFiles('.sheet input[data-fpofx]',ofx);
+  ok(await espera(p,/0 linhas novas, 2 já estavam no app/),'importar o mesmo OFX de novo: nada duplica');
+  t=await txt(p);ok(/PIX RECEBIDO JOSÉ/.test(t),'acentos do arquivo do banco (padrão Windows) lidos certo');
+  ok(/Transferência: .*Transferência/.test(t)||/Transferência:/.test(t),'a saída de R$ 50 sugere a transferência lançada');
+  m=await medidas(p);ok(!m.fora.length&&m.larg,'conciliação: alvos de 48px, letra 16px'+(m.fora.length?' — '+m.fora.join(', '):''));
+  await print(p,'fin-conciliacao-360.png');
+  await clica(p,'.sheet [data-a=fpConciliar][data-t=transferencia]');
+  ok(await espera(p,/Conciliado/),'conciliar com a transferência');
+  await clica(p,'.sheet [data-a=fpConcNovo]');await enche(p,'descricao','Pix avulso');
+  await enche(p,'categoria_id',await p.$eval('.sheet [data-fpi=categoria_id] option:nth-child(2)',o=>o.value));await clica(p,'[data-a=fpNovoOk]');
+  ok(await espera(p,/Lançado e conciliado|Tudo conciliado/),'criar lançamento a partir da linha do banco');
+  await clica(p,'.sheet [data-a=fpBancoVis][data-v=conc]');
+  ok(/Conciliadas \(2\)/.test(await txt(p)),'as duas linhas conciliadas');
+  await clica(p,'.sheet [data-a=fpDesconc]');await clica(p,'#confirma [data-a=confSim]');
+  ok(await espera(p,/Conciliação desfeita/),'desfazer conciliação');
+  await clica(p,'.sheet [data-a=fechar]');
+  // histórico
+  await clica(p,'[data-a=fpAba][data-v=hist]');
+  ok(await espera(p,/Extrato do banco importado/)&&/Pagamento estornado/.test(await txt(p))&&/Transferência entre contas/.test(await txt(p)),'histórico mostra cada operação com quem fez');
+  await print(p,'fin-historico-360.png');
+  // configurações
+  await clica(p,'[data-a=fpAba][data-v=cad]');await clica(p,'[data-a=fpCadVis][data-v=cfg]');
+  ok(await espera(p,/Quem é o oficial/),'configurações: quem é o oficial, categoria padrão, multa e juros, conciliação');
+  await print(p,'fin-configuracoes-360.png');
+  const evs=(await db.query(`select distinct tipo from eventos order by 1`)).rows.map(x=>x.tipo);
+  const cat=await p.evaluate(()=>Object.keys(EV_TIPOS));
+  ok(evs.length>8&&evs.every(x=>cat.includes(x)),'todo evento gravado pelo financeiro tem nome no catálogo ('+evs.length+' tipos)');
+  ok(!er.length,'sem erro na página'+(er.length?': '+er.slice(0,3).join(' | '):''));
+
+  // computador
+  const pc=await abrePag(1280,800);await entra(pc,'gestao');
+  await pc.evaluate(()=>{const u=usuarioAtual();u.master=true;render()});await pc.waitForTimeout(300);
+  ok(await pc.evaluate(()=>!!document.querySelector('[data-a=mmIr][data-v="fin:pagar"]')||!!mmItem('fin:pagar')),'menu master: Financeiro com Contas a pagar, a receber, extrato, fluxo, competência, inadimplentes, contas, histórico e cadastros');
+  await pc.evaluate(()=>A.mmIr({v:'fin:receber'}));await pc.waitForTimeout(400);
+  ok(await espera(pc,/Nova receita/),'o item do menu master abre a aba certa');
+  await pc.evaluate(()=>{const f=fpF('receber');f.de='2026-11-01';f.ate='2026-12-31';render()});await espera(pc,/Escola Teste/);
+  await print(pc,'fin-a-receber-computador.png');
+  await pc.evaluate(()=>A.fpAba({v:'fluxo'}));await espera(pc,/Saldo previsto/);await print(pc,'fin-fluxo-computador.png');
+  // permissões e modos
+  await entra(pc,'escritorio');
+  ok(!(await pc.evaluate(()=>!!document.querySelector('.fp-abas'))),'escritório não vê o financeiro');
+  await entra(pc,'gestao',{sem031:true});
+  ok(!(await pc.evaluate(()=>!!document.querySelector('.fp-abas')))&&/Do Conta Azul/.test(await txt(pc)),'sem a migração 031 no banco: o Financeiro continua como era, sem abas');
+  await entra(pc,'gestao',{claude:true});
+  ok(!(await pc.evaluate(()=>!!document.querySelector('.fp-abas'))),'no modo sem Supabase: sem abas');
+  ok(!er.length,'sem erro na página (computador)'+(er.length?': '+er.slice(0,3).join(' | '):''));
+  await b.close();await db.close()}
+
+module.exports={banco,tela};
+if(require.main===module)(async()=>{await banco();await tela();console.log(falhas?`\n${falhas} falha(s)`:'\nTudo certo');process.exit(falhas?1:0)})().catch(e=>{console.error(e);process.exit(1)});
