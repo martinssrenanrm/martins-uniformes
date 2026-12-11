@@ -1,11 +1,12 @@
 # Financeiro próprio: relatório de entrega
 
-Situação em 11/12/2026. Publicado na main em 11/12/2026 (commit a1e7f5b). A correção 033 está no ramo `claude/financeiro-proprio`, esperando autorização. Desenho e as 14 regras: `docs/FINANCEIRO.md`.
+Situação em 11/12/2026. Publicado na main em 11/12/2026 (commit a1e7f5b). A correção 033 e o espelho da noite (034) foram aplicados em produção em 11/12/2026, com autorização. Desenho e as 14 regras: `docs/FINANCEIRO.md`.
 
 **Resumo honesto:**
 - **No banco de produção:** 031 e 032 aplicadas. O Conta Azul é o oficial e o espelho já rodou duas vezes (banco de 242 para 257 MB; tabelas do financeiro com 16 MB).
 - **No app:** telas prontas, testadas e publicadas na main (só a gestão vê).
-- **Conferência com o Conta Azul:** a quantidade e o total das parcelas batem exatamente. O "em aberto" e o "pago" ainda divergem por um erro de leitura do espelho, já corrigido na 033 (seção 3), que espera autorização para ir ao banco.
+- **Conferência com o Conta Azul (depois da 033):** a pagar igual ao centavo; a receber com R$ 112,70 de diferença, que são 2 registros estranhos no próprio Conta Azul; perdas iguais (R$ 201.041,23).
+- **Atualização:** o espelho roda sozinho toda noite às 03:20 (Brasília), depois da cópia do Conta Azul das 02:50.
 - **Não feito, porque depende de contrato com banco ou provedor:** pagar no banco, boleto, Pix, DDA e envio de cobrança.
 
 ## 1. O que foi implementado e onde
@@ -97,7 +98,16 @@ Todas têm RLS ligada e nenhuma política. Ninguém lê nem grava direto: só pe
 2. 393 contas "perdidas" no Conta Azul ainda sem o detalhe (R$ 194.517,73) apareciam em aberto, e portanto nos inadimplentes. A 033 lança uma perda provisória, que sai sozinha quando o detalhe chega ou quando a perda é desfeita lá.
 3. Rateio refeito a cada rodada: o rateio do Conta Azul é do lançamento inteiro e o app o ajusta ao valor que tem; a comparação usava o valor sem ajuste. A 033 compara na mesma proporção. Com o valor certo das parcelas, só 39 lançamentos ficam com o rateio diferente do valor.
 
-**Efeito previsto da 033 no banco:** uma vez, atualiza o valor de 2.155 parcelas e 274 pagamentos, refaz o rateio dos lançamentos cujo valor muda e lança 393 perdas provisórias. Nada é apagado, e `ca_registros` não muda. Ainda sobram 3 parcelas com dado estranho no próprio Conta Azul (uma quitada só por desconto, uma com tarifa na parcela, uma com o pagamento repetido).
+**Efeito previsto da 033 no banco (confirmado na aplicação):** uma vez, atualiza o valor de 2.155 parcelas e 274 pagamentos, refaz o rateio dos lançamentos cujo valor muda e lança 393 perdas provisórias. Nada é apagado, e `ca_registros` não muda. Ainda sobram 3 parcelas com dado estranho no próprio Conta Azul (uma quitada só por desconto, uma com tarifa na parcela, uma com o pagamento repetido).
+
+**Aplicação da 033 (11/12/2026, autorizada):**
+- a função no banco é igual ao arquivo (md5) e as permissões não mudaram;
+- 1ª rodada: 1.416 lançamentos, 2.155 parcelas e 274 pagamentos corrigidos, 1.716 linhas de rateio refeitas, em 8,4 s;
+- 2ª rodada: zero em tudo (o rateio não é mais refeito), em 36 s;
+- banco de 257 para 258 MB; tabelas do financeiro com 17 MB;
+- depois: em aberto a pagar R$ 743.708,03 (igual ao Conta Azul); a receber R$ 260.477,68 contra R$ 260.364,98 (os R$ 112,70 são a parcela quitada só por desconto, R$ 45, e a tarifa na parcela, R$ 67,70); perdas R$ 201.041,23 (igual).
+
+**034 (espelho toda noite):** `financeiro-espelho-noite` às 06:20 UTC (03:20 em Brasília), 30 minutos depois da cópia da noite do Conta Azul. Só grava o que mudou.
 
 **Proteção do plano grátis:**
 - o espelho e a importação de OFX não gravam nada acima de 420 MB (`fin_cabe()`);
@@ -145,12 +155,11 @@ Itens da lista de validação pedida:
 
 ## 6. Pendências e integrações externas
 - **Pendem da sua autorização:**
-  - aplicar a 033 em produção (substitui a função do espelho) e rodar o espelho duas vezes, medindo o tamanho e conferindo de novo com o Conta Azul;
   - decisões antigas: migração 015, categorias sem linha na DRE e o horário antigo `conta-azul-cofre-parcelas`.
 - **Cópia de segurança:**
   - a cópia no Google Drive nunca foi ligada; recomendo ligar antes de usar o financeiro de verdade (Ajustes › Cópias de segurança);
   - as tabelas `fin_*` ainda precisam entrar na cópia semanal (função `copia-drive`), o que é um pedido separado.
-- **Espelho automático:** depois da primeira rodada conferida, agendar uma vez por noite. Só acrescenta, mas pede autorização.
+- **Espelho automático:** ligado (034), toda noite às 03:20. Para desligar: `select cron.unschedule('financeiro-espelho-noite')`.
 - **A DRE e o Resumo** continuam lendo a cópia do Conta Azul. Passar para a base nova é uma etapa seguinte.
 - **Compras:** a Lista de compras não tem valores, então não gera conta a pagar sozinha. Isso fica documentado.
 - **Precisam de contrato e credenciais, por isso não foram feitos:**
