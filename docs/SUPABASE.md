@@ -159,6 +159,8 @@ Os arquivos antigos são levados sozinhos por um computador da gestão (não rod
 - **Para não estourar o plano grátis:** o espelho e a importação de OFX param se o banco passar de 420 MB (`fin_cabe()`, mudar com `set fin.limite_mb`); OFX no máximo 5000 linhas por arquivo; o app só busca com a aba aberta (sem consulta em intervalo). Estimativa com os dados de hoje: 12 a 20 MB.
 - **O que o app não faz (precisa de um banco ou provedor de verdade):** pagar no banco, emitir boleto ou Pix, DDA e mandar cobrança. "Informar pagamento" só registra o que já aconteceu; "agendado" não é pago.
 - **A 031 só acrescenta** (tabelas, views e funções novas; nenhum `drop`, nenhuma troca de função existente).
+- **032 (permissões):** o Supabase dá EXECUTE a `authenticated` em toda função nova. As auxiliares `fin_*` (sem conferência da gestão) ficam só para as `fin2_*`, que rodam como dono. Só tira permissão; a 031 atual já nasce assim.
+- **Produção (10/12/2026):** 031 aplicada em 4 partes e 032 em seguida, com autorização. Conferido: as 48 funções iguais ao arquivo (md5 do corpo), tabelas vazias, banco de 241 para 242 MB, funções antigas do Resumo e horários sem mudança. O espelho do Conta Azul ainda não rodou (`fonte` = `app`).
 
 ## Cópia no Google Drive (função copia-drive, migração 023)
 - **O que faz:** todo dia às 23:07 (Brasília) pega a última cópia diária do app (`backup/` + `backupp/`), confere (todas as partes, tamanho, abre e tem pedidos e produtos), comprime em gzip e sobe para a pasta "Cópias de segurança do app" no Google Drive de quem ligou. Se a cópia do dia já foi, não sobe de novo (economiza tráfego). Uma vez por semana sobe também `eventos`, `ca_vendas` e `ca_registros` (se existir) em JSON Lines comprimido, página por página.

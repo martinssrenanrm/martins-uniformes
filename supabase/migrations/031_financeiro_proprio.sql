@@ -1381,12 +1381,14 @@ begin
   return v_res;
 end $$;
 
--- quem pode chamar: só usuários logados (cada função confere se é da gestão)
+-- quem pode chamar: só usuários logados, e só as fin2_* (cada uma confere se é da gestão). Em produção a 031 entrou sem o revoke das auxiliares; a 032 completou.
 do $$ declare f record; begin
   for f in select p.oid::regprocedure sig from pg_proc p join pg_namespace n on n.oid = p.pronamespace
             where n.nspname = 'public' and (p.proname like 'fin2\_%' or p.proname in ('fin_hoje', 'fin_eu', 'fin_exige', 'fin_ev', 'fin_livre', 'fin_num', 'fin_rateio_ajusta',
                   'fin_rateio_grava', 'fin_parc_json', 'fin_saldo', 'fin_cabe')) loop
     execute format('revoke execute on function %s from public, anon', f.sig);
-    if f.sig::text like 'fin2\_%' then execute format('grant execute on function %s to authenticated', f.sig); end if;
+    -- o Supabase dá EXECUTE a authenticated em toda função nova: as auxiliares (sem conferência da gestão) ficam só para as fin2_*
+    if f.sig::text like 'fin2\_%' then execute format('grant execute on function %s to authenticated', f.sig);
+    else execute format('revoke execute on function %s from authenticated', f.sig); end if;
   end loop;
 end $$;

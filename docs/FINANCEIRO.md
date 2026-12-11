@@ -76,6 +76,6 @@ na tabela `eventos` (só acrescenta), na mesma transação.
   "Cadastrar despesa do boleto" já funcionam quando chegarem boletos.
 - **Boleto, Pix e link de cartão:** precisa de um provedor de cobrança (banco com API de cobrança ou intermediador),
   contrato e credenciais. Hoje o app só guarda a multa e o juros e calcula o valor atualizado.
-- **Lembrete ao cliente:** o app não envia nada sozinho; mostra o texto pronto e abre o WhatsApp para a própria pessoa
-  mandar, e registra o contato.
+- **Lembrete ao cliente:** o app não envia nada sozinho; "Copiar mensagem" copia um texto pronto para a própria pessoa
+  mandar (pelo WhatsApp, por exemplo), e "Registrar contato" guarda que a cobrança foi feita.
 - **Open Finance / sincronização bancária e pagar pelo banco:** precisa de provedor e contrato. Hoje: importar OFX.

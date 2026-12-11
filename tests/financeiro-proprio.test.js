@@ -19,6 +19,8 @@ async function banco(){
   if(!PG){console.log('  – pulado: PGlite não instalado (defina PGLITE=<pasta> para testar o SQL)');return}
   const db=new PG.PGlite();
   await db.exec(`create role anon; create role authenticated; create schema auth;
+    -- como no Supabase: função nova já nasce com EXECUTE para anon e authenticated
+    alter default privileges in schema public grant execute on functions to anon, authenticated;
     create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
     create function auth.uid() returns uuid language sql stable as $$ select case when auth.jwt()->>'email' is null then null else '00000000-0000-0000-0000-000000000001'::uuid end $$;
     create table public.docs (path text primary key, col text generated always as (split_part(path, '/', 1)) stored, data jsonb not null, updated_at timestamptz not null default now());
@@ -30,6 +32,8 @@ async function banco(){
     create table public.ca_registros(tipo text not null, id text not null, dados jsonb not null, data date, alterado_em timestamptz, sincronizado timestamptz not null default now(), primary key(tipo,id));
     insert into public.docs(path, data) values ('usuarios/ug', '{"perfil":"gestao","email":"gestao@teste.local"}'), ('usuarios/ue', '{"perfil":"escritorio","email":"escritorio@teste.local"}');`);
   await db.exec(MIG);
+  // a 032 (aplicada em produção depois da 031 antiga) roda de novo sem erro
+  await db.exec(fs.readFileSync(path.join(__dirname,'..','supabase','migrations','032_financeiro_permissoes.sql'),'utf8'));
   let erro2='';try{await db.exec(MIG)}catch(e){erro2=e.message}
   ok(/already exists/.test(erro2),'rodar de novo para no primeiro "create function" sem mudar nada');
   const quem=async e=>db.exec(`select set_config('request.jwt.claims', '${JSON.stringify({email:e})}', false), set_config('fin.hoje', '2026-12-10', false)`);
