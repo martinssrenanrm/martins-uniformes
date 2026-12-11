@@ -154,8 +154,7 @@ Itens da lista de validação pedida:
 9. **Valores do Conta Azul:** o `valor_bruto` é o principal; juros, multa, desconto e tarifa ficam nos campos próprios (`valor_liquido = bruto + juros + multa − desconto − tarifa`).
 
 ## 6. Pendências e integrações externas
-- **Pendem da sua autorização:**
-  - aplicar a 035 (linha da DRE de cada categoria) e gravar a classificação aprovada em 11/12/2026.
+- **035 aplicada (11/12/2026, com autorização):** a função da DRE foi substituída e a classificação aprovada foi gravada (25 categorias, 8 delas Fora da DRE; 25 eventos `fin.dre.categoria` com a observação da aprovação). Nenhuma categoria usada desde 2025 ficou sem linha. O banco continuou com 258 MB.
 - **Cópia de segurança:**
   - a cópia no Google Drive nunca foi ligada; recomendo ligar antes de usar o financeiro de verdade (Ajustes › Cópias de segurança);
   - as tabelas `fin_*` ainda precisam entrar na cópia semanal (função `copia-drive`), o que é um pedido separado.
