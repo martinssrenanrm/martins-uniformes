@@ -1,11 +1,11 @@
 # Financeiro próprio: relatório de entrega
 
-Situação em 10/12/2026. Ramo `claude/financeiro-proprio`, ainda não publicado na main. Desenho e as 14 regras: `docs/FINANCEIRO.md`.
+Situação em 11/12/2026. Publicado na main em 11/12/2026 (commit a1e7f5b). A correção 033 está no ramo `claude/financeiro-proprio`, esperando autorização. Desenho e as 14 regras: `docs/FINANCEIRO.md`.
 
 **Resumo honesto:**
-- **No banco de produção:** está tudo aplicado (migrações 031 e 032), mas vazio.
-- **No app:** as telas estão prontas e testadas. Só aparecem para a equipe depois do merge na main.
-- **Conta Azul:** ainda não foi copiado para cá. Falta a autorização para marcar o Conta Azul como oficial e rodar o espelho.
+- **No banco de produção:** 031 e 032 aplicadas. O Conta Azul é o oficial e o espelho já rodou duas vezes (banco de 242 para 257 MB; tabelas do financeiro com 16 MB).
+- **No app:** telas prontas, testadas e publicadas na main (só a gestão vê).
+- **Conferência com o Conta Azul:** a quantidade e o total das parcelas batem exatamente. O "em aberto" e o "pago" ainda divergem por um erro de leitura do espelho, já corrigido na 033 (seção 3), que espera autorização para ir ao banco.
 - **Não feito, porque depende de contrato com banco ou provedor:** pagar no banco, boleto, Pix, DDA e envio de cobrança.
 
 ## 1. O que foi implementado e onde
@@ -77,7 +77,27 @@ Todas têm RLS ligada e nenhuma política. Ninguém lê nem grava direto: só pe
 - as funções antigas do Resumo e os horários automáticos não mudaram;
 - simulando alguém da gestão, cadastros, contas a pagar, extrato e fluxo responderam.
 
-**Configuração hoje:** `fonte = 'app'`. Para o espelho rodar é preciso mudar para `conta_azul`, o que exige autorização.
+**Espelho em produção (10/12/2026, autorizado):**
+- `fonte` passou para `conta_azul` (registrado no histórico);
+- 1ª rodada: 30 contas, 10.381 lançamentos, 13.136 parcelas, 12.012 pagamentos, 11.004 linhas de rateio e 1.019 transferências, em 7,9 s;
+- 2ª rodada: nenhum lançamento, parcela, pagamento ou transferência novo ou mudado (não duplicou), mas 1.520 linhas de rateio refeitas;
+- banco de 242 para 257 MB; tabelas do financeiro com 16 MB, sem linhas mortas.
+
+**Conferência com a cópia do Conta Azul (só leitura):**
+
+| | Conta Azul | App |
+|---|---|---|
+| Parcelas a receber | 7.370, R$ 7.668.133,02 | 7.370, R$ 7.668.133,02 |
+| Parcelas a pagar | 5.766, R$ 5.551.866,61 | 5.766, R$ 5.551.866,61 |
+| Em aberto a receber | R$ 260.364,98 | R$ 441.881,23 |
+| Em aberto a pagar | R$ 743.708,03 | R$ 738.392,28 |
+
+**Causas da diferença, corrigidas na 033 (`033_espelho_valor_bruto.sql`, só substitui a função `fin2_espelho_ca`):**
+1. No Conta Azul, `valor_liquido = valor_bruto + juros + multa − desconto − tarifa`: o `valor_bruto` é o principal. O espelho tirava os juros do bruto de novo, e o valor da parcela vinha do "total" da lista, que numa parcela paga com juros já inclui os juros e desconta a tarifa. Resultado: 153 parcelas pagas apareciam como "parcial" (R$ 10.053,31). A 033 usa o valor original da parcela (`valor_bruto` da composição) e o `valor_bruto` como principal da baixa.
+2. 393 contas "perdidas" no Conta Azul ainda sem o detalhe (R$ 194.517,73) apareciam em aberto, e portanto nos inadimplentes. A 033 lança uma perda provisória, que sai sozinha quando o detalhe chega ou quando a perda é desfeita lá.
+3. Rateio refeito a cada rodada: o rateio do Conta Azul é do lançamento inteiro e o app o ajusta ao valor que tem; a comparação usava o valor sem ajuste. A 033 compara na mesma proporção. Com o valor certo das parcelas, só 39 lançamentos ficam com o rateio diferente do valor.
+
+**Efeito previsto da 033 no banco:** uma vez, atualiza o valor de 2.155 parcelas e 274 pagamentos, refaz o rateio dos lançamentos cujo valor muda e lança 393 perdas provisórias. Nada é apagado, e `ca_registros` não muda. Ainda sobram 3 parcelas com dado estranho no próprio Conta Azul (uma quitada só por desconto, uma com tarifa na parcela, uma com o pagamento repetido).
 
 **Proteção do plano grátis:**
 - o espelho e a importação de OFX não gravam nada acima de 420 MB (`fin_cabe()`);
@@ -88,8 +108,8 @@ Estimativa do espelho: de 12 a 20 MB.
 
 ## 4. Testes e resultados
 
-`tests/financeiro-proprio.test.js`: 136 conferências, todas passando. O teste tem duas partes:
-- **Banco:** PGlite com a 031 e a 032, imitando as permissões padrão do Supabase.
+`tests/financeiro-proprio.test.js`: 141 conferências, todas passando (9 delas falham com o espelho antigo). O teste tem duas partes:
+- **Banco:** PGlite com a 031, a 032 e a 033, imitando as permissões padrão do Supabase. Os dados do Conta Azul do teste seguem o formato real (total da lista com juros, `valor_bruto` como principal, conta perdida sem detalhe).
 - **Tela:** o app de verdade no navegador, ligado a esse banco, no celular (360×640) e no computador.
 
 Todos os testes do app também passaram (`tests/rodar-todos.sh`).
@@ -120,12 +140,13 @@ Itens da lista de validação pedida:
 5. **Renegociação** cria um lançamento novo, fora da competência para não contar duas vezes. As parcelas originais ficam "renegociadas", sem dinheiro.
 6. **Juros dos inadimplentes:** juros simples, proporcionais por dia, mais a multa, como em Configurações. O app só mostra; quem cobra é a pessoa.
 7. **Conciliação automática:** só quando há um único candidato exato (mesmo valor e mesma data). O resto fica como sugestão.
-8. **Sem detalhe do Conta Azul:** o pagamento entra com data aproximada e é trocado sozinho quando o detalhe chega.
+8. **Sem detalhe do Conta Azul:** o pagamento entra com data aproximada e é trocado sozinho quando o detalhe chega. A conta perdida lá entra como perda provisória, pelo mesmo critério.
+9. **Valores do Conta Azul:** o `valor_bruto` é o principal; juros, multa, desconto e tarifa ficam nos campos próprios (`valor_liquido = bruto + juros + multa − desconto − tarifa`).
 
 ## 6. Pendências e integrações externas
 - **Pendem da sua autorização:**
-  - marcar o Conta Azul como oficial e rodar o espelho duas vezes, medindo o tamanho antes e depois e comparando os totais com o Resumo;
-  - merge na main (só então as abas aparecem para a gestão).
+  - aplicar a 033 em produção (substitui a função do espelho) e rodar o espelho duas vezes, medindo o tamanho e conferindo de novo com o Conta Azul;
+  - decisões antigas: migração 015, categorias sem linha na DRE e o horário antigo `conta-azul-cofre-parcelas`.
 - **Cópia de segurança:**
   - a cópia no Google Drive nunca foi ligada; recomendo ligar antes de usar o financeiro de verdade (Ajustes › Cópias de segurança);
   - as tabelas `fin_*` ainda precisam entrar na cópia semanal (função `copia-drive`), o que é um pedido separado.

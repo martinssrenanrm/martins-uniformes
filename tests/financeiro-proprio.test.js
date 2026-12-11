@@ -34,6 +34,7 @@ async function banco(){
   await db.exec(MIG);
   // a 032 (aplicada em produção depois da 031 antiga) roda de novo sem erro
   await db.exec(fs.readFileSync(path.join(__dirname,'..','supabase','migrations','032_financeiro_permissoes.sql'),'utf8'));
+  await db.exec(fs.readFileSync(path.join(__dirname,'..','supabase','migrations','033_espelho_valor_bruto.sql'),'utf8'));
   let erro2='';try{await db.exec(MIG)}catch(e){erro2=e.message}
   ok(/already exists/.test(erro2),'rodar de novo para no primeiro "create function" sem mudar nada');
   const quem=async e=>db.exec(`select set_config('request.jwt.claims', '${JSON.stringify({email:e})}', false), set_config('fin.hoje', '2026-12-10', false)`);
@@ -239,13 +240,14 @@ async function banco(){
     ${ca('categorias','C1',{id:'C1',nome:'Venda de produtos',tipo:'RECEITA',categoria_pai:'G1'})},
     ${ca('categorias','C2',{id:'C2',nome:'Compras',tipo:'DESPESA',categoria_pai:null})},
     ${ca('centros_de_custo','CC1',{id:'CC1',nome:'Loja CA',ativo:true})},
-    ${ca('contas_a_receber','R1',{id:'R1',total:600,pago:600,nao_pago:0,status:'ACQUITTED',descricao:'Venda 100',cliente:{id:'P1',nome:'Cliente CA'},categorias:[{id:'C1'}],data_vencimento:'2026-11-10',data_competencia:'2026-11-01'})},
+    ${ca('contas_a_receber','R1',{id:'R1',total:603,pago:603,nao_pago:0,status:'ACQUITTED',descricao:'Venda 100',cliente:{id:'P1',nome:'Cliente CA'},categorias:[{id:'C1'}],data_vencimento:'2026-11-10',data_competencia:'2026-11-01'})},
     ${ca('contas_a_receber','R2',{id:'R2',total:600,pago:0,nao_pago:600,status:'PENDING',descricao:'Venda 100',cliente:{id:'P1',nome:'Cliente CA'},categorias:[{id:'C1'}],data_vencimento:'2026-12-20',data_competencia:'2026-11-01'})},
-    ${ca('parcelas','R1',{id:'R1',de:'receber',status:'QUITADO',valor_total_liquido:600,data_vencimento:'2026-11-10',data_pagamento_previsto:'2026-11-10',conta_financeira:{id:'K1'},
+    ${ca('parcelas','R1',{id:'R1',de:'receber',status:'QUITADO',valor_total_liquido:600,valor_composicao:{valor_bruto:600,juros:0,multa:0,desconto:0,taxa:0,valor_liquido:600},data_vencimento:'2026-11-10',data_pagamento_previsto:'2026-11-10',conta_financeira:{id:'K1'},
         evento:{id:'E1',tipo:'RECEITA',data_competencia:'2026-11-01',referencia:{id:'V100',origem:'VENDA'},rateio:[{valor:1200,id_categoria:'C1',rateio_centro_custo:[{id_centro_custo:'CC1',valor:1200}]}]},
-        baixas:[{id:'BX1',data_pagamento:'2026-11-12',conta_financeira:{id:'K1'},metodo_pagamento:'PIX',valor_composicao:{valor_bruto:605,juros:5,multa:0,desconto:0,taxa:2,valor_liquido:603}}]})},
+        baixas:[{id:'BX1',data_pagamento:'2026-11-12',conta_financeira:{id:'K1'},metodo_pagamento:'PIX',valor_composicao:{valor_bruto:600,juros:5,multa:0,desconto:0,taxa:2,valor_liquido:603}}]})},
     ${ca('parcelas','R2',{id:'R2',de:'receber',status:'PENDENTE',valor_total_liquido:600,data_vencimento:'2026-12-20',data_pagamento_previsto:'2026-12-22',conta_financeira:{id:'K1'},
         evento:{id:'E1',tipo:'RECEITA',data_competencia:'2026-11-01',referencia:{id:'V100',origem:'VENDA'},rateio:[{valor:1200,id_categoria:'C1',rateio_centro_custo:[{id_centro_custo:'CC1',valor:1200}]}]},baixas:[]})},
+    ${ca('contas_a_receber','R3',{id:'R3',total:100,pago:0,nao_pago:0,status:'LOST',descricao:'Venda perdida',cliente:{id:'P2',nome:'Cliente Perdido'},categorias:[{id:'C1'}],data_vencimento:'2026-10-05',data_competencia:'2026-10-01'})},
     ${ca('contas_a_pagar','D1',{id:'D1',total:80,pago:80,nao_pago:0,status:'ACQUITTED',descricao:'Compra 7',fornecedor:{id:'F1',nome:'Fornecedor CA'},categorias:[{id:'C2'}],data_vencimento:'2026-12-01',data_competencia:'2026-12-01',data_alteracao:'2026-12-02T10:00:00Z'})},
     ${ca('transferencias','T1',{id:'T1',data:'2026-12-03',valor:50,descricao:'Pagar fatura',origem:{conta_financeira:{id:'K1'}},destino:{conta_financeira:{id:'K2'}}})};`);
   ok((await f('fin2_espelho_ca')).pulado,'com a fonte no app, o espelho do Conta Azul não roda');
@@ -256,13 +258,17 @@ async function banco(){
   const c1=await cont();
   const e2=await f('fin2_espelho_ca');
   const c2=await cont();
-  ok(e1.lancamentos===2&&e1.parcelas===3&&e1.transferencias===1,'primeira vez: traz 2 lançamentos (a venda em 2 parcelas e a compra), 3 parcelas e a transferência');
+  ok(e1.lancamentos===3&&e1.parcelas===4&&e1.transferencias===1,'primeira vez: traz 3 lançamentos (a venda em 2 parcelas, a venda perdida e a compra), 4 parcelas e a transferência');
+  ok(e2.rateios===0,'rodar de novo não refaz o rateio');
   ok(JSON.stringify(c1)===JSON.stringify(c2)&&e2.lancamentos===0&&e2.parcelas===0&&e2.baixas===0&&e2.transferencias===0,'rodar de novo não duplica nem muda nada');
   const lca=await q(`select jsonb_build_object('id',id,'valor',valor,'comp',competencia,'ref',ref_origem) r from fin_lancamentos where ext_id='E1'`);
   ok(n(lca.valor)===1200&&lca.comp==='2026-11-01'&&lca.ref==='VENDA','a venda vira um lançamento de R$ 1.200 com competência de novembro e origem "venda"');
   L=await f('fin2_lancamento',lca.id);
   ok(L.parcelas.length===2&&L.parcelas[0].situacao==='quitada'&&L.parcelas[1].previsao==='2026-12-22','parcelas com situação e previsão do Conta Azul');
   ok(n(L.baixas[0].valor)===600&&n(L.baixas[0].juros)===5&&n(L.baixas[0].taxa)===2&&L.baixas[0].data==='2026-11-12','baixa: principal 600, juros 5, tarifa 2, na data do pagamento');
+  ok(n(L.parcelas[0].valor)===600&&L.parcelas[0].situacao==='quitada','parcela paga com juros: vale os 600 originais (o total da lista, 603, já vinha com juros e sem a tarifa) e fica quitada, sem juros contado duas vezes');
+  const per=await q(`select jsonb_build_object('sit',situacao,'perdido',perdido,'venc',vencida) r from fin_parcelas_v where ext_id='R3'`);
+  ok(per.sit==='perda'&&n(per.perdido)===100&&!per.venc,'conta perdida no Conta Azul, ainda sem o detalhe: entra como perda (fora dos inadimplentes)');
   ok(L.rateio.length===1&&L.rateio[0].categoria==='Venda de produtos'&&L.rateio[0].centro==='Loja CA','categoria e centro de custo do Conta Azul');
   const dca=await q(`select (select jsonb_agg(jsonb_build_object('ext',b.ext_id,'v',b.valor,'d',b.data)) from fin_baixas b join fin_parcelas p on p.id=b.parcela_id where p.ext_id='D1') r`);
   ok(dca.length===1&&dca[0].ext==='lista:D1'&&dca[0].d==='2026-12-02','compra paga sem o detalhe: baixa provisória com data aproximada');
@@ -280,11 +286,16 @@ async function banco(){
   ok(dca2.length===2&&dca2.find(x=>x.ext==='BX2'&&!x.est)&&dca2.find(x=>x.ext==='lista:D1'&&x.est),'chegou o detalhe: a baixa real entra e a provisória fica estornada (nada soma duas vezes)');
   ok(n(await q(`select valor r from fin_lancamentos where ext_id='E1'`))===1250&&e3.lancamentos>=1,'valor mudado no Conta Azul: atualiza o lançamento');
   ok(n(await q(`select sum(valor) r from fin_rateio where lancamento_id=(select id from fin_lancamentos where ext_id='E1')`))===1250,'e o rateio acompanha o valor');
+  const e4=await f('fin2_espelho_ca');
+  ok(e4.rateios===0&&e4.lancamentos===0&&e4.baixas===0,'rateio do Conta Azul (1.200) diferente do valor do lançamento (1.250): rodar de novo não refaz o rateio');
+  await db.exec(`update public.ca_registros set dados = dados || '{"status":"PENDING","nao_pago":100}'::jsonb where tipo='contas_a_receber' and id='R3'`);
+  await f('fin2_espelho_ca');
+  ok((await q(`select situacao r from fin_parcelas_v where ext_id='R3'`))==='aberta','perda desfeita no Conta Azul: a perda provisória é estornada e a conta volta a ficar em aberto');
   await f('fin2_config_salvar',{fonte:'app'});
   r=await f('fin2_baixar',L.parcelas[1].id,{conta_id:A,data:'2026-12-10',valor:100});
   ok(r.parcela.situacao==='parcial','quando o app vira a fonte, o que veio do Conta Azul passa a ser editável');
   const ev=await q(`select count(*)::int r from eventos where tipo='fin.espelho'`);
-  ok(ev===3,'cada espelho registra um evento de resumo');
+  ok(ev===5,'cada espelho registra um evento de resumo');
   await db.exec(`select set_config('fin.limite_mb', '1', false)`);
   await f('fin2_config_salvar',{fonte:'conta_azul'});
   const nAntes=await cont();
