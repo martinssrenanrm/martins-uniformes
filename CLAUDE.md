@@ -106,6 +106,7 @@ node tests/conta-azul-funcao.test.js   # função conta-azul do Supabase: token,
 node tests/conta-azul-cofre.test.js   # função conta-azul-cofre: medir, carga completa em pedaços, noite, conferência, parcelas (baixas e rateio); PGLITE=<pasta> testa também as migrações 020 e 025
 node tests/copia-drive.test.js   # função copia-drive: ligar no Google, cópia do dia conferida e comprimida, dados extras semanais, nada apagado
 NODE_PATH=$(npm root -g) node tests/financeiro.test.js   # menu › Financeiro (só gestão, só leitura): a receber/a pagar, atrasados, entrou e saiu (caixa do mês, por conta), DRE por competência e centro de custo; PGLITE=<pasta> testa também as migrações 024, 026, 027 e 028
+NODE_PATH=$(npm root -g) node tests/pluggy.test.js   # extrato pelo Pluggy (função pluggy, Pluggy falso) e categoria lembrada na conciliação; PGLITE=<pasta> testa a migração 036
 NODE_PATH=$(npm root -g) node tests/copia-drive-tela.test.js   # Ajustes › Cópias de segurança › Google Drive (só gestão), volta do Google, restaurar .json.gz
 NODE_PATH=$(npm root -g) node tests/relatorio-vendas.test.js   # Financeiro › Vendas e orçamentos (só gestão) e Escritório › Orçamentos em aberto que viram pedido; PGLITE=<pasta> testa também a migração 029
 NODE_PATH=$(npm root -g) node tests/menu-master.test.js   # menu master no computador (só master): Início, Favoritos, Frente de caixa, Produtos no Conta Azul, Tornar master; PGLITE=<pasta> testa também a migração 030

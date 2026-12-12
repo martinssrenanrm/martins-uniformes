@@ -1421,7 +1421,7 @@ button.fp-tot[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 2px v
 .fp-lote b{font-size:17px}
 .fp-h2{font-size:19px;margin:18px 0 8px}
 .fp-parc{padding:12px 14px}.fp-ph{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}.fp-ph small{display:block;font-size:16px;color:var(--ink2)}.fp-ph b{font-size:18px}
-.fp-parc .linha-dep,.fp-cc .linha-dep,.fp-bl .linha-dep,.fp-inp .linha-dep{margin-top:10px;flex-wrap:wrap;overflow:visible}
+.fp-parc .linha-dep,.fp-cc .linha-dep,.fp-bl .linha-dep,.fp-inp .linha-dep,.fp-plug .linha-dep{margin-top:10px;flex-wrap:wrap;overflow:visible}
 .fp-est{opacity:.6}.fp-est b{text-decoration:line-through}
 .fp-acoes{margin:14px 0}.fp-perigo{color:var(--red)!important}
 .fp-hl{margin:2px 0}
@@ -1439,7 +1439,7 @@ button.fp-tot[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 2px v
 .fp-inad>summary::-webkit-details-marker{display:none}.fp-inp{border-top:1px solid var(--grey-soft);padding:6px 0 10px}.fp-bt{width:100%;min-height:52px;justify-content:center;margin-top:10px}
 .fp-cc{padding:12px 14px}.fp-inat{opacity:.65}
 .fp-arq{cursor:pointer}.fp-arq input{display:none}
-.fp-bl{padding:12px 14px}.fp-r{margin:10px 0 4px;font-size:16px}.fp-sug{display:block;width:100%;text-align:left;margin:0 0 6px;min-height:52px;font-size:16px;line-height:1.3}
+.fp-bl{padding:12px 14px}.fp-plug{padding:12px 14px}.fp-plc{border-top:1px solid var(--line,#ddd);margin-top:10px;padding-top:10px}.fp-pltx{font-size:16px;margin:0 0 8px;line-height:1.4}.fp-pltx small{font-size:16px;color:var(--muted)}.fp-lembra{margin:8px 0 0}.fp-r{margin:10px 0 4px;font-size:16px}.fp-sug{display:block;width:100%;text-align:left;margin:0 0 6px;min-height:52px;font-size:16px;line-height:1.3}
 .fp-fim{display:flex;align-items:end;padding-bottom:2px}
 .fp-cat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--grey-soft);font-size:17px}.fp-cat.fil{padding-left:22px}
 .fp-cat small{display:block;font-size:16px;color:var(--ink2)}.fp-cat .linha-dep{flex-wrap:wrap;justify-content:flex-end;overflow:visible}
@@ -1576,7 +1576,7 @@ const EV_TIPOS={
   'fin.lancamento.criado':'Lançamento criado','fin.lancamento.editado':'Lançamento corrigido','fin.lancamento.excluido':'Lançamento excluído','fin.parcela.editada':'Parcela mudou',
   'fin.baixa':'Pagamento informado','fin.baixa.estornada':'Pagamento estornado','fin.perda':'Parcela dada como perda','fin.renegociada':'Parcela renegociada','fin.cobranca.contato':'Contato de cobrança registrado',
   'fin.transferencia.criada':'Transferência entre contas','fin.transferencia.excluida':'Transferência excluída','fin.conciliada':'Extrato conciliado','fin.conciliacao.desfeita':'Conciliação desfeita',
-  'fin.banco.arquivado':'Linha do extrato ignorada','fin.banco.desarquivado':'Linha do extrato de volta','fin.ofx.importado':'Extrato do banco importado','fin.dda.ocultado':'Boleto do DDA escondido','fin.espelho':'Financeiro trazido do Conta Azul'};
+  'fin.banco.arquivado':'Linha do extrato ignorada','fin.banco.desarquivado':'Linha do extrato de volta','fin.ofx.importado':'Extrato do banco importado','fin.pluggy.ligado':'Banco ligado pelo Pluggy','fin.pluggy.conta':'Conta do banco ligada a uma conta do app','fin.pluggy.buscado':'Extrato buscado no banco (Pluggy)','fin.pluggy.desligado':'Banco desligado do Pluggy','fin.categoria.lembrada':'Categoria lembrada para uma descrição do extrato','fin.dda.ocultado':'Boleto do DDA escondido','fin.espelho':'Financeiro trazido do Conta Azul'};
 const isoOu=t=>t&&t>0?new Date(t).toISOString():null;
 /* Fotografia da etapa no momento do evento: o roteiro e os tempos padrão podem mudar depois, as métricas não. padrao = segundos por peça. */
 function evEtapa(tipo,l,s,x,o){o=o||{};let p=null,u=null;try{p=prod(l.prod);u=x&&x.maq?unidade(x.maq):null}catch(e){}
@@ -1647,7 +1647,8 @@ const GRUPOS=[{id:'corte',nome:'Corte',i:'i-corte'},{id:'pers',nome:'Personaliza
    corte = abre o lote · pers = personalização · costura = montagem · acab = acabamento/fecha a peça. */
 /* Módulos: partes do app que cada fábrica liga ou desliga (state.modOff). Desligado só esconde da tela e da ajuda; os dados ficam. */
 const MODULOS=[['pers','Personalização (estampa, bordado, artes)','i-estampa'],['etq','Etiquetas do corte com QR','i-etiqueta'],['junto','Juntar pedidos (cortar e costurar de uma vez)','i-corte'],
-  ['hora','Hora extra','i-relogio'],['imp','Importar fichas (PDF/Word)','i-lista'],['ciclo','Painel do ciclo (tempo por fase)','i-grafico'],['hoje','Tela Hoje (o que importa primeiro para cada pessoa)','i-hoje'],['cav','Vendas do Conta Azul viram pedido','i-lista'],['quadro','Quadro de pedidos (colunas, etiquetas e checklist)','i-lista']];
+  ['hora','Hora extra','i-relogio'],['imp','Importar fichas (PDF/Word)','i-lista'],['ciclo','Painel do ciclo (tempo por fase)','i-grafico'],['hoje','Tela Hoje (o que importa primeiro para cada pessoa)','i-hoje'],['cav','Vendas do Conta Azul viram pedido','i-lista'],['quadro','Quadro de pedidos (colunas, etiquetas e checklist)','i-lista'],
+  ['pluggy','Extrato do banco pelo Pluggy (Open Finance)','i-dinheiro']];
 const modOn=k=>!((typeof state!=='undefined'&&state&&state.modOff)||[]).includes(k);
 const faqOn=f=>!f.m||(f.m==='polo'?((typeof state!=='undefined'&&state&&state.produtos)||[]).some(p=>(p.partes||[]).includes('Peitilho')):modOn(f.m));
 const FASES_SETOR=[['corte','Abre o lote (corte)'],['pers','Personalização'],['costura','Montagem / costura'],['acab','Acabamento (fecha a peça)']];
@@ -3898,6 +3899,8 @@ const FAQ=[
 {c:'gestor',q:'Como lanço uma despesa ou uma receita no app?',k:'lançar lancar despesa receita conta a pagar conta a receber nova despesa nova receita parcelado parcela recorrente repete todo mês competência vencimento categoria centro de custo',r:['Menu › Financeiro › A pagar (ou A receber) › Nova despesa (ou Nova receita). Só a gestão.','Escreva a descrição, o fornecedor ou cliente, o valor, a competência (quando aconteceu) e a categoria.','Escolha À vista, Parcelado (dá para mudar data e valor de cada parcela) ou Repete todo mês ou ano.','Se já foi pago, marque Já foi pago. Se tiver um lançamento parecido, o app avisa antes de salvar.'],g:1},
 {c:'gestor',q:'Como informo que uma conta foi paga ou recebida? E pagamento parcial?',k:'baixa dar baixa informar pagamento recebimento pago recebido paguei pagou recebi só uma parte parcial juros multa desconto tarifa estornar estorno desfazer pagamento agendado',r:['Financeiro › A pagar (ou A receber), toque na conta › Informar pagamento.','Escreva quanto da parcela foi pago (menos que o total vira pagamento parcial e o resto continua em aberto), a data e a conta. Juros, multa, desconto e tarifa têm campos próprios.','Para várias de uma vez, marque o quadradinho de cada uma e toque em Informar pagamento embaixo.','Errou? Abra a conta e toque em Estornar no pagamento: ele fica guardado como estornado. Agendado não é pago: só marca.','O app não paga nem recebe nada no banco: só registra o que já aconteceu.'],g:1},
 {c:'gestor',q:'Como faço transferência entre contas? Onde vejo o extrato e o fluxo de caixa?',k:'transferencia transferência entre contas caixinha extrato movimentações fluxo de caixa saldo previsto realizado competência visão',r:['Financeiro › Extrato › Transferência entre contas: escolha de onde sai, para onde vai, o valor e a data. Não conta como receita nem despesa.','Extrato: tudo o que entrou e saiu, dia a dia, com o saldo; o que está em aberto aparece como previsto.','Fluxo de caixa: por mês ou por dia, realizado e previsto.','Competência: cada lançamento no mês em que aconteceu, com o valor total.'],g:1},
+{c:'gestor',q:'Como faço o extrato do banco chegar sozinho (Pluggy)?',m:'pluggy',k:'pluggy open finance extrato automático automatico sozinho banco ligado ligar banco puxar extrato direto sem arquivo sem ofx',r:['Financeiro › Contas e conciliação › Extrato automático do banco › Ligar o banco.','Na janela do Pluggy, escolha o banco e entre com a senha no próprio banco (o app não vê a senha).','Depois, em cada conta do banco, escolha para qual conta do app vai o extrato.','O extrato chega sozinho toda noite. Para trazer na hora, toque em Buscar extrato agora. Linhas repetidas não entram de novo.','Se aparecer "Precisa de você", toque em Ligar de novo e confirme no banco.'],g:1},
+{c:'gestor',q:'O app lembra a categoria quando concilio o extrato?',k:'categoria lembrar sugerir sempre mesma categoria conciliar conciliação extrato costume automático automatica sugestão',r:['Lembra. Quando você cria o lançamento de uma linha do extrato (ou liga a linha a uma conta), o app guarda a categoria e o centro de custo daquela descrição.','Na próxima linha parecida aparece "Categoria de costume", e em Criar lançamento ela já vem escolhida.','Escolheu outra categoria? Da próxima vez vem a nova.','Descrição que não diz quem é (só "PIX ENVIADO", por exemplo) não é lembrada.'],g:1},
 {c:'gestor',q:'Como importo o extrato do banco e concilio?',k:'ofx extrato do banco importar conciliar conciliação conciliacao bater extrato banco conta bancária arquivo',r:['No site ou app do banco, baixe o extrato em arquivo OFX.','Financeiro › Contas e conciliação › Importar extrato (OFX) na conta certa. Linhas repetidas não entram de novo.','O que bate exato (mesmo valor e data) é conciliado sozinho. Nas outras, toque na sugestão, em Criar lançamento, em É transferência ou em Ignorar.','Errou? Abra Conciliadas e toque em Desfazer.'],g:1},
 {c:'gestor',q:'Como vejo e cobro os clientes atrasados (inadimplentes)?',k:'inadimplentes inadimplente atrasado devendo cobrança cobrar renegociar renegociação perda mensagem whatsapp multa juros',r:['Financeiro › Inadimplentes: quem está com conta vencida, quanto e há quantos dias, com multa e juros (configure em Cadastros › Configurações).','Registrar contato passa o cliente para Em andamento. Copiar mensagem copia um texto: quem manda é você (o app não manda nada).','Renegociar junta as vencidas num lançamento novo com as parcelas combinadas. Dar como perda tira de a receber.'],g:1},
 {c:'gestor',q:'Onde cadastro contas, categorias e centros de custo do financeiro?',k:'conta bancária conta financeira cadastrar conta saldo inicial conta padrão categoria categorias centro de custo centros inativar apagar configurações conta azul oficial dda boleto',r:['Contas: Financeiro › Contas e conciliação › Nova conta (banco, caixinha, cartão), com saldo inicial e conta padrão.','Categorias e centros de custo: Financeiro › Cadastros. Categoria usada não se apaga: inative.','Em Cadastros › Configurações você escolhe se o oficial é o Conta Azul ou o app, a multa e os juros dos atrasados e a conciliação automática.','DDA, boleto e Pix ainda não estão ligados: precisam de um banco ou serviço com contrato.'],g:1},
@@ -5886,9 +5889,9 @@ const fpTem=()=>finPode()&&!!NV.db.ev.fin2&&!(ui.fp&&ui.fp.sem);
 const fpEst=()=>ui.fp||(ui.fp={aba:'resumo',L:{},f:{},sel:[]});
 const fpRpc=(fn,args)=>NV.db.ev.fin2(fn,args||{});
 const fpErr=e=>String((e&&e.message)||'Não consegui gravar agora. Confira a internet e tente de novo.').replace(/^.*?ERROR:\s*/,'');
-function fpPega(fn,args){const F=fpEst(),k=fn+'|'+JSON.stringify(args||{}),c=F.L[k];if(c&&!(c.velho&&!c.busy))return c;if(!c&&Object.keys(F.L).length>60)F.L={};
+function fpPega(fn,args,opc){const F=fpEst(),k=fn+'|'+JSON.stringify(args||{}),c=F.L[k];if(c&&!(c.velho&&!c.busy))return c;if(!c&&Object.keys(F.L).length>60)F.L={};
   const n=c||(F.L[k]={});n.busy=true;n.velho=false;n.err=false;Promise.resolve().then(()=>fpRpc(fn,args)).then(d=>{n.d=d;if(d==null&&fn==='fin2_cadastros')F.sem=true})
-    .catch(e=>{if(e&&e.code==='sem-fin2')F.sem=true;n.err=true}).finally(()=>{n.busy=false;render()});return n}
+    .catch(e=>{if(e&&e.code==='sem-fin2'&&!opc)F.sem=true;n.err=true}).finally(()=>{n.busy=false;render()});return n}
 const fpInvalida=()=>{const F=fpEst();Object.values(F.L).forEach(c=>{c.velho=true})};
 const fpCad=()=>{const c=fpPega('fin2_cadastros',{});return c.d||null};
 const fpNum=v=>{if(typeof v==='number')return v;let s=String(v==null?'':v).trim().replace(/[R$\s]/g,'');if(!s)return 0;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=Number(s);return isFinite(n)?Math.round(n*100)/100:NaN};
@@ -6138,6 +6141,7 @@ function vFpContas(){const c=fpCad(),cs=(c&&c.contas)||[],cfg=(c&&c.config)||{};
     ${x.pendentes?`<p class="dica"><b>${x.pendentes}</b> ${x.pendentes===1?'linha do extrato espera':'linhas do extrato esperam'} conciliação.</p>`:''}
     <div class="linha-dep">${x.ativo?`<button class="mbtn" data-a="fpBancoAbre" data-v="${x.id}">Conciliar extrato</button><label class="mbtn neutro2 fp-arq">${ic('i-importar')}Importar extrato (OFX)<input type="file" accept=".ofx,.OFX,application/x-ofx" data-fpofx="${x.id}" hidden></label>`:''}
       <button class="mbtn neutro2" data-a="fpContaAbre" data-v="${x.id}">Editar</button><button class="mbtn neutro2" data-a="fpContaAtiva" data-v="${x.id}" data-on="${x.ativo?0:1}">${x.ativo?'Inativar':'Reativar'}</button></div></div>`).join('');
+  h+=vFpPluggy();
   h+=`<h2 class="fp-h2">Ligações com banco</h2><div class="card"><div class="fat-c"><span><b>Extrato do banco (OFX)</b><small>Funciona: baixe o arquivo OFX no site do banco e importe na conta. Linhas repetidas não entram de novo.</small></span><span class="pill u-ok">Ligado</span></div>
     <div class="fat-c"><span><b>DDA (boletos no CNPJ)</b><small>Não está ligado. Precisa de um banco ou serviço que entregue os boletos ao app, com contrato e chave de acesso. Sem isso o app não mostra boletos.</small></span><span class="pill fp-cinza">Não ligado</span></div>
     <div class="fat-c"><span><b>Emitir boleto, Pix ou link de pagamento</b><small>Não está ligado. Precisa de um banco ou serviço de cobrança com contrato. O app não gera boleto de mentira.</small></span><span class="pill fp-cinza">Não ligado</span></div>
@@ -6154,7 +6158,29 @@ function sFpConta(){const s=ui.sheet,f=s.f,ca=s.ca;
     <p class="dica">O saldo inicial é o que tinha na conta antes do primeiro lançamento no app. Pode ser negativo (escreva com o sinal de menos).</p>
     <button class="depc fp-pago" data-a="fpPadraoTog" aria-pressed="${!!f.padrao}">${ic('i-check')}Conta padrão (já vem escolhida nos lançamentos)</button>
     ${fpErroBox(s)}<div class="acoes"><button class="big go" data-a="fpContaOk"${ui.fpBusy?' disabled':''}>${ic('i-check')}Salvar</button></div>`}
-function sFpBanco(){const s=ui.sheet,conta=fpConta(s.conta),[de,ate]=finMesFaixa(s.mes),c=fpPega('fin2_banco',{p:{conta_id:s.conta,de,ate}}),d=c.d,vis=s.vis||'pend';
+/* Extrato automático do banco pelo Pluggy (migração 036, função "pluggy" do Supabase; módulo "pluggy" em Partes do app).
+   A pessoa liga o banco uma vez na janela do Pluggy (Open Finance: a senha é digitada no próprio banco) e escolhe para qual conta
+   do app vai o extrato de cada conta do banco. O extrato chega sozinho toda noite e no "Buscar extrato agora", com a mesma regra
+   do OFX (não duplica, concilia sozinho o que é exato). A chave do Pluggy fica no servidor; o app só recebe a chave da janela. */
+const plugTem=()=>modOn('pluggy')&&!!(NV.db&&NV.db.ev&&NV.db.ev.pluggy);
+const PLUG_JS='https://cdn.pluggy.ai/pluggy-connect/v2.16.0/pluggy-connect.js',PLUG_JS2='https://cdn.pluggy.ai/pluggy-connect/latest/pluggy-connect.js';
+const PLUG_PEDE=['LOGIN_ERROR','WAITING_USER_ACTION','WAITING_USER_INPUT'];
+function vFpPluggy(){if(!plugTem())return '';const c=fpPega('fin2_pluggy_estado',{},true),d=c.d,F=fpEst();if(c.err&&!d)return '';
+  let h=`<h2 class="fp-h2">Extrato automático do banco</h2>`+(F.plug?`<p class="sub-l fp-plmsg">${esc(F.plug)}</p>`:'');if(!d)return h+fpCarregando(c);
+  const its=d.itens||[],usadas=its.flatMap(i=>(i.contas||[]).map(x=>x.conta_id)).filter(Boolean);
+  if(!its.length)return h+`<div class="card"><p class="fp-pltx">O extrato do banco chega sozinho toda noite, sem baixar arquivo. Você liga o banco uma vez, pelo Pluggy (Open Finance): a senha é digitada no próprio banco, não no app.</p>
+    <button class="mbtn fp-novo" data-a="fpPlugLigar"${ui.fpBusy?' disabled':''}>${ic('i-mais')}Ligar o banco</button></div>`;
+  return h+its.map(i=>{const pede=PLUG_PEDE.includes(i.situacao),r=i.ultimo_resultado||{},ok=!pede&&!i.erro;
+    return `<div class="card fp-plug"><div class="fp-ph"><span><b>${esc(i.conector||'Banco')}</b><small>${i.ultima_busca?'Última busca '+fpQuando(i.ultima_busca)+(r.novos!=null?` · ${r.novos} ${+r.novos===1?'linha nova':'linhas novas'}`:''):'Ainda não buscou'}</small></span><span class="pill ${ok?'u-ok':'u-warn'}">${ok?'Ligado':'Precisa de você'}</span></div>
+      ${i.erro?`<p class="sub-l">${ic('i-alerta')}<span>${esc(i.erro)}</span></p>`:''}
+      ${(i.contas||[]).map(x=>`<div class="fp-plc"><p class="fp-pltx"><b>${esc(x.nome||'Conta')}</b>${x.numero?' · conta '+esc(x.numero):''}<br><small>Saldo no banco: ${fpBrl(x.saldo)}${x.ultima_data?' · última linha trazida: '+finData(x.ultima_data):''}</small></p>
+        <label><span class="rotulo">O extrato desta conta vai para</span><select class="campo fp-c" data-fpplug="${esc(x.id)}" aria-label="Conta do app que recebe o extrato"><option value="">Não buscar</option>${fpContasOp().filter(o=>o[0]===x.conta_id||!usadas.includes(o[0])).map(([v,t])=>`<option value="${esc(v)}"${v===x.conta_id?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
+        ${x.conta_id&&!x.ultima_data?`<p class="dica">Na primeira busca vêm os últimos 30 dias.</p>`:''}</div>`).join('')}
+      <div class="linha-dep">${(i.contas||[]).some(x=>x.conta_id)&&!pede?`<button class="mbtn" data-a="fpPlugBuscar"${ui.fpBusy?' disabled':''}>${ic('i-importar')}Buscar extrato agora</button>`:''}${pede?`<button class="mbtn" data-a="fpPlugLigar" data-v="${esc(i.item_id)}"${ui.fpBusy?' disabled':''}>Ligar de novo</button>`:''}<button class="mbtn neutro2" data-a="fpPlugDesligar" data-v="${esc(i.item_id)}">Desligar</button></div></div>`}).join('')
+    +`<button class="mbtn neutro2 fp-bt" data-a="fpPlugLigar"${ui.fpBusy?' disabled':''}>${ic('i-mais')}Ligar outro banco</button><p class="dica">Numa conta que recebe o extrato pelo Pluggy, não importe também o arquivo OFX: as linhas viriam duas vezes.</p>`}
+/* Categoria lembrada (migração 036): a categoria usada da última vez numa linha do banco com a mesma descrição (sem os números). */
+const fpCatSug=id=>{const F=fpEst();for(const k in F.L){if(!k.startsWith('fin2_cat_sugestoes|'))continue;const d=F.L[k].d;if(d&&d[id])return d[id]}return null};
+function sFpBanco(){const s=ui.sheet,conta=fpConta(s.conta),[de,ate]=finMesFaixa(s.mes),c=fpPega('fin2_banco',{p:{conta_id:s.conta,de,ate}}),d=c.d,vis=s.vis||'pend',CS=fpPega('fin2_cat_sugestoes',{p:{conta_id:s.conta,de,ate}},true).d||{};
   let h=voltar()+`<h1>Conciliar: ${esc(conta?conta.nome:'conta')}</h1>`+fpMesNav(s.mes,'fpBancoMes')+`<label class="mbtn neutro2 fp-arq">${ic('i-importar')}Importar extrato (OFX)<input type="file" accept=".ofx,.OFX,application/x-ofx" data-fpofx="${s.conta}" hidden></label>`;
   if(s.imp)h+=`<p class="sub-l">${esc(s.imp)}</p>`;
   if(!d)return h+fpCarregando(c);const L=d.lista||[],pend=L.filter(x=>!x.conciliado&&!x.arquivado),conc=L.filter(x=>x.conciliado),arq=L.filter(x=>x.arquivado);
@@ -6164,7 +6190,8 @@ function sFpBanco(){const s=ui.sheet,conta=fpConta(s.conta),[de,ate]=finMesFaixa
     if(x.conciliado){const l=x.ligado||{};return `<div class="card fp-bl">${cab}<p class="dica">${ic('i-check')} Ligado a: <b>${esc(l.tipo==='transferencia'?'transferência':l.pessoa||l.descricao||'')}</b>${l.descricao&&l.pessoa?' · '+esc(l.descricao):''}${l.data?' · '+finData(l.data):''}${x.automatica?' · automático':''}</p><button class="mbtn neutro2 fp-mini" data-a="fpDesconc" data-v="${x.id}">Desfazer</button></div>`}
     if(x.arquivado)return `<div class="card fp-bl">${cab}<button class="mbtn neutro2 fp-mini" data-a="fpArquivar" data-v="${x.id}" data-on="0">Voltar para "esperando"</button></div>`;
     const sg=(x.sugestoes||[]).map(g=>`<button class="mbtn${g.exata?'':' neutro2'} fp-sug" data-a="fpConciliar" data-v="${x.id}" data-t="${g.tipo}" data-id="${g.id}"${g.livre?'':' disabled'}>${g.tipo==='parcela'?(+x.valor>0?'Recebimento de ':'Pagamento de '):g.tipo==='baixa'?'Já informado: ':'Transferência: '}<b>${esc(g.pessoa||g.descricao||'')}</b> · ${finData(g.data)}${g.dif?` (${g.dif} ${g.dif===1?'dia':'dias'} de diferença)`:''}</button>`).join('');
-    return `<div class="card fp-bl">${cab}${sg?'<p class="rotulo fp-r">Parece ser</p>'+sg:'<p class="dica">Nenhum lançamento com o mesmo valor por perto.</p>'}
+    const lb=CS[x.id];
+    return `<div class="card fp-bl">${cab}${sg?'<p class="rotulo fp-r">Parece ser</p>'+sg:'<p class="dica">Nenhum lançamento com o mesmo valor por perto.</p>'}${lb?`<p class="dica fp-lembra">${ic('i-check')} Categoria de costume: <b>${esc(lb.categoria)}</b>${lb.centro?' · '+esc(lb.centro):''}. Já vem escolhida em "Criar lançamento".</p>`:''}
       <div class="linha-dep"><button class="mbtn neutro2" data-a="fpConcNovo" data-v="${x.id}">Criar lançamento</button><button class="mbtn neutro2" data-a="fpConcTransf" data-v="${x.id}">É transferência</button><button class="mbtn neutro2" data-a="fpArquivar" data-v="${x.id}" data-on="1">Ignorar</button></div>
       ${s.tr===x.id?`<div class="fp-g2"><label><span class="rotulo">${+x.valor<0?'Foi para a conta':'Veio da conta'}</span>${fpSel('outra','Outra conta',fpContasOp().filter(o=>o[0]!==s.conta),s.f.outra,'Escolha')}</label><span class="fp-fim"><button class="mbtn" data-a="fpConcTransfOk" data-v="${x.id}">${ic('i-check')}Salvar transferência</button></span></div>`:''}</div>`}).join('')+fpErroBox(s)}
 
@@ -6335,8 +6362,27 @@ const FP_A={
   fpConciliar:d=>fpGrava('fin2_conciliar',{p_banco:d.v,p:{tipo:d.t,id:d.id}},'Conciliado'),
   fpDesconc:d=>pedeConfirma('Desfazer esta conciliação? Se ela criou o pagamento, ele é estornado e a parcela volta a ficar em aberto.','Sim, desfazer',()=>fpGrava('fin2_desconciliar',{p_banco:d.v,p_motivo:'Conciliação desfeita no app'},'Conciliação desfeita')),
   fpArquivar:d=>fpGrava('fin2_banco_arquivar',{p_banco:d.v,p_arquivar:d.on==='1'},d.on==='1'?'Linha ignorada':'Linha de volta'),
-  fpConcNovo:d=>{const s=ui.sheet,c=Object.values(fpEst().L).find(x=>x.d&&x.d.conta_id===s.conta&&x.d.lista),x=c&&c.d.lista.find(y=>y.id===d.v);if(!x)return;const tipo=+x.valor>0?'receita':'despesa',cp=((fpCad()||{}).config||{}).cat_padrao||{};
-    fpAbre('novo',{banco:x,f:{tipo,descricao:x.descricao||'',competencia:x.data,categoria_id:cp[tipo]||''}})},
+  fpConcNovo:d=>{const s=ui.sheet,x=Object.values(fpEst().L).map(c=>c.d&&c.d.conta_id===s.conta&&Array.isArray(c.d.lista)&&c.d.lista.find(y=>y.id===d.v)).find(Boolean);if(!x)return;const tipo=+x.valor>0?'receita':'despesa',cp=((fpCad()||{}).config||{}).cat_padrao||{};
+    const lb=fpCatSug(x.id);
+    fpAbre('novo',{banco:x,f:{tipo,descricao:x.descricao||'',competencia:x.data,categoria_id:(lb&&lb.categoria_id)||cp[tipo]||'',...(lb&&lb.centro_id?{centro_id:lb.centro_id}:{})}})},
+  fpPlugLigar:async d=>{if(ui.fpBusy)return;const F=fpEst();ui.fpBusy=true;F.plug='Abrindo a janela do Pluggy…';render();
+    try{const r=await NV.db.ev.pluggy({modo:'token',...(d.v?{item_id:d.v}:{})});
+      if(!window.PluggyConnect)await carregaScript(PLUG_JS).catch(()=>carregaScript(PLUG_JS2));
+      if(!window.PluggyConnect)throw {message:'Não consegui abrir a janela do Pluggy. Confira a internet e tente de novo.'};
+      F.plug='';ui.fpBusy=false;render();
+      await new window.PluggyConnect({connectToken:r.token,language:'pt',...(d.v?{updateItem:d.v}:{}),
+        onSuccess:async x=>{const it=x&&x.item;if(!it)return;F.plug='Gravando a ligação…';render();
+          try{const z=await NV.db.ev.pluggy({modo:'salvar',item_id:it.id});fpInvalida();F.plug=d.v?'Banco ligado de novo.':`Banco ligado (${z.contas||0} ${z.contas===1?'conta':'contas'}). Agora escolha para qual conta do app vai o extrato.`}
+          catch(e){F.plug=fpErr(e)}render()},
+        onError:e=>{F.plug=e&&e.code==='CONNECT_EMBED_ORIGIN_NOT_ALLOWED'?'O Pluggy não deixou abrir neste endereço: no painel do Pluggy, libere o endereço do app.':'O banco não foi ligado'+(e&&e.message?': '+e.message:'.');render()}}).init()}
+    catch(e){F.plug=fpErr(e)}finally{ui.fpBusy=false;render()}},
+  fpPlugBuscar:async()=>{if(ui.fpBusy)return;const F=fpEst();ui.fpBusy=true;F.plug='Buscando o extrato no banco…';render();
+    try{const r=await NV.db.ev.pluggy({modo:'buscar'});fpInvalida();const er=(r.erros||[]).join(' ');
+      F.plug=(r.novos?`${r.novos} ${r.novos===1?'linha nova':'linhas novas'} no extrato${r.automaticas?` (${r.automaticas} ${r.automaticas===1?'conciliada':'conciliadas'} sozinha${r.automaticas===1?'':'s'})`:''}.`:er?'':'Nenhuma linha nova.')
+        +(r.atualizando?' O banco está atualizando: toque de novo daqui a alguns minutos.':'')+(er?' '+er:'')}
+    catch(e){F.plug=fpErr(e)}finally{ui.fpBusy=false;render()}},
+  fpPlugDesligar:d=>pedeConfirma('Desligar este banco? O extrato para de chegar sozinho. O que já chegou continua no app.','Sim, desligar',async()=>{const F=fpEst();ui.fpBusy=true;render();
+    try{await NV.db.ev.pluggy({modo:'desligar',item_id:d.v});fpInvalida();F.plug='Banco desligado.'}catch(e){F.plug=fpErr(e)}finally{ui.fpBusy=false;render()}}),
   fpConcTransf:d=>{const s=ui.sheet;s.tr=s.tr===d.v?null:d.v;render()},
   fpConcTransfOk:d=>{fpLe();const s=ui.sheet;if(!s.f.outra){s.err='Escolha a outra conta.';return render()}s.tr=null;fpGrava('fin2_conciliar',{p_banco:d.v,p:{tipo:'nova_transferencia',outra_conta:s.f.outra}},'Transferência criada e conciliada')},
   fpContato:d=>{const p=fpAchaParc(d.v);fpAbre('contato',{id:d.v,p:p||{},f:{obs:''}})},
@@ -7139,6 +7185,7 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.datas
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(!state)return;EV.acao=evUuid();
   if(d.fpf!=null){const f=fpF(),v=t.value.trim();if(d.fpf==='conta')f.contas=v?[v]:[];else f[d.fpf]=v;if((d.fpf==='de'||d.fpf==='ate')&&(!f.de||!f.ate))return;if(f.de&&f.ate&&f.de>f.ate){toast('A data inicial tem que vir antes da final',false);return}fpEst().sel=[];setTimeout(render,0);return}
   if(d.fpofx){const fl=t.files&&t.files[0];t.value='';if(fl)fpOfxImporta(d.fpofx,fl);return}
+  if(d.fpplug!=null){const v=t.value,o=t.options[t.selectedIndex];fpEst().plug='';fpGrava('fin2_pluggy_conta',{p:{id:d.fpplug,conta_id:v||null}},v?'O extrato vai para '+(o?o.text:'a conta'):'Esta conta do banco não será buscada');return}
   if(d.fpi!=null||d.fprat!=null||d.fpparc!=null){fpLe();if(d.fpparc!=null)return;if(ui.sheet&&ui.sheet.k==='novo'&&['valor','vencimento','intervalo','n'].includes(d.fpi))ui.sheet.f.parcs=null;setTimeout(fpParcial,0);return}
   if(d.fpc!=null){fpLe();return}
   if(t.id==='mmPq'){const P=ui.mmP=ui.mmP||{f:'todos'};if(P.q!==t.value.trim()){P.q=t.value.trim();render()}return}
@@ -7420,6 +7467,8 @@ function sbDB(c){const T='docs';
     fin2:async(fn,args)=>{if(!/^fin2_[a-z_]+$/.test(fn))throw {message:'função inválida'};const {data,error}=await c.rpc(fn,args||{});if(error)throw (/42883|PGRST202/.test(String(error.code))?{code:'sem-fin2'}:{code:error.code,message:error.message});return data},
     finDre:async(de,ate,cc)=>{const {data,error}=await c.rpc('fin_dre',{de,ate,cc});if(error)throw (/42883|PGRST202/.test(String(error.code))?{code:'sem-fin'}:error);return data},
     copiaEstado:async()=>{const {data,error}=await c.rpc('copia_estado');if(error)throw (/42883|PGRST202/.test(String(error.code))?{code:'sem-drive'}:error);return data},
+    /* Extrato do banco pelo Pluggy (migração 036, função "pluggy"): só gestão. Sem a 036, a parte não aparece. */
+    pluggy:async body=>{const {data,error}=await c.functions.invoke('pluggy',{body});if(error){let o={};try{o=await error.context.json()}catch(e){}throw {code:'erro',message:o.erro||error.message}}return data},
     copiaDrive:async body=>{const {data,error}=await c.functions.invoke('copia-drive',{body});if(error){let o={};try{o=await error.context.json()}catch(e){}throw {code:'erro',message:o.erro||error.message}}return data},
     vendasPedido:async desde=>{const {data,error}=await c.rpc('vendas_para_pedido',{desde});if(error)throw (/42883|PGRST202/.test(String(error.code))?{code:'sem-cav'}:error);return data},
     doPedido:async ped=>{const {data,error}=await c.from('eventos').select('*').eq('ped',ped).order('ts');if(error)throw semEv(error)||error;return data||[]}};

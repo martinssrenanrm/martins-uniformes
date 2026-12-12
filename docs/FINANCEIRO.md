@@ -70,7 +70,25 @@ na tabela `eventos` (só acrescenta), na mesma transação.
   vencimento próximo), para não lançar duas vezes.
 - Com `fonte = 'app'` (padrão para fábrica nova): o espelho não roda e tudo é do app, inclusive o que veio do Conta Azul.
 
-## O que depende de fora (estrutura pronta, não ligado)
+## Extrato pelo Pluggy (migração 036)
+
+- O Pluggy (Open Finance) entrega o extrato: a gestão liga o banco uma vez na janela do Pluggy e escolhe, para cada conta do
+  banco, a conta do app que recebe o extrato. Uma conta do app recebe de uma só conta do banco.
+- A função `pluggy` do Supabase busca as transações lançadas de vez (pendentes não) da data escolhida (padrão: 30 dias) ou de 7 dias
+  antes da última linha trazida, até hoje, e grava com `fin2_ofx_importar` (mesma regra 13: não duplica, concilia sozinho o exato).
+  FITID = `pluggy:<id da transação>`. Saída do banco (DEBIT) é negativa. A descrição ganha o nome de quem pagou ou recebeu.
+- Toda noite (03:40) e no "Buscar extrato agora". Banco que pediu senha de novo aparece com "Precisa de você" e "Ligar de novo".
+- Desligar apaga a ligação no Pluggy e marca desligada no app; as linhas que já vieram ficam.
+- Numa conta que recebe pelo Pluggy, não se importa também o OFX (os FITIDs são diferentes: as linhas viriam duas vezes).
+
+## Categoria lembrada (migração 036)
+
+- Ao conciliar uma linha do banco com um pagamento (criado na hora, automático ou que já existia), o app guarda a categoria de
+  maior valor no rateio e o centro de custo, pela chave da descrição: maiúsculas, sem acento, sem números nem sinais.
+- Só lembra se sobrar uma palavra que diga quem é (não só "PIX ENVIADO" ou "PAGAMENTO BOLETO"). Receita e despesa à parte.
+- Na próxima linha esperando com a mesma chave: "Categoria de costume" no cartão, e "Criar lançamento" já vem com ela.
+- Vale a última usada: escolheu outra, a próxima sugestão é a nova (evento `fin.categoria.lembrada` com o antes).
+
 
 - **DDA:** precisa de um banco ou provedor com consulta de DDA (API) e credenciais da empresa. A tabela `fin_dda` e
   "Cadastrar despesa do boleto" já funcionam quando chegarem boletos.
@@ -78,4 +96,4 @@ na tabela `eventos` (só acrescenta), na mesma transação.
   contrato e credenciais. Hoje o app só guarda a multa e o juros e calcula o valor atualizado.
 - **Lembrete ao cliente:** o app não envia nada sozinho; "Copiar mensagem" copia um texto pronto para a própria pessoa
   mandar (pelo WhatsApp, por exemplo), e "Registrar contato" guarda que a cobrança foi feita.
-- **Open Finance / sincronização bancária e pagar pelo banco:** precisa de provedor e contrato. Hoje: importar OFX.
+- **Pagar pelo banco:** precisa de provedor e contrato. O extrato já pode chegar sozinho pelo Pluggy (migração 036); sem ele, importar OFX.

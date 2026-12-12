@@ -4,6 +4,22 @@ Cada bloco é uma mudança pequena. A Helena pode ler em voz alta ou mandar no g
 
 ---
 
+## Extrato do banco chega sozinho e o app lembra a categoria (só a gestão)
+
+**O que mudou:**
+- Em **Financeiro › Contas e conciliação** apareceu a parte **Extrato automático do banco**, com o botão **Ligar o banco**. Abre a janela do Pluggy; a senha é digitada no próprio banco.
+- Depois de ligar, cada conta do banco mostra **O extrato desta conta vai para**: escolha a conta do app. O extrato chega sozinho toda noite, e o botão **Buscar extrato agora** traz na hora.
+- Na conciliação, quando você cria o lançamento de uma linha do extrato, o app **lembra a categoria**. Na próxima linha parecida aparece **Categoria de costume**, e em **Criar lançamento** ela já vem escolhida.
+- Correção: **Criar lançamento** agora funciona também depois de trocar o mês na conciliação.
+
+**O que NÃO mudou:**
+- Importar o arquivo OFX continua igual, no mesmo lugar. Os botões da conciliação não mudaram de lugar.
+- Para o escritório e a produção, nada muda.
+
+**Risco de estranhamento:** baixo (só a gestão; parte nova no meio de Contas e conciliação e uma frase a mais no cartão da linha do extrato).
+
+---
+
 ## DRE: onde cada categoria entra (só a gestão)
 
 **O que mudou:**
