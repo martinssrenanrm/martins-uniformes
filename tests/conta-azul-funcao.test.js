@@ -14,14 +14,16 @@ function falsos({vendas=[],acesso=null,acessoAte=null,ultima='2026-11-09T13:50:0
       if(st.limite>0){st.limite--;return json(429,{error:'too_many'},{'retry-after':'1'})}
       if(quebraBusca){quebraBusca--;return json(500,{})}if(lento)await new Promise(r=>setTimeout(r,lento));return json(200,{total_itens:vendas.length,itens:vendas})}
     const mv=u.pathname.match(/^\/v1\/venda\/([\w-]+)(\/itens)?$/);
-    if(mv){const v=vendas.find(x=>x.id===mv[1]);if(!mv[2]){st.detalhes.push(v.numero);return json(200,{cliente:{nome:v.cliente.nome,documento:'00.000.000/0001-00'},vendedor:{nome:'Paula'},venda:{observacoes:'obs',versao:2,composicao_valor:{valor_liquido:v.total}}})}
+    if(mv){const v=vendas.find(x=>x.id===mv[1]);if(st.recusa&&st.recusa.includes(v.numero))return json(404,{message:'não achei'});if(st.lentoDet)st.relogio+=st.lentoDet;if(!mv[2]){st.detalhes.push(v.numero);return json(200,{cliente:{nome:v.cliente.nome,documento:'00.000.000/0001-00'},vendedor:{nome:'Paula'},venda:{observacoes:'obs',versao:2,composicao_valor:{valor_liquido:v.total}}})}
       return json(200,{itens:[{id_item:'p1',nome:'Camisa polo',descricao:'M/10',quantidade:10,valor:v.total/10,custo:1}]})}
     if(u.pathname==='/rest/v1/rpc/ca_trava_pega'){const a=JSON.parse(b);const t=Date.now();if(st.trava.ate<t||st.trava.dono===a.dono){st.trava={dono:a.dono,ate:t+a.segundos*1000};return json(200,true)}return json(200,false)}
     if(u.pathname==='/rest/v1/rpc/ca_trava_solta'){const a=JSON.parse(b);if(st.trava.dono===a.dono)st.trava.ate=0;return json(200,null)}
     if(u.pathname==='/rest/v1/integracoes'){if(m==='GET'&&u.searchParams.get('nome')==='eq.conta-azul-app')return json(200,st.app?[{segredo:JSON.stringify(st.app)}]:[]);if(m==='GET')return json(200,[st.integ]);if(m==='PATCH'){const x=JSON.parse(b);if(x.segredo)st.ordem.push('guarda-token');Object.assign(st.integ,x);return new Response(null,{status:204})}}
     if(u.pathname==='/rest/v1/ca_vendas'){if(m==='POST'){JSON.parse(b).forEach(l=>st.vendas.set(l.id,{...(st.vendas.get(l.id)||{}),...l}));return new Response(null,{status:201})}
       if(m==='PATCH'){const id=u.searchParams.get('id').slice(3);Object.assign(st.vendas.get(id),JSON.parse(b));return new Response(null,{status:204})}
-      if(m==='GET'){const min=(u.searchParams.get('data')||'').replace('gte.','');return json(200,[...st.vendas.values()].filter(l=>l.itens==null&&/^(APROVADO|FATURADO)$/.test(l.situacao)&&String(l.data)>=min).map(l=>({id:l.id})))}}
+      if(m==='GET'){const ds=u.searchParams.getAll('data'),min=(ds.find(d=>d.startsWith('gte.'))||'').slice(4),max=(ds.find(d=>d.startsWith('lt.'))||'lt.9999').slice(3);
+        const sits=(u.searchParams.get('situacao')||'').replace(/^in\.\(|\)$/g,'').split(',');st.consultas=(st.consultas||[]).concat(u.search);
+        return json(200,[...st.vendas.values()].filter(l=>l.itens==null&&sits.includes(l.situacao)&&String(l.data)>=min&&String(l.data)<max).sort((a,b)=>String(b.data).localeCompare(String(a.data))).map(l=>({id:l.id})))}}
     if(u.pathname==='/rest/v1/docs_sinal'&&m==='POST'){st.sinais.push(...JSON.parse(b));return new Response(null,{status:201})}
     return json(404,{erro:u.pathname})};
   return {st,f}}
@@ -63,7 +65,19 @@ const V=(n,sit,data='2026-11-09',total=100)=>({id:'v'+n,numero:n,data,total,situ
   const v1=F.st.vendas.get('v1');
   ok(v1.vendedor==='Paula'&&v1.itens.length===1&&v1.itens[0].quantidade===10&&v1.detalhe.cliente.documento,'aprovada recente ganha vendedor, itens e CNPJ');
   ok(!JSON.stringify(v1.itens).includes('custo'),'o custo não é guardado');
-  ok(F.st.detalhes.sort().join()==='1,2','orçamento e venda velha não buscam detalhe',F.st.detalhes);
+  ok(F.st.detalhes.sort().join()==='1,2,3','orçamento em aberto recente também busca as peças (vira pedido); venda muito velha não',F.st.detalhes);
+  ok(F.st.vendas.get('v3').itens.length===1,'o orçamento ganha as peças');
+  F=falsos({vendas:[V(1,'APROVADO'),V(5,'FATURADO','2026-03-01'),V(6,'APROVADO','2025-02-01'),V(7,'ORCAMENTO','2026-03-01')]});await roda(F);
+  ok(F.st.detalhes.sort().join()==='1','rápida (a cada 3 min): só as dos últimos 90 dias',F.st.detalhes);
+  F.st.detalhes.length=0;await roda(F,{modo:'noite'});
+  ok(F.st.detalhes.sort().join()==='1,5','noite (além da que mudou agora): também as vendas de até 400 dias (relatório), sem orçamento velho nem venda de mais de 400 dias',F.st.detalhes);
+  {const vs=[V(1,'APROVADO'),V(3,'ORCAMENTO')];F=falsos({vendas:vs});F.st.recusa=[3];x=await roda(F);
+  ok(!x.e&&x.r.detalhes===1&&x.r.erros.length===1,'o Conta Azul recusa um detalhe: os outros continuam',x);
+  ok(Array.isArray(F.st.vendas.get('v3').itens)&&F.st.vendas.get('v3').detalhe.sem_detalhe===404,'a recusa fica marcada (não busca de novo a cada 3 minutos)',F.st.vendas.get('v3'));
+  F.st.detalhes.length=0;F.st.recusa=[];vs.length=0;await roda(F);ok(!F.st.detalhes.length,'e na próxima não pede de novo',F.st.detalhes)}
+  {const vs=Array.from({length:30},(_,i)=>V(100+i,'APROVADO'));F=falsos({vendas:vs});F.st.relogio=0;F.st.lentoDet=4e3;
+   x=await sincronizar({env:ENV,f:F.f,agora:()=>AGORA+F.st.relogio,espera:()=>Promise.resolve()}).then(r=>({r}),e=>({e:e.message}));
+   ok(!x.e&&x.r.detalhes<30&&x.r.detalhes_depois>0&&x.r.detalhes+x.r.detalhes_depois===30,'Conta Azul lento: para antes do tempo da função e deixa o resto para a próxima',x.r)}
   ok(F.st.sinais.length===1&&F.st.sinais[0].path==='cavsinal/vendas','manda um aviso pequeno (docs_sinal) para os aparelhos abertos');
   F=falsos({vendas:[]});x=await roda(F);ok(!F.st.sinais.length,'nada novo: nenhum aviso');
 

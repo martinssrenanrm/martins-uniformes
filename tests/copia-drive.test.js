@@ -7,10 +7,10 @@ let falhas=0;const ok=(c,m,d)=>{console.log((c?'  ✔ ':'  ✘ ')+m+(!c&&d!==und
 const AGORA=Date.parse('2026-12-10T02:07:00Z');
 const ENV={SUPABASE_URL:'https://sb.test',SUPABASE_SERVICE_ROLE_KEY:'srv',GOOGLE_CLIENT_ID:'gid',GOOGLE_CLIENT_SECRET:'gsec',GOOGLE_AUTH_URL:'https://auth.test/o',GOOGLE_TOKEN_URL:'https://tok.test/token',GOOGLE_DRIVE_API:'https://drive.test'};
 const snap=(n)=>JSON.stringify({pedidos:Array.from({length:n},(_,k)=>({id:'p'+k,cliente:'Cliente '+k})),produtos:[{id:'x'}],texto:'á'.repeat(3000)});
-function falsos({copias={},revogado=false,semTabela=[],eventos=0,registros=0}={}){
+function falsos({copias={},revogado=false,semTabela=[],eventos=0,registros=0,fin=0}={}){
   const st={integ:null,docs:[],arquivos:[],pastas:[],tokens:new Set(),apagou:0,n:0,codigos:new Set(['cod-1']),ordem:[]};
   for(const [nome,txt] of Object.entries(copias)){const P=7;const n=Math.ceil(txt.length/P);st.docs.push({path:'backup/'+nome,col:'backup',data:{n,tam:txt.length}});for(let k=0;k<n;k++)st.docs.push({path:`backupp/${nome}~${k}`,col:'backupp',data:{d:txt.slice(k*P,(k+1)*P)}})}
-  const tab={eventos:Array.from({length:eventos},(_,k)=>({id:'e'+String(k).padStart(5,'0')})),ca_vendas:[{id:'v1'}],ca_registros:Array.from({length:registros},(_,k)=>({tipo:'pessoas',id:'r'+k}))};
+  const tab={eventos:Array.from({length:eventos},(_,k)=>({id:'e'+String(k).padStart(5,'0')})),ca_vendas:[{id:'v1'}],ca_registros:Array.from({length:registros},(_,k)=>({tipo:'pessoas',id:'r'+k})),fin_lancamentos:Array.from({length:fin},(_,k)=>({id:'l'+k})),fin_dre_categoria:fin?[{cat_id:'c1',linha:'fora'}]:[]};
   const json=(s,o,h={})=>new Response(JSON.stringify(o),{status:s,headers:{'content-type':'application/json',...h}});
   const f=async(url,o={})=>{const u=new URL(url);const m=(o.method||'GET').toUpperCase();const b=o.body;const h=o.headers||{};
     if(m==='DELETE'){st.apagou++;return new Response(null,{status:204})}
@@ -88,7 +88,7 @@ const gun=(bytes)=>zlib.gunzipSync(bytes).toString('utf8');
   ok(H.st.pastas.length===1,'a pasta guardada sumiu do Drive: cria outra');
 
   console.log('5) Dados extras: uma vez por semana, página por página');
-  let E=falsos({copias:{'2026-12-10':snap(2)},eventos:2500,registros:3});E.st.integ={segredo:'rt-g',info:{}};E.st.tokens.add('rt-g');
+  let E=falsos({copias:{'2026-12-10':snap(2)},eventos:2500,registros:3,fin:1500});E.st.integ={segredo:'rt-g',info:{}};E.st.tokens.add('rt-g');
   x=await tenta(N.copiar({env:ENV,f:E.f,agora}));
   const ex=E.st.arquivos.find(a=>a.nome.startsWith('dados-extras-'));
   ok(x.r&&ex&&ex.nome==='dados-extras-2026-12-09.jsonl.gz','nunca foi: sobe os dados extras (nome com o dia de Brasília)',x);
@@ -96,6 +96,9 @@ const gun=(bytes)=>zlib.gunzipSync(bytes).toString('utf8');
   const cont=t=>linhas.filter(l=>l.tabela===t).reduce((s,l)=>s+l.linhas.length,0);
   ok(linhas[0]&&linhas[0].tipo==='dados-extras'&&cont('eventos')===2500&&cont('ca_vendas')===1&&cont('ca_registros')===3,'traz todas as linhas de cada tabela',linhas[0]);
   ok(linhas.filter(l=>l.tabela==='eventos').length===3,'eventos em 3 páginas de até 1000');
+  ok(cont('fin_lancamentos')===1500&&linhas.filter(l=>l.tabela==='fin_lancamentos').length===2&&cont('fin_dre_categoria')===1,'traz o financeiro próprio (lançamentos em 2 páginas e a linha da DRE de cada categoria)',x.r&&x.r.extras);
+  ok(x.r&&x.r.extras&&x.r.extras.contagem.fin_parcelas===0&&x.r.extras.contagem.fin_baixas===0,'tabela do financeiro que não existe no banco: pula sem erro',x.r&&x.r.extras);
+  ok(ex&&/financeiro/.test(ex.desc||''),'a descrição do arquivo diz que tem o financeiro',ex&&ex.desc);
   ok(E.st.integ.info.extras_contagem&&E.st.integ.info.extras_contagem.eventos===2500,'anota quantas linhas foram');
   relogio=AGORA+864e5;E.st.docs.push(...falsos({copias:{'2026-12-11':snap(2)}}).st.docs);
   x=await tenta(N.copiar({env:ENV,f:E.f,agora}));

@@ -4,6 +4,122 @@ Cada bloco é uma mudança pequena. A Helena pode ler em voz alta ou mandar no g
 
 ---
 
+## DRE: onde cada categoria entra (só a gestão)
+
+**O que mudou:**
+- No fim da tela **Resultado (DRE)** apareceu o botão **Onde cada categoria entra**. Ele lista primeiro as categorias que estavam sem linha na DRE e, para cada uma, deixa escolher a linha.
+- Também dá para escolher **Fora da DRE**, para o que não é receita nem despesa da empresa (retirada dos sócios, antecipação de recebíveis, empréstimo). Isso aparece à parte, fora do resultado.
+- A primeira opção da lista volta para o que vem do Conta Azul.
+
+**O que NÃO mudou:**
+- O Conta Azul não muda. As linhas e os totais da DRE continuam iguais para as categorias que já tinham linha.
+- Para o escritório e a produção, nada muda.
+
+**Risco de estranhamento:** baixo (só a gestão, botão novo no fim da DRE; o resto da tela não mudou).
+
+---
+
+## Financeiro com abas (só a gestão)
+
+**O que mudou:**
+- Em menu › Financeiro apareceram abas embaixo do título: **Resumo** (o de sempre), **A pagar**, **A receber**, **Extrato**, **Fluxo de caixa**, **Competência**, **Inadimplentes**, **Contas e conciliação**, **Histórico** e **Cadastros**.
+- Dá para lançar uma conta (à vista, parcelada ou que repete todo mês), **informar um pagamento** (inteiro ou só uma parte, com juros, multa e desconto separados), desfazer um pagamento (fica guardado com o motivo), passar dinheiro de uma conta para outra e marcar várias contas para pagar de uma vez.
+- Em **Contas e conciliação**, dá para trazer o arquivo do banco (OFX) e ligar cada linha a uma conta lançada. Trazer o mesmo arquivo duas vezes não duplica nada.
+- **Histórico** mostra quem fez cada coisa e quando.
+
+**O que NÃO mudou:**
+- O Resumo continua igual. Enquanto o Conta Azul for o oficial, o que veio de lá só aparece para ler.
+- O app **não paga no banco, não emite boleto nem Pix e não manda cobrança**. "Informar pagamento" só anota o que já foi pago. "Agendado" não é pago.
+- Para o escritório e a produção, nada muda.
+
+**Risco de estranhamento:** baixo (só a gestão, as abas ficam embaixo do Resumo, que não mudou).
+
+---
+
+## Menu master no computador (só quem é master)
+
+**O que mudou:**
+- No computador, embaixo dos botões de sempre da barra lateral, apareceu o menu **Master**: Início, Favoritos, Importações, Frente de caixa, Produtos, Compras, Financeiro, Estoque e Relatórios. Toque num grupo para abrir os itens; toque de novo para fechar.
+- **Início:** o resumo do dia (contas de hoje, caixa do mês, vendas do mês, produção e estoque de produtos).
+- **Favoritos:** cada master escolhe até 12 atalhos.
+- **Frente de caixa:** as vendas que já entraram no Conta Azul (hoje, 7 dias ou o mês).
+- **Produtos no Conta Azul:** saldo, preço e estoque mínimo dos produtos, com busca e filtros (Com saldo, Abaixo do mínimo, Zerados).
+- Em Cadastros › Ajustes › Acessos, quem é master vê **Tornar master** e **Tirar o master** ao lado de cada pessoa da gestão.
+
+**O que NÃO mudou:**
+- Nenhum botão saiu do lugar. Os outros itens do menu levam às telas que já existem.
+- Vender no balcão, dar baixa e mudar preço ou saldo continuam no Conta Azul (o app só mostra).
+- No celular, e para quem não é master, nada muda. Serviços e antecipações não entram.
+
+**Risco de estranhamento:** baixo (só para quem é master, só no computador, embaixo de tudo).
+
+---
+
+## Orçamento vira pedido (escritório e gestão) e relatório de vendas (só a gestão)
+
+**O que mudou:**
+- Na Fábrica, aba Escritório, embaixo de Lista de compras, apareceu **Orçamentos em aberto**: os orçamentos do Conta Azul dos últimos 90 dias. O cliente fechou? Toque em **Criar pedido**: abre a mesma conferência da venda, já preenchida com a empresa, as peças e os tamanhos.
+- Quando o orçamento vira venda no Conta Azul, a venda aparece em "Vendas do Conta Azul sem pedido" com um aviso do pedido já feito. É só tocar em **Já tem pedido no app** para ligar os dois.
+- Em menu › Financeiro, apareceu o cartão **Vendas e orçamentos** (também em Gestor › Resultados › Faturamento): quanto cada vendedor vendeu, as peças que mais saíram, quem mais comprou, os clientes novos e em quantos orçamentos o cliente comprou depois. Mês ou Ano.
+
+**O que NÃO mudou:**
+- Converter o orçamento em venda continua sendo no Conta Azul.
+- "Vendas do Conta Azul sem pedido" e o bloco Faturamento continuam no mesmo lugar e do mesmo jeito (só ganharam um aviso e um botão no fim). A equipe da fábrica não vê nada diferente.
+
+**Risco de estranhamento:** baixo (um botão novo no fim do Escritório e um cartão novo no Financeiro).
+
+---
+
+## Financeiro: resultado do mês (DRE), também por centro de custo (só a gestão)
+
+**O que mudou:**
+- Em menu › Financeiro, embaixo de Entrou e saiu, apareceu o cartão **Resultado (DRE)**. Tocando em **Ver a DRE**, abre a DRE do mês.
+- A DRE segue a data de **competência** (o mês da venda ou da despesa), com os mesmos grupos da DRE do Conta Azul: receitas, custos, despesas e os resultados.
+- **Mês** ou **Ano**, com as setas ‹ e › para trocar. Em cima, os **centros de custo**: Todos, um centro, ou Sem centro de custo.
+- Tocando num grupo, aparecem as linhas e as categorias dentro dele.
+- **Sem lugar na DRE:** categorias que não têm linha da DRE no Conta Azul. Aparecem separadas e não entram no resultado. Para entrarem, é só ligar a categoria a uma linha da DRE no próprio Conta Azul.
+
+**O que NÃO mudou:**
+- Os lançamentos continuam no Conta Azul. O app só mostra.
+- Os outros cartões do Financeiro continuam no mesmo lugar. A equipe da fábrica não vê nada diferente.
+
+**Risco de estranhamento:** baixo (um cartão novo no fim de uma tela que só a gestão usa).
+
+---
+
+## Financeiro: quanto entrou e saiu no mês (só a gestão)
+
+**O que mudou:**
+- Em menu › Financeiro, embaixo de A receber e A pagar, apareceu o cartão **Entrou e saiu**.
+- Mostra quanto **entrou**, quanto **saiu** e o **resultado do mês**, pela data em que o dinheiro caiu no banco (já sem a tarifa do boleto). As setas ‹ e › trocam o mês.
+- **Por conta:** quanto entrou e saiu em cada banco, com as transferências entre as contas. Tocando numa conta, aparece o extrato do mês.
+- Tocando em Entrou ou Saiu, aparece cada pagamento: quem, o quê, o dia e o banco.
+- Nos primeiros dias, o app ainda está trazendo os pagamentos antigos do Conta Azul. Enquanto isso, aparece um aviso dizendo quantos faltam.
+
+**O que NÃO mudou:**
+- A baixa (marcar como pago) continua no Conta Azul. O app só mostra.
+- Os cartões A receber e A pagar continuam no mesmo lugar. A equipe da fábrica não vê nada diferente.
+
+**Risco de estranhamento:** baixo (um cartão novo no fim de uma tela que só a gestão usa).
+
+---
+
+## Financeiro do dia (só a gestão)
+
+**O que mudou:**
+- No menu apareceu **Financeiro**, depois de Empresas. Só a gestão vê.
+- Mostra **A receber** e **A pagar**: vencido (em vermelho), vence hoje, até o fim do mês e depois. Tocando numa linha, aparecem as contas, com quem, quanto e quantos dias de atraso.
+- **Atrasados por cliente**: quem deve, quanto e desde quando.
+- Os números vêm do Conta Azul e são atualizados toda madrugada.
+
+**O que NÃO mudou:**
+- **A baixa (marcar como pago) continua no Conta Azul.** O app só mostra.
+- Nenhum botão mudou de lugar. A equipe da fábrica não vê nada diferente.
+
+**Risco de estranhamento:** baixo (uma linha nova no fim do menu da gestão).
+
+---
+
 ## Cópia de segurança também no Google Drive (só a gestão liga)
 
 **O que mudou:**

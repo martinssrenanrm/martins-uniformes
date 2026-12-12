@@ -7,7 +7,7 @@
 //             cria a pasta no Drive e manda a pessoa de volta para o app.
 //  copiar     (agendador, todo dia; ou a gestão em "Mandar para o Drive agora"): pega a última cópia diária do app
 //             (docs backup/backupp), confere, comprime (gzip) e sobe para a pasta. Uma vez por semana sobe também
-//             os "dados extras" (eventos e o que veio do Conta Azul), em JSON Lines comprimido.
+//             os "dados extras" (eventos, o que veio do Conta Azul e o financeiro próprio), em JSON Lines comprimido.
 // NADA é apagado: nem no banco, nem no Drive. A permissão pedida é a menor do Drive (drive.file): o app só enxerga
 // os arquivos que ele mesmo criou.
 // Segredos da função (painel do Supabase › Edge Functions › Secrets): GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET.
@@ -171,7 +171,10 @@ async function ultimaCopiaApp(B) {
 }
 
 // Dados extras (uma vez por semana): uma linha JSON por página de cada tabela, sem baixar tudo de uma vez.
-const EXTRAS = [['eventos', 'id'], ['ca_vendas', 'id'], ['ca_registros', 'tipo,id']];
+// Tabela que não existe no banco (outro cliente, migração não aplicada) é pulada.
+const FIN = ['fin_config', 'fin_contas', 'fin_categorias', 'fin_centros', 'fin_lancamentos', 'fin_parcelas', 'fin_rateio', 'fin_baixas',
+  'fin_transferencias', 'fin_banco', 'fin_conc', 'fin_cobranca', 'fin_dda'];
+const EXTRAS = [['eventos', 'id'], ['ca_vendas', 'id'], ['ca_registros', 'tipo,id'], ...FIN.map((t) => [t, 'id']), ['fin_dre_categoria', 'cat_id']];
 async function dadosExtras(B, agora) {
   const partes = [JSON.stringify({ tipo: 'dados-extras', gerado: new Date(agora()).toISOString(), formato: 'cada linha: {"tabela":..., "linhas":[...]}' }) + '\n'];
   const contagem = {};
@@ -225,7 +228,7 @@ export async function copiar({ env, f, agora = Date.now, forca = false, extras }
       const ex = await dadosExtras(B, agora);
       const bytes = await gzip(ex.partes);
       const nome = `dados-extras-${dia(agora())}.jsonl.gz`;
-      const r = await D.sobe({ nome, pastaId: pasta, bytes, descricao: `Eventos e dados do Conta Azul em ${dia(agora())}: ${Object.entries(ex.contagem).map(([t, n]) => `${t} ${n}`).join(', ')}.` });
+      const r = await D.sobe({ nome, pastaId: pasta, bytes, descricao: `Eventos, dados do Conta Azul e financeiro em ${dia(agora())}: ${Object.entries(ex.contagem).map(([t, n]) => `${t} ${n}`).join(', ')}.` });
       out.extras = { arquivo: nome, tamanho: r.tamanho, contagem: ex.contagem };
       await anota({ pasta, extras_em: new Date(agora()).toISOString(), extras_arquivo: nome, extras_tamanho: r.tamanho, extras_contagem: ex.contagem, erro: null, erro_em: null });
     }

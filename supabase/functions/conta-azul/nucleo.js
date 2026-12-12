@@ -3,12 +3,15 @@
 //
 // Modos: 'rapida' (agendador, a cada 3 min no expediente, e o botão "Buscar vendas agora"): o que mudou desde a última;
 //        'noite' (02:30): o que mudou no último dia + itens que faltam; 'completa' (à mão): tudo desde uma data.
+// Itens e vendedor (detalhe de cada venda): vendas aprovadas/faturadas e orçamentos em aberto dos últimos 90 dias
+// (para virar pedido); à noite, também as vendas de até 400 dias (relatório de vendas por vendedor e por peça).
 // Token: o refresh_token do Conta Azul muda a cada renovação e o anterior morre. Por isso:
 //   - uma busca por vez (trava no banco, ca_trava_pega/solta, que vence sozinha);
 //   - o acesso (vale ~1 hora) é guardado e reaproveitado: o token só é renovado quando o acesso vence;
 //   - o token novo é gravado ANTES de qualquer outra chamada.
 
 const PRODUCAO = /^(aprovado|faturado)$/i;
+const COM_DETALHE = /^(aprovado|faturado|orcamento)$/i; // orçamento em aberto também: vira pedido no app
 export class Falha extends Error {}
 const falha = (m) => { throw new Falha(m); };
 
@@ -19,6 +22,7 @@ export async function sincronizar({ modo = 'rapida', desde = null, env, f = fetc
   const faltam = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'].filter((k) => !env[k]);
   if (faltam.length) falha(`faltam os segredos ${faltam.join(', ')} na função.`);
   const DIAS = Number(env.CA_DETALHE_DIAS || 90), MAX = Number(env.CA_DETALHE_MAX || (modo === 'rapida' ? 40 : 400));
+  const DIAS_REL = Number(env.CA_RELATORIO_DIAS || 400), LIMITE_MS = modo === 'rapida' ? 40e3 : 100e3, t0 = agora();
   const sbCab = { apikey: SBK, ...(SBK.startsWith('eyJ') ? { Authorization: `Bearer ${SBK}` } : {}), 'Content-Type': 'application/json' };
   const sb = async (caminho, o = {}) => {
     const r = await f(SB + caminho, { ...o, headers: { ...sbCab, ...(o.headers || {}) } });
@@ -84,17 +88,19 @@ export async function sincronizar({ modo = 'rapida', desde = null, env, f = fetc
       const L = Array.isArray(j.itens) ? j.itens : [];
       if (L.length) await sb('/rest/v1/ca_vendas', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(L.map(linha)) });
       total += L.length;
-      L.filter((v) => PRODUCAO.test(v.situacao?.nome || '') && String(v.data || '') >= dataMin).forEach((v) => mudaram.push(v.id));
+      L.filter((v) => COM_DETALHE.test(v.situacao?.nome || '') && String(v.data || '') >= dataMin).forEach((v) => mudaram.push(v.id));
       if (L.length < 200) break;
     }
     if (esperado !== null && total < esperado) falha(`vieram ${total} vendas, o Conta Azul disse ${esperado}. Nada foi marcado como sincronizado.`);
     await guardaInfo({ ultima_sincronizacao: inicio, ultimas_vendas: total });
 
     // itens e vendedor (sem o custo): as que mudaram agora e as que ainda estão sem itens
-    const semItens = await (await sb(`/rest/v1/ca_vendas?select=id&itens=is.null&situacao=in.(APROVADO,FATURADO)&data=gte.${dataMin}&limit=${MAX}`)).json();
-    const ids = [...new Set([...mudaram, ...semItens.map((x) => x.id)])].slice(0, MAX);
-    let ok = 0; const erros = [];
+    const semItens = await (await sb(`/rest/v1/ca_vendas?select=id&itens=is.null&situacao=in.(APROVADO,FATURADO,ORCAMENTO)&data=gte.${dataMin}&order=data.desc&limit=${MAX}`)).json();
+    const antigas = modo === 'rapida' ? [] : await (await sb(`/rest/v1/ca_vendas?select=id&itens=is.null&situacao=in.(APROVADO,FATURADO)&data=gte.${new Date(agora() - DIAS_REL * 864e5).toISOString().slice(0, 10)}&data=lt.${dataMin}&order=data.desc&limit=${MAX}`)).json();
+    const ids = [...new Set([...mudaram, ...semItens.map((x) => x.id), ...antigas.map((x) => x.id)])].slice(0, MAX);
+    let ok = 0, parou = 0; const erros = [];
     for (const id of ids) {
+      if (agora() - t0 > LIMITE_MS) { parou = ids.length - ok - erros.length; break; } // o resto fica para a próxima
       try {
         const d = await ca(`/v1/venda/${id}`); const v = d.venda || {}; const itens = [];
         for (let pagina = 1; ; pagina++) {
@@ -108,11 +114,16 @@ export async function sincronizar({ modo = 'rapida', desde = null, env, f = fetc
           data_compromisso: v.data_compromisso ?? null, versao: v.versao ?? null };
         await sb(`/rest/v1/ca_vendas?id=eq.${id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ vendedor: d.vendedor?.nome ?? null, itens, detalhe, detalhe_em: new Date(agora()).toISOString() }) });
         ok++;
-      } catch (e) { erros.push(`${id}: ${e instanceof Falha ? e.message : e}`); }
+      } catch (e) {
+        erros.push(`${id}: ${e instanceof Falha ? e.message : e}`);
+        // recusa fixa do Conta Azul (não é limite nem acesso): marca para não buscar de novo a cada 3 minutos
+        const st = Number((String(e?.message || '').match(/ respondeu (4\d\d)/) || [])[1]);
+        if (st && ![401, 408, 429].includes(st)) await sb(`/rest/v1/ca_vendas?id=eq.${id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ itens: [], detalhe: { sem_detalhe: st }, detalhe_em: new Date(agora()).toISOString() }) }).catch(() => {});
+      }
     }
     // aviso pequeno para os aparelhos abertos atualizarem a lista (o app escuta docs_sinal; não baixa coleções)
     if (ok || mudaram.length) await sb('/rest/v1/docs_sinal', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify([{ path: 'cavsinal/vendas', col: 'cavsinal', upd: new Date(agora()).toISOString(), del: false }]) });
-    return { vendas: total, detalhes: ok, erros };
+    return { vendas: total, detalhes: ok, ...(parou ? { detalhes_depois: parou } : {}), erros };
   } finally {
     await rpc('ca_trava_solta', { dono }).catch(() => {});
   }

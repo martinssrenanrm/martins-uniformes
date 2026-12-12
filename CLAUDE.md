@@ -102,10 +102,15 @@ NODE_PATH=$(npm root -g) node tests/quadro-fase3.test.js   # cartão no QR sem l
 NODE_PATH=$(npm root -g) node tests/auditoria-correcoes.test.js   # correções da auditoria: QR, quadro em 8 tamanhos de tela com ~90 pedidos, cartões, avisos, Trello, arquivos fechados
 NODE_PATH=$(npm root -g) node tests/edicao-simultanea.test.js   # duas pessoas no mesmo pedido: nada some (mescla3; migração 019)
 NODE_PATH=$(npm root -g) node tests/venda-faturada-auto.test.js   # venda faturada vira pedido sozinha, esperando conferência (Ajustes › Partes do app)
-node tests/conta-azul-funcao.test.js   # função conta-azul do Supabase: token, trava, busca
-node tests/conta-azul-cofre.test.js   # função conta-azul-cofre: medir, carga completa em pedaços, noite, conferência; PGLITE=<pasta> testa também a migração 020
+node tests/conta-azul-funcao.test.js   # função conta-azul do Supabase: token, trava, busca, peças e vendedor (vendas e orçamentos)
+node tests/conta-azul-cofre.test.js   # função conta-azul-cofre: medir, carga completa em pedaços, noite, conferência, parcelas (baixas e rateio); PGLITE=<pasta> testa também as migrações 020 e 025
 node tests/copia-drive.test.js   # função copia-drive: ligar no Google, cópia do dia conferida e comprimida, dados extras semanais, nada apagado
+NODE_PATH=$(npm root -g) node tests/financeiro.test.js   # menu › Financeiro (só gestão, só leitura): a receber/a pagar, atrasados, entrou e saiu (caixa do mês, por conta), DRE por competência e centro de custo; PGLITE=<pasta> testa também as migrações 024, 026, 027 e 028
 NODE_PATH=$(npm root -g) node tests/copia-drive-tela.test.js   # Ajustes › Cópias de segurança › Google Drive (só gestão), volta do Google, restaurar .json.gz
+NODE_PATH=$(npm root -g) node tests/relatorio-vendas.test.js   # Financeiro › Vendas e orçamentos (só gestão) e Escritório › Orçamentos em aberto que viram pedido; PGLITE=<pasta> testa também a migração 029
+NODE_PATH=$(npm root -g) node tests/menu-master.test.js   # menu master no computador (só master): Início, Favoritos, Frente de caixa, Produtos no Conta Azul, Tornar master; PGLITE=<pasta> testa também a migração 030
+NODE_PATH=$(npm root -g) node tests/financeiro-proprio.test.js   # Financeiro próprio (só gestão): lançar, parcelar, pagar em parte, estornar, lote, transferência, extrato, fluxo, competência, inadimplentes, OFX e conciliação, histórico, cadastros, 360×640 e computador; PGLITE=<pasta> testa também as migrações 031, 032 e 033
+NODE_PATH=$(npm root -g) node tests/dre-categorias.test.js   # DRE › Onde cada categoria entra (só gestão): escolha do app antes da do Conta Azul, Fora da DRE fora dos totais, voltar para a do Conta Azul, histórico, 360×640; PGLITE=<pasta> testa a migração 035 com a 028 e a 031
 ```
 
 Conferência histórico × peças em produção (só lê): `tools/conferir-toques.sql`. Tem que dar zero linhas nos toques novos.
