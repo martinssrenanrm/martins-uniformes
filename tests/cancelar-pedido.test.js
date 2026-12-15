@@ -33,7 +33,7 @@ async function dbop(o,p,data){if(o==='get')return {data:store.get(p)||null};if(o
   ok(!!store.get('pedidos/'+alvo.ped).cancelado,'cancelamento salvo na nuvem');
 
   console.log('2) Aparece em Filtrar › Cancelados e não conta como entregue');
-  await A.evaluate(()=>{ui.sheet=null;ui.tela='pedidos';ui.pf={st:'cancel',ord:'urg',q:'',inv:false};render()});await A.waitForTimeout(200);
+  await A.evaluate(()=>{ui.sheet=null;ui.tela='pedidos';ui.pv='ped';ui.pf={st:'cancel',ord:'urg',q:'',inv:false};render()});await A.waitForTimeout(200);
   ok(await A.evaluate(id=>!!document.querySelector(`#pedLista [data-id="${id}"]`),alvo.ped),'aparece no filtro Cancelados');
   ok(await A.evaluate(id=>!gAtrasos(0).includes('Cancelado')&&state.pedidos.filter(p=>p.concluido&&!p.cancelado).every(p=>p.id!==id),alvo.ped),'não entra na conta de entregues');
 

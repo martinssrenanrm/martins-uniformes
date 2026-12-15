@@ -28,7 +28,7 @@ const APP='file://'+path.resolve(__dirname,'../app.html');let falhas=0;const ok=
   ok(r.cartao&&r.y.pos==='Meio da manga'&&!r.f.length,'manga sem lugar exato (pedido antigo) mostra o campo no cartão e se resolve ali, sem apagar');
   ok(r.lado===3&&r.temSel,'manga sem lado mostra Esquerda, Direita ou As duas no cartão e depois o lugar exato');
   console.log('2) Filtro de Pedidos com vários marcados');
-  r=await A.evaluate(()=>{ui.sheet=null;ui.tela='pedidos';ui.pf=null;render();A.pfAbre({v:'f'});
+  r=await A.evaluate(()=>{ui.sheet=null;ui.tela='pedidos';ui.pv='ped';ui.pf=null;render();A.pfAbre({v:'f'});
     const us=state.pedidos.map(p=>info(p).u);const nProd=us.filter(u=>['crit','warn','ok'].includes(u)).length;
     document.querySelector('[data-a=pfSt][data-v=prod]').click();const vis1=document.querySelectorAll('#pedLista .ped').length;const rot1=document.querySelector('.fo-b span').textContent;const aberto=!!document.querySelector('[data-a=pfSt]');
     const ver=document.querySelector('.fo-p [data-a=pfAbre]').textContent;

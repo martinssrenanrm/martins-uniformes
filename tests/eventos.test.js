@@ -67,7 +67,7 @@ const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}
   ok(r.fora.length===0,'todo evento usa um nome do catálogo'+(r.fora.length?': '+r.fora.join(', '):''));
   ok(r.n>=3&&r.ruins===0&&r.uuid&&r.ids,'todo evento tem id único, hora, quem estava com o app e o aparelho'+(r.ruins?' '+JSON.stringify(r.ex):''));
   await A.waitForTimeout(600);
-  r=await A.evaluate(()=>{const f=JSON.parse(localStorage.getItem('ev-fila')||'[]');ui.sheet=null;ui.tela='pedidos';render();ui.tela='fabrica';ui.fz='esc';render();return {fila:f.length,uso:Object.keys(EV.uso).some(k=>k.endsWith('|pedidos'))&&Object.keys(EV.uso).some(k=>k.endsWith('|fabrica/esc'))}});
+  r=await A.evaluate(()=>{const f=JSON.parse(localStorage.getItem('ev-fila')||'[]');ui.sheet=null;ui.tela='pedidos';render();ui.tela='fabrica';ui.fz='esc';render();return {fila:f.length,uso:Object.keys(EV.uso).some(k=>/\|pedidos(\/|$)/.test(k))&&Object.keys(EV.uso).some(k=>k.endsWith('|fabrica/esc'))}});
   ok(r.fila>0,'a fila fica guardada no aparelho até subir para o banco');
   ok(r.uso,'conta as telas usadas (só a contagem por dia)');
 

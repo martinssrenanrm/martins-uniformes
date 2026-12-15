@@ -7,7 +7,7 @@ const APP='file://'+path.resolve(__dirname,'../app.html');let falhas=0;const ok=
   await A.addInitScript(()=>{window.claude={use:async()=>null}});await A.goto(APP);await A.waitForTimeout(1200);
   await A.evaluate(()=>{seed();state=normalizar(state);const u=state.usuarios[0];SESSAO={id:u.id,email:u.email};NV.pronto=true;ui.inicio=null;
     state.pedidos.forEach(p=>{p.vias=true;p.arte=true;p.artePrep=true;p.materiais.forEach(m=>{m.conf=true;m.st='ok'})});RC={};render()});
-  const naTela=()=>A.evaluate(()=>{ui.sheet=null;ui.tela='pedidos';render();const b=document.getElementById('desfP'),f=document.getElementById('ultP');
+  const naTela=()=>A.evaluate(()=>{ui.sheet=null;ui.tela='pedidos';ui.pv='ped';render();const b=document.getElementById('desfP'),f=document.getElementById('ultP');
     return {existe:!!b,off:!!b&&b.disabled,faixa:f&&!f.hidden?f.innerText.replace(/\s+/g,' '):'',solto:!!document.querySelector('#undoF [data-a=desfazer]'),n:UNDO.length}});
   // "Começar" em várias máquinas: cada toque é uma ação que dá para desfazer
   const comeca=n=>A.evaluate(n=>{const feitos=[];for(const u of unidades()){if(feitos.length>=n)break;ui.sheet={t:'maq',m:u.id};render();const bt=document.querySelector('#sheet [data-a=comecar]');if(!bt)continue;

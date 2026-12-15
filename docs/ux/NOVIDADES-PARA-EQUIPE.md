@@ -4,6 +4,19 @@ Cada bloco é uma mudança pequena. A Helena pode ler em voz alta ou mandar no g
 
 ---
 
+## Pedidos abre no Quadro
+
+**O que mudou:**
+- Ao tocar em **Pedidos**, a tela já abre no **Quadro** (as colunas), e não mais na Lista.
+
+**O que NÃO mudou:**
+- A Lista, o Calendário e Empresas continuam no mesmo lugar, no alto da tela. Para ver em lista, toque em **Lista**.
+- Nada nos pedidos muda.
+
+**Risco de estranhamento:** baixo (só muda qual vista aparece primeiro; os botões continuam onde estavam).
+
+---
+
 ## DRE: onde cada categoria entra (só a gestão)
 
 **O que mudou:**

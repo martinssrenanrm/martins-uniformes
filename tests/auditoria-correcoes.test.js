@@ -84,9 +84,9 @@ const SZ=[[360,640],[390,844],[768,1024],[1024,768],[1280,800],[1366,768],[1800,
   ok(!/Nenhum aviso novo/.test(r.pop)&&/novos?/.test(r.pop)&&r.n1===2,'sininho: avisos novos numa lista só, sem "Nenhum aviso novo" ao lado ('+r.n1+' do pedido)');
   ok(r.n2===0&&/vistos/.test(r.toast_),'"Marcar todos como vistos" zera os novos e confirma na tela');ok(r.doc,'o visto fica gravado no pedido (vale em todos os aparelhos)');
   ok(r.n3===0,'no dia seguinte, o mesmo aviso de prazo não volta como novo');ok(r.n4==='atraso','se o pedido passa a atrasar, vira um aviso novo ("atraso")');
-  r=await A.evaluate(()=>{const u=state.usuarios[0];SESSAO={id:u.id,email:u.email};ui.sino=false;ui.tela='pedidos';A.pv({v:'qd'});const qd=!!document.getElementById('qdCols');A.tela({t:'fabrica'});A.tela({t:'pedidos'});
-    let ls=null;try{ls=localStorage.getItem('pd-pv')}catch(e){}return {qd,lista:!!document.getElementById('pedLista'),ls}});
-  ok(r.qd&&r.lista&&!r.ls,'trocar para Quadro funciona; ao sair e voltar para Pedidos, abre a Lista (nada gravado no aparelho)');
+  r=await A.evaluate(()=>{const u=state.usuarios[0];SESSAO={id:u.id,email:u.email};ui.sino=false;ui.tela='pedidos';A.pv({v:'ped'});const lista=!!document.getElementById('pedLista');A.tela({t:'fabrica'});A.tela({t:'pedidos'});
+    let ls=null;try{ls=localStorage.getItem('pd-pv')}catch(e){}return {lista,qd:!!document.getElementById('qdCols'),ls}});
+  ok(r.qd&&r.lista&&!r.ls,'trocar para Lista funciona; ao sair e voltar para Pedidos, abre o Quadro (nada gravado no aparelho)');
   r=await A.evaluate(()=>{ui.tela='cadastros';ui.cad='ajustes';render();const q=document.getElementById('Quadro');if(q.tagName==='DETAILS')q.open=true;const so=[...q.querySelectorAll('button')].filter(b=>b.offsetParent!==null||true).filter(b=>!/[A-Za-zÀ-ú]{3,}/.test(b.textContent));
     const ta=!!q.querySelector('textarea#qdCkTxt'),cfg=q.querySelectorAll('[data-ckcfg]').length;document.querySelector('[data-a=qdCkCfg][data-o=grm]').click();const pede=!!ui.conf;A.confNao();return {so:so.map(b=>b.textContent.trim()).filter(x=>x!=='↑'&&x!=='↓'),ta,cfg,pede}});
   ok(!r.so.length,'configuração do quadro sem botões só com símbolo (fora as setas de item)'+(r.so.length?': '+r.so.join(' | '):''));ok(!r.ta&&r.cfg>10,'checklist padrão editado em campos, um por grupo e item (sem texto com regra de dois-pontos)');ok(r.pede,'tirar grupo do checklist padrão pede confirmação');
